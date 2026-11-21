@@ -70,6 +70,7 @@ import {
   emptyRepeat,
   masterComponent,
   nextReminder,
+  occurrenceStart,
   openedDraft,
   savedComponents,
   savedSplit,
@@ -130,6 +131,20 @@ export function EventEditor() {
   const { data, isLoading, isError, error, refetch } =
     useEventQuery(editingEvent)
   const event = data?.event
+
+  // The occurrence open, as its series names it: an override's is the one it
+  // replaces, read from the event where the listing did not name it.
+  const occurrence =
+    editing?.mode !== 'edit'
+      ? 0
+      : (editing.occurrence ??
+        (event && event.id === editing.event
+          ? occurrenceStart(
+              event.components,
+              { start: editing.start, exception: true },
+              format.timezone
+            )
+          : editing.start))
 
   const [draft, setDraft] = useState<EventDraft | null>(null)
   const [custom, setCustom] = useState(false)
@@ -240,7 +255,7 @@ export function EventEditor() {
     }
     const opened = openedDraft(
       event.components,
-      editing.start,
+      occurrence,
       event.calendar,
       format.timezone,
       event.recurring
@@ -256,14 +271,15 @@ export function EventEditor() {
     setUntitled(false)
     setDraft(read)
     setCustom(customised(read.repeat))
-  }, [editing, event, format.timezone, timed, dirty])
+  }, [editing, event, occurrence, format.timezone, timed, dirty])
 
   const close = () => setEditing(null)
 
   // The panel goes on as the event a save made or moved, at the occurrence's
-  // new start. Another event is read afresh; the same one keeps the form.
-  const follow = (id: string, start: number) =>
-    setEditing({ mode: 'edit', event: id, start })
+  // new start. Another event is read afresh; the same one keeps the form. An
+  // occurrence "This event" moved goes on as the one its override replaces.
+  const follow = (id: string, start: number, opened = start) =>
+    setEditing({ mode: 'edit', event: id, start, occurrence: opened })
 
   const recurring = Boolean(event?.recurring) && editing?.mode === 'edit'
 
@@ -277,7 +293,7 @@ export function EventEditor() {
     const current = latest.current
     const event = stored.current
     if (!current || !event || editing?.mode !== 'edit') return false
-    const start = editing.start
+    const start = occurrence
     const moved = draftInstants(current).start
     try {
       const master = masterComponent(event.components)
@@ -340,7 +356,13 @@ export function EventEditor() {
       stored.current = result.event
       base.current = JSON.stringify(current)
       reveal(current.calendar)
-      if (moved !== start) follow(event.id, moved)
+      if (moved !== editing.start) {
+        follow(
+          event.id,
+          moved,
+          event.recurring && scope === 'one' ? start : moved
+        )
+      }
       return true
     } catch (error) {
       if ((error as { status?: number })?.status === 412) {
@@ -471,7 +493,7 @@ export function EventEditor() {
     if (!current || !event || editing?.mode !== 'edit') return
     const plain = copyDraft(
       event.components,
-      editing.start,
+      occurrence,
       current.calendar,
       format.timezone,
       scope
@@ -480,7 +502,7 @@ export function EventEditor() {
       ? formCopy(
           current,
           event.components,
-          editing.start,
+          occurrence,
           format.timezone,
           scope,
           event.recurring
@@ -731,7 +753,7 @@ export function EventEditor() {
 
       <DeleteEventDialog
         event={confirming && editing?.mode === 'edit' ? editing.event : null}
-        start={editing?.mode === 'edit' ? editing.start : 0}
+        start={occurrence}
         onClose={() => setConfirming(false)}
         onDeleted={close}
       />

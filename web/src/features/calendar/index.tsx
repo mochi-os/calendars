@@ -238,7 +238,12 @@ export function CalendarPage() {
     if (instance.readonly || instance.event.startsWith('birthday-')) {
       setSelected(instance)
     } else {
-      setEditing({ mode: 'edit', event: instance.event, start: instance.start })
+      setEditing({
+        mode: 'edit',
+        event: instance.event,
+        start: instance.start,
+        occurrence: instance.exception ? instance.occurrence : instance.start,
+      })
     }
   }
 
