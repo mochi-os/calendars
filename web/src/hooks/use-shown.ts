@@ -22,11 +22,13 @@ export function useShownCalendars(calendars: Calendar[]) {
 
   const toggle = useCallback(
     (calendar: string) => {
-      setHidden(
-        hidden.includes(calendar)
-          ? hidden.filter((id) => id !== calendar)
-          : [...hidden, calendar]
-      )
+      // What the click asks for is decided from the calendars on screen; the
+      // change then keeps whatever else is stored.
+      const hide = !hidden.includes(calendar)
+      setHidden((previous) => {
+        const others = previous.filter((id) => id !== calendar)
+        return hide ? [...others, calendar] : others
+      })
     },
     [hidden, setHidden]
   )
@@ -42,11 +44,13 @@ export function useShownCalendars(calendars: Calendar[]) {
   // not vanish from view as if it had not saved.
   const reveal = useCallback(
     (calendar: string) => {
-      if (hidden.includes(calendar)) {
-        setHidden(hidden.filter((id) => id !== calendar))
-      }
+      setHidden((previous) =>
+        previous.includes(calendar)
+          ? previous.filter((id) => id !== calendar)
+          : previous
+      )
     },
-    [hidden, setHidden]
+    [setHidden]
   )
 
   const visible = calendars.filter((calendar) => shown(calendar.id))
