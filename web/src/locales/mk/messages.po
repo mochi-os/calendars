@@ -33,6 +33,7 @@ msgstr "(од {0})"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(Без наслов)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {Увезен е {imported} настан} other {Уве�
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped} настан веќе е во календарот} other {{skipped} настани веќе се во календарот}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# копија} other {# копии}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} до {to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "{from} до {to}"
 
@@ -375,10 +373,6 @@ msgstr "Дозволи пристап до календарот"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Дозволи подредување според"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "Објави и на"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -941,14 +935,10 @@ msgid "Copied"
 msgstr "Копирано"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Копирано во клипборд"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Копии објавени таму: {0}. Тие остануваат освен ако не ги избришете."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -970,22 +960,18 @@ msgstr "Копирај"
 msgid "Copy calendar address"
 msgstr "Копирај ја адресата на календарот"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Копирај врска"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "Копирај го овој настан"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "Копиите не можеа да се избришат"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Овој документ не може да се вчита. Обиди се повторно подоцна."
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "Сметките не можеа да се зачуваат"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1144,10 +1130,6 @@ msgstr "Избриши колона"
 msgid "Delete comment"
 msgstr "Избриши коментар"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "Избриши копии"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "Избриши уред"
@@ -1180,11 +1162,6 @@ msgstr "Избриши опција"
 msgid "Delete option {0}"
 msgstr "Избриши опција {0}"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Да се избришат копиите на {0}?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "Избриши го овој настан"
@@ -1200,11 +1177,6 @@ msgstr "Избришете го профилот на старата серве�
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Избришано"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "Избришани копии: {0}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1475,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "Неуспешно поврзување на сметката"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1489,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "Неуспешно создавање на календар"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Неуспешно креирање на врска"
 
@@ -1831,10 +1805,6 @@ msgstr "Неговите настани остануваат во оригина
 msgid "Just now"
 msgstr "Штотуку"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "Задржи"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Кратенки на тастатура"
@@ -1869,10 +1839,6 @@ msgstr "Само букви, бројки, празни места, цртичк
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Светло"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Врска"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
@@ -2428,6 +2394,10 @@ msgstr "Почекајте момент и обидете се повторно.
 msgid "Poll now"
 msgstr "Провери сега"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Објави во канал"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Објави"
@@ -2478,16 +2448,6 @@ msgstr "Поттикот е зачуван"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Својства"
-
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "Објавувај на"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "Објавувај на {0}"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
@@ -2666,6 +2626,7 @@ msgstr "Повторување"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "Се повторува"
 
@@ -2886,6 +2847,10 @@ msgstr "Испрати повторно"
 msgid "Send email"
 msgstr "Испрати е-пошта"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Испрати во разговор"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2921,12 +2886,14 @@ msgstr "Постави потекло и одредиште"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "Поставки"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "Сподели"
 

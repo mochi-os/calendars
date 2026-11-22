@@ -5,8 +5,20 @@
 import { plural, t } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { addDays, useFormat } from '@mochi/web'
+import { repeatRule, type Repeat } from '@/lib/ical'
 
-type Format = ReturnType<typeof useFormat>
+/** The user's formats a summary writes with. */
+export type RuleFormat = Pick<
+  ReturnType<typeof useFormat>,
+  | 'formatDate'
+  | 'formatList'
+  | 'formatMonthName'
+  | 'formatNumber'
+  | 'formatWeekday'
+  | 'timestampAt'
+>
+
+type Format = RuleFormat
 
 const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
 // 2024-01-07 was a Sunday, so weekday n falls n days after it.
@@ -33,7 +45,19 @@ export function useRuleSummary() {
   // Read again when the language changes.
   useLingui()
   const format = useFormat()
-  return (rule: string) => summary(rule, format)
+  return (repeat: Repeat) => ruleWords(repeat, format)
+}
+
+/**
+ * The editor's repeat settings in words, or null where the rule has parts
+ * the summary cannot say or the event does not repeat. The end is the last
+ * day the settings hold, read in the event's own zone: a timed series' UNTIL
+ * is an instant in UTC, whose date can be the day after, so the rule is
+ * written as a whole-day one, whose UNTIL is that day itself.
+ */
+export function ruleWords(repeat: Repeat, format: RuleFormat): string | null {
+  const rule = repeatRule(repeat, 'UTC', true)
+  return rule ? summary(rule, format) : null
 }
 
 function summary(rule: string, format: Format): string | null {

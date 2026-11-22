@@ -33,6 +33,7 @@ msgstr "(din {0})"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(Fără titlu)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {{imported} eveniment importat} few {{imported} evenimen
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped} eveniment există deja în calendar} few {{skipped} evenimente există deja în calendar} other {{skipped} de evenimente există deja în calendar}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# copie} few {# copii} other {# de copii}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, de la {from} la {to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "de la {from} la {to}"
 
@@ -375,10 +373,6 @@ msgstr "Permite accesul la calendar"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Permite sortarea după"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "Publică și pe"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -941,14 +935,10 @@ msgid "Copied"
 msgstr "Copiat"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Copiat în clipboard"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Copii publicate acolo: {0}. Rămân acolo dacă nu le ștergi."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -970,22 +960,18 @@ msgstr "Copiază"
 msgid "Copy calendar address"
 msgstr "Copiază adresa calendarului"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Copiază linkul"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "Copiază acest eveniment"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "Nu s-au putut șterge copiile"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Nu s-a putut încărca acest document. Încearcă din nou mai târziu."
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "Nu s-au putut salva conturile"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1144,10 +1130,6 @@ msgstr "Șterge coloana"
 msgid "Delete comment"
 msgstr "Șterge comentariul"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "Șterge copiile"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "Șterge dispozitivul"
@@ -1180,11 +1162,6 @@ msgstr "Șterge opțiunea"
 msgid "Delete option {0}"
 msgstr "Șterge opțiunea {0}"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Ștergi copiile de pe {0}?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "Șterge acest eveniment"
@@ -1200,11 +1177,6 @@ msgstr "Ștergeți contul de pe serverul vechi"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Șters"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "Copii șterse: {0}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1475,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "Conectarea contului a eșuat"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1489,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "Crearea calendarului a eșuat"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Crearea linkului a eșuat"
 
@@ -1831,10 +1805,6 @@ msgstr "Evenimentele sale rămân în calendarul original."
 msgid "Just now"
 msgstr "Chiar acum"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "Păstrează"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Scurtături de tastatură"
@@ -1869,10 +1839,6 @@ msgstr "Doar litere, cifre, spații, cratime și bare oblice"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Luminos"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Link"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
@@ -2428,6 +2394,10 @@ msgstr "Așteptați un moment și încercați din nou."
 msgid "Poll now"
 msgstr "Verifică acum"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Publică într-un flux"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Postări"
@@ -2478,16 +2448,6 @@ msgstr "Prompt salvat"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Proprietăți"
-
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "Publică pe"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "Publică pe {0}"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
@@ -2666,6 +2626,7 @@ msgstr "Repetare"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "Se repetă"
 
@@ -2886,6 +2847,10 @@ msgstr "Trimite din nou"
 msgid "Send email"
 msgstr "Trimite email"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Trimite într-o conversație"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2921,12 +2886,14 @@ msgstr "Setează originea și destinația"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "Setări"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "Partajează"
 

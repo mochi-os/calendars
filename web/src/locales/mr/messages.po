@@ -33,6 +33,7 @@ msgstr "({0} पासून)"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(शीर्षक नाही)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {{imported} कार्यक्रम आयात क
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped} कार्यक्रम आधीच कॅलेंडरमध्ये आहे} other {{skipped} कार्यक्रम आधीच कॅलेंडरमध्ये आहेत}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# प्रत} other {# प्रती}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} ते {to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "{from} ते {to}"
 
@@ -375,10 +373,6 @@ msgstr "कॅलेंडर प्रवेशास परवानगी द
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "द्वारे क्रमवारी लावण्याची परवानगी द्या"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "येथेही प्रकाशित करा"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -941,14 +935,10 @@ msgid "Copied"
 msgstr "कॉपी केले"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "क्लिपबोर्डवर कॉपी केले"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "तेथे प्रकाशित प्रती: {0}. तुम्ही हटवल्याशिवाय त्या तशाच राहतील."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -970,22 +960,18 @@ msgstr "कॉपी करा"
 msgid "Copy calendar address"
 msgstr "कॅलेंडरचा पत्ता कॉपी करा"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "लिंक कॉपी करा"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "हा कार्यक्रम कॉपी करा"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "प्रती हटवता आल्या नाहीत"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "हा दस्तऐवज लोड करता आला नाही. कृपया नंतर पुन्हा प्रयत्न करा."
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "खाती जतन करता आली नाहीत"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1144,10 +1130,6 @@ msgstr "कॉलम हटवा"
 msgid "Delete comment"
 msgstr "टिप्पणी हटवा"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "प्रती हटवा"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "डिव्हाइस हटवा"
@@ -1180,11 +1162,6 @@ msgstr "पर्याय हटवा"
 msgid "Delete option {0}"
 msgstr "पर्याय {0} हटवा"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "{0} वरील प्रती हटवायच्या?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "हा कार्यक्रम हटवा"
@@ -1200,11 +1177,6 @@ msgstr "जुन्या सर्व्हरवरील तुमचे ख
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "हटवले"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} प्रती हटवल्या"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1475,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "खाते कनेक्ट करण्यात अयशस्वी"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1489,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "कॅलेंडर तयार करण्यात अयशस्वी"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "लिंक तयार करण्यात अयशस्वी"
 
@@ -1831,10 +1805,6 @@ msgstr "त्याचे कार्यक्रम मूळ कॅलें
 msgid "Just now"
 msgstr "आत्ताच"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "ठेवा"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "कीबोर्ड शॉर्टकट"
@@ -1869,10 +1839,6 @@ msgstr "फक्त अक्षरे, अंक, मोकळ्या जा
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "हलके"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "दुवा"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
@@ -2428,6 +2394,10 @@ msgstr "कृपया थोडा वेळ थांबा आणि पु�
 msgid "Poll now"
 msgstr "आता तपासा"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "फीडवर पोस्ट करा"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "पोस्ट्स"
@@ -2478,16 +2448,6 @@ msgstr "प्रॉम्प्ट जतन केला"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "गुणधर्म"
-
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "येथे प्रकाशित करा"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "{0} वर प्रकाशित करा"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
@@ -2666,6 +2626,7 @@ msgstr "पुनरावृत्ती"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "पुनरावृत्ती होते"
 
@@ -2886,6 +2847,10 @@ msgstr "पुन्हा पाठवा"
 msgid "Send email"
 msgstr "ईमेल पाठवा"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "चॅटमध्ये पाठवा"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2921,12 +2886,14 @@ msgstr "मूळ आणि गंतव्य सेट करा"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "सेटिंग्ज"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "शेअर करा"
 

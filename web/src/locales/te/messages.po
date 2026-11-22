@@ -33,6 +33,7 @@ msgstr "({0} నుండి)"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(శీర్షిక లేదు)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {{imported} ఈవెంట్ దిగుమతి చ
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped} ఈవెంట్ ఇప్పటికే క్యాలెండర్‌లో ఉంది} other {{skipped} ఈవెంట్‌లు ఇప్పటికే క్యాలెండర్‌లో ఉన్నాయి}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# కాపీ} other {# కాపీలు}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} నుండి {to} వరకు"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "{from} నుండి {to} వరకు"
 
@@ -375,10 +373,6 @@ msgstr "క్యాలెండర్ యాక్సెస్‌ను అన�
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "వీటి ద్వారా క్రమబద్ధీకరణను అనుమతించండి"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "ఇక్కడ కూడా ప్రచురించు"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -941,14 +935,10 @@ msgid "Copied"
 msgstr "కాపీ అయింది"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "క్లిప్‌బోర్డ్‌కి కాపీ చేయబడింది"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "అక్కడ ప్రచురించిన కాపీలు: {0}. మీరు వాటిని తొలగించే వరకు అవి అలాగే ఉంటాయి."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -970,22 +960,18 @@ msgstr "కాపీ చేయండి"
 msgid "Copy calendar address"
 msgstr "క్యాలెండర్ చిరునామాను కాపీ చేయండి"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "లింక్‌ను కాపీ చేయండి"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "ఈ ఈవెంట్‌ను కాపీ చేయండి"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "కాపీలను తొలగించడం సాధ్యం కాలేదు"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "ఈ పత్రాన్ని లోడ్ చేయలేకపోయింది. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి."
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "ఖాతాలను సేవ్ చేయడం సాధ్యం కాలేదు"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1144,10 +1130,6 @@ msgstr "కాలమ్‌ను తొలగించండి"
 msgid "Delete comment"
 msgstr "వ్యాఖ్యను తొలగించండి"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "కాపీలను తొలగించండి"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "పరికరాన్ని తొలగించండి"
@@ -1180,11 +1162,6 @@ msgstr "ఎంపికను తొలగించండి"
 msgid "Delete option {0}"
 msgstr "ఎంపిక {0}ని తొలగించండి"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "{0}లోని కాపీలను తొలగించాలా?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "ఈ ఈవెంట్‌ను తొలగించండి"
@@ -1200,11 +1177,6 @@ msgstr "పాత సర్వర్‌లో మీ ఖాతాను తొ�
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "తొలగించబడింది"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} కాపీలు తొలగించబడ్డాయి"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1475,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "ఖాతాను కనెక్ట్ చేయడంలో విఫలమైంది"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1489,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "క్యాలెండర్‌ను సృష్టించడంలో విఫలమైంది"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "లింక్‌ను సృష్టించడంలో విఫలమైంది"
 
@@ -1831,10 +1805,6 @@ msgstr "దాని ఈవెంట్‌లు అసలు క్యాలె
 msgid "Just now"
 msgstr "ఇప్పుడే"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "ఉంచు"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "కీబోర్డ్ షార్ట్‌కట్‌లు"
@@ -1869,10 +1839,6 @@ msgstr "అక్షరాలు, సంఖ్యలు, ఖాళీలు, హ
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "లైట్"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "లింక్"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
@@ -2428,6 +2394,10 @@ msgstr "కాసేపు వేచి ఉండి, మళ్లీ ప్ర�
 msgid "Poll now"
 msgstr "ఇప్పుడే తనిఖీ చేయండి"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "ఫీడ్‌లో పోస్ట్ చేయండి"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "పోస్ట్‌లు"
@@ -2478,16 +2448,6 @@ msgstr "ప్రాంప్ట్ సేవ్ చేయబడింది"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "లక్షణాలు"
-
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "ప్రచురించే స్థానాలు"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "{0}కి ప్రచురించు"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
@@ -2666,6 +2626,7 @@ msgstr "పునరావృతం"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "పునరావృతమవుతుంది"
 
@@ -2886,6 +2847,10 @@ msgstr "మళ్ళీ పంపండి"
 msgid "Send email"
 msgstr "ఇమెయిల్ పంపండి"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "చాట్‌లో పంపండి"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2921,12 +2886,14 @@ msgstr "మూలం మరియు గమ్యస్థానాన్ని 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "సెట్టింగ్‌లు"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "పంచుకోండి"
 

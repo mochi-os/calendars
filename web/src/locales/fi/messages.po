@@ -33,6 +33,7 @@ msgstr "({0}-tiedostosta)"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(Ei otsikkoa)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {{imported} tapahtuma tuotu} other {{imported} tapahtuma
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped} tapahtuma on jo kalenterissa} other {{skipped} tapahtumaa on jo kalenterissa}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# kopio} other {# kopiota}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from}–{to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "{from}–{to}"
 
@@ -375,10 +373,6 @@ msgstr "Salli kalenterin käyttöoikeus"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Salli järjestäminen"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "Julkaise myös kohteisiin"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -941,14 +935,10 @@ msgid "Copied"
 msgstr "Kopioitu"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Kopioitu leikepöydälle"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Sinne julkaistuja kopioita: {0}. Ne säilyvät, ellet poista niitä."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -970,22 +960,18 @@ msgstr "Kopioi"
 msgid "Copy calendar address"
 msgstr "Kopioi kalenterin osoite"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Kopioi linkki"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "Kopioi tämä tapahtuma"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "Kopioita ei voitu poistaa"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Tätä dokumenttia ei voitu ladata. Yritä myöhemmin uudelleen."
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "Tilejä ei voitu tallentaa"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1144,10 +1130,6 @@ msgstr "Poista sarake"
 msgid "Delete comment"
 msgstr "Poista kommentti"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "Poista kopiot"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "Poista laite"
@@ -1180,11 +1162,6 @@ msgstr "Poista vaihtoehto"
 msgid "Delete option {0}"
 msgstr "Poista vaihtoehto {0}"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Poistetaanko kopiot tililtä {0}?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "Poista tämä tapahtuma"
@@ -1200,11 +1177,6 @@ msgstr "Poista tilisi vanhalta palvelimelta"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Poistettu"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "Kopioita poistettu: {0}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1475,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "Tilin yhdistäminen epäonnistui"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1489,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "Kalenterin luonti epäonnistui"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Linkin luominen epäonnistui"
 
@@ -1831,10 +1805,6 @@ msgstr "Sen tapahtumat säilyvät alkuperäisessä kalenterissa."
 msgid "Just now"
 msgstr "Juuri nyt"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "Säilytä"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Pikanäppäimet"
@@ -1869,10 +1839,6 @@ msgstr "Vain kirjaimet, numerot, välilyönnit, yhdysmerkit ja kauttaviivat"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Vaalea"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Linkki"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
@@ -2428,6 +2394,10 @@ msgstr "Odota hetki ja yritä uudelleen."
 msgid "Poll now"
 msgstr "Tarkista nyt"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Julkaise syötteeseen"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Julkaisut"
@@ -2478,16 +2448,6 @@ msgstr "Kehote tallennettu"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Ominaisuudet"
-
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "Julkaise kohteisiin"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "Julkaise tilille {0}"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
@@ -2666,6 +2626,7 @@ msgstr "Toisto"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "Toistuu"
 
@@ -2886,6 +2847,10 @@ msgstr "Lähetä uudelleen"
 msgid "Send email"
 msgstr "Lähetä sähköposti"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Lähetä keskusteluun"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2921,12 +2886,14 @@ msgstr "Aseta lähtöpaikka ja määränpää"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "Asetukset"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "Jaa"
 

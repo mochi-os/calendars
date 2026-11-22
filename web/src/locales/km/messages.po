@@ -33,6 +33,7 @@ msgstr "(ពី {0})"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(គ្មានចំណងជើង)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, other {បាននាំចូលព្រឹត្តិ�
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, other {ព្រឹត្តិការណ៍ {skipped} មាននៅក្នុងប្រតិទិនរួចហើយ}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {ច្បាប់ចម្លង #} other {ច្បាប់ចម្លង #}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} ដល់ {to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "{from} ដល់ {to}"
 
@@ -375,10 +373,6 @@ msgstr "អនុញ្ញាតការចូលប្រើប្រតិទ
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "អនុញ្ញាតការតម្រៀបតាម"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "បោះផ្សាយទៅផងដែរ"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -941,14 +935,10 @@ msgid "Copied"
 msgstr "បានចម្លង"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "បានចម្លងទៅក្ដារតម្បៀតខ្ទាស់"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "ច្បាប់ចម្លងដែលបានបោះផ្សាយនៅទីនោះ៖ {0}។ ពួកវានៅដដែល លុះត្រាតែអ្នកលុបវា។"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -970,22 +960,18 @@ msgstr "ចម្លង"
 msgid "Copy calendar address"
 msgstr "ចម្លងអាសយដ្ឋានប្រតិទិន"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "ចម្លងតំណ"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "ចម្លងព្រឹត្តិការណ៍នេះ"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "មិនអាចលុបច្បាប់ចម្លងបានទេ"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "មិនអាចផ្ទុកឯកសារនេះ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "មិនអាចរក្សាទុកគណនីបានទេ"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1144,10 +1130,6 @@ msgstr "លុបជួរឈរ"
 msgid "Delete comment"
 msgstr "លុបមតិយោបល់"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "លុបច្បាប់ចម្លង"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "លុបឧបករណ៍"
@@ -1180,11 +1162,6 @@ msgstr "លុបជម្រើស"
 msgid "Delete option {0}"
 msgstr "លុបជម្រើស {0}"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "លុបច្បាប់ចម្លងនៅលើ {0} ឬ?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "លុបព្រឹត្តិការណ៍នេះ"
@@ -1200,11 +1177,6 @@ msgstr "លុបគណនីរបស់អ្នកនៅម៉ាស៊ីន
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "បានលុប"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "បានលុបច្បាប់ចម្លង {0}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1475,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "បរាជ័យក្នុងការភ្ជាប់គណនី"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1489,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "បរាជ័យក្នុងការបង្កើតប្រតិទិន"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "បរាជ័យក្នុងការបង្កើតតំណ"
 
@@ -1831,10 +1805,6 @@ msgstr "ព្រឹត្តិការណ៍របស់វានៅតែម
 msgid "Just now"
 msgstr "អម្បាញ់មិញ"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "រក្សា"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "ផ្លូវកាត់ក្ដារចុច"
@@ -1869,10 +1839,6 @@ msgstr "តែអក្សរ លេខ ចន្លោះ សញ្ញាដក
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ភ្លឺ"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "តំណ"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
@@ -2428,6 +2394,10 @@ msgstr "សូមរង់ចាំបន្តិច ហើយព្យាយ�
 msgid "Poll now"
 msgstr "ពិនិត្យឥឡូវនេះ"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "ប្រកាសទៅព័ត៌មានបង្ហាញ"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "ប្រកាស"
@@ -2478,16 +2448,6 @@ msgstr "បានរក្សាទុកការសួរ"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "លក្ខណៈសម្បត្តិ"
-
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "បោះផ្សាយទៅ"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "បោះផ្សាយទៅ {0}"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
@@ -2666,6 +2626,7 @@ msgstr "ធ្វើម្តងទៀត"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "ធ្វើឡើងវិញ"
 
@@ -2886,6 +2847,10 @@ msgstr "ផ្ញើម្តងទៀត"
 msgid "Send email"
 msgstr "ផ្ញើអ៊ីមែល"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "ផ្ញើក្នុងការសន្ទនា"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2921,12 +2886,14 @@ msgstr "កំណត់ចំណុចចេញដំណើរ និងគោ�
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "ការកំណត់"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "ចែករំលែក"
 

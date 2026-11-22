@@ -33,6 +33,7 @@ msgstr "({0} থেকে)"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(শিরোনাম নেই)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {{imported}টি ইভেন্ট ইমপোর্�
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped}টি ইভেন্ট আগে থেকেই ক্যালেন্ডারে আছে} other {{skipped}টি ইভেন্ট আগে থেকেই ক্যালেন্ডারে আছে}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {#টি কপি} other {#টি কপি}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} থেকে {to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "{from} থেকে {to}"
 
@@ -375,10 +373,6 @@ msgstr "ক্যালেন্ডার অ্যাক্সেসের অ�
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "অনুসারে সাজানো অনুমতি দিন"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "আরও যেখানে প্রকাশ করবে"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -941,14 +935,10 @@ msgid "Copied"
 msgstr "কপি করা হয়েছে"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "ক্লিপবোর্ডে কপি করা হয়েছে"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "সেখানে প্রকাশিত কপি: {0}। আপনি না মুছলে সেগুলো থেকে যাবে।"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -970,22 +960,18 @@ msgstr "কপি করুন"
 msgid "Copy calendar address"
 msgstr "ক্যালেন্ডারের ঠিকানা কপি করুন"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "লিঙ্ক কপি করুন"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "এই ইভেন্টটি কপি করুন"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "কপিগুলো মোছা যায়নি"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "এই ডকুমেন্টটি লোড করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "অ্যাকাউন্টগুলো সংরক্ষণ করা যায়নি"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1144,10 +1130,6 @@ msgstr "কলাম মুছুন"
 msgid "Delete comment"
 msgstr "মন্তব্য মুছুন"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "কপি মুছুন"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "ডিভাইস মুছুন"
@@ -1180,11 +1162,6 @@ msgstr "অপশন মুছুন"
 msgid "Delete option {0}"
 msgstr "অপশন {0} মুছুন"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "{0}-এর কপিগুলো মুছবেন?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "এই ইভেন্টটি মুছুন"
@@ -1200,11 +1177,6 @@ msgstr "পুরানো সার্ভারে আপনার অ্যা
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "মুছে ফেলা হয়েছে"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "{0}টি কপি মোছা হয়েছে"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1475,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "অ্যাকাউন্ট সংযোগ করা যায়নি"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1489,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "ক্যালেন্ডার তৈরি করা যায়নি"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "লিঙ্ক তৈরি করতে ব্যর্থ"
 
@@ -1831,10 +1805,6 @@ msgstr "এর ইভেন্টগুলো মূল ক্যালেন্
 msgid "Just now"
 msgstr "এইমাত্র"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "রাখুন"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "কীবোর্ড শর্টকাট"
@@ -1869,10 +1839,6 @@ msgstr "শুধু অক্ষর, সংখ্যা, ফাঁকা জা
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "হালকা"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "লিঙ্ক"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
@@ -2428,6 +2394,10 @@ msgstr "অনুগ্রহ করে কিছুক্ষণ অপেক্
 msgid "Poll now"
 msgstr "এখনই পরীক্ষা করুন"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "ফিডে পোস্ট করুন"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "পোস্টসমূহ"
@@ -2478,16 +2448,6 @@ msgstr "প্রম্পট সংরক্ষণ করা হয়েছে
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "বৈশিষ্ট্য"
-
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "যেখানে প্রকাশ করবে"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "{0}-এ প্রকাশ করুন"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
@@ -2666,6 +2626,7 @@ msgstr "পুনরাবৃত্তি"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "পুনরাবৃত্ত হয়"
 
@@ -2886,6 +2847,10 @@ msgstr "আবার পাঠান"
 msgid "Send email"
 msgstr "ইমেইল পাঠান"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "চ্যাটে পাঠান"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2921,12 +2886,14 @@ msgstr "উৎস ও গন্তব্য সেট করুন"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "সেটিংস"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "শেয়ার করুন"
 

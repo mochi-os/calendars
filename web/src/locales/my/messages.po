@@ -33,6 +33,7 @@ msgstr "({0} မှ)"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(ခေါင်းစဉ်မရှိ)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, other {အစီအစဉ် {imported} ခု တင်သ�
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, other {အစီအစဉ် {skipped} ခု ပြက္ခဒိန်တွင် ရှိပြီးသားဖြစ်သည်}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {မိတ္တူ #ခု} other {မိတ္တူ #ခု}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day} {from} မှ {to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "{from} မှ {to}"
 
@@ -375,10 +373,6 @@ msgstr "ပြက္ခဒိန် ဝင်ရောက်ခွင့် ခ�
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "စီစဉ်ခွင့်ပြုသည်"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "ထပ်မံ ထုတ်ဝေရန် နေရာ"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -941,14 +935,10 @@ msgid "Copied"
 msgstr "ကူးယူပြီးပါပြီ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "ကလစ်ဘုတ်သို့ ကူးပြီး"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "ထိုနေရာတွင် ထုတ်ဝေထားသော မိတ္တူများ- {0}။ သင် မဖျက်မချင်း ၎င်းတို့ ကျန်ရှိနေမည်။"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -970,22 +960,18 @@ msgstr "ကူးမည်"
 msgid "Copy calendar address"
 msgstr "ပြက္ခဒိန် လိပ်စာ ကူးမည်"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "လင့်ခ် ကူးမည်"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "ဤအစီအစဉ်ကို ကူးမည်"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "မိတ္တူများကို ဖျက်၍ မရပါ"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "ဤစာရွက်စာတမ်းကို ဖွင့်၍ မရပါ။ နောက်မှ ထပ်စမ်းကြည့်ပါ။"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "အကောင့်များကို သိမ်းဆည်း၍ မရပါ"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1144,10 +1130,6 @@ msgstr "ကော်လံ ဖျက်မည်"
 msgid "Delete comment"
 msgstr "မှတ်ချက် ဖျက်မည်"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "မိတ္တူများ ဖျက်မည်"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "ကိရိယာ ဖျက်မည်"
@@ -1180,11 +1162,6 @@ msgstr "ရွေးချယ်စရာ ဖျက်မည်"
 msgid "Delete option {0}"
 msgstr "ရွေးချယ်စရာ {0} ဖျက်မည်"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "{0} ရှိ မိတ္တူများကို ဖျက်မလား?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "ဤအစီအစဉ်ကို ဖျက်မည်"
@@ -1200,11 +1177,6 @@ msgstr "ဟောင်းသောဆာဗာမှ သင်၏အကော�
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "ဖျက်ခဲ့သည်"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "မိတ္တူ {0} ခု ဖျက်ပြီး"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1475,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "အကောင့် ချိတ်ဆက်၍ မရပါ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1489,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "ပြက္ခဒိန် ဖန်တီး၍ မရပါ"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "လင့် ဖန်တီး၍ မရပါ"
 
@@ -1831,10 +1805,6 @@ msgstr "၎င်း၏ အစီအစဉ်များသည် မူလ ပ
 msgid "Just now"
 msgstr "အခုပဲ"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "ထားမည်"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "ကီးဘုတ် ဖြတ်လမ်းများ"
@@ -1869,10 +1839,6 @@ msgstr "စာလုံး၊ ဂဏန်း၊ နေရာလွတ်၊ တ
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "အလင်း"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "လင့်ခ်"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
@@ -2428,6 +2394,10 @@ msgstr "ကျေးဇူးပြု၍ ခဏစောင့်ပြီး �
 msgid "Poll now"
 msgstr "ယခု စစ်ဆေးမည်"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "ဖိဒ်သို့ ပို့စ်တင်ရန်"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "ပို့စ်များ"
@@ -2478,16 +2448,6 @@ msgstr "ညွှန်ကြားချက် သိမ်းပြီးပ�
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "ဂုဏ်သတ္တိများ"
-
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "ထုတ်ဝေရန် နေရာ"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "{0} သို့ ထုတ်ဝေမည်"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
@@ -2666,6 +2626,7 @@ msgstr "ထပ်ခါထပ်ခါ"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "ထပ်ခါထပ်ခါ ဖြစ်သည်"
 
@@ -2886,6 +2847,10 @@ msgstr "ထပ်ပို့ပါ"
 msgid "Send email"
 msgstr "အီးမေးလ်ပို့ရန်"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "ချတ်တွင် ပို့ရန်"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2921,12 +2886,14 @@ msgstr "မူရင်းနှင့် ဦးတည်ရာ သတ်မှ�
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "ဆက်တင်များ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "မျှဝေရန်"
 

@@ -24,9 +24,6 @@ describe('calendar endpoints', () => {
   it("addresses each action under the app's path", async () => {
     const endpoints = await table()
     expect(endpoints.calendars.list).toBe('/calendars/-/calendars')
-    expect(endpoints.calendars.publishSet).toBe(
-      '/calendars/-/calendars/publish/set'
-    )
     expect(endpoints.events.delete).toBe('/calendars/-/events/delete')
     expect(endpoints.link.revoke).toBe('/calendars/-/link/revoke')
     expect(endpoints.tokens.list).toBe('/calendars/-/token/list')

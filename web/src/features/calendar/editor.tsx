@@ -94,8 +94,8 @@ import { useRuleSummary } from '@/hooks/use-rule-summary'
 import { CountInput } from '@/features/calendar/components/count-input'
 import { DeleteEventDialog } from '@/features/calendar/components/delete-event-dialog'
 import { LocationButton } from '@/features/calendar/components/location-button'
-import { PublishSwitches } from '@/features/calendar/components/publishing'
 import { ScopeDialog } from '@/features/calendar/components/scope-dialog'
+import { ShareEvent } from '@/features/calendar/components/share-event'
 
 const WEEKDAY_ANCHOR = '2024-01-07'
 
@@ -157,13 +157,6 @@ export function EventEditor() {
   // Closing with a change that cannot be saved: no title, or an end before
   // the start.
   const [discarding, setDiscarding] = useState(false)
-  // The accounts on other networks a new event goes to, once the writer has
-  // changed them from its calendar's list, with the calendar they were chosen
-  // for: another calendar starts again from its own list.
-  const [publishing, setPublishing] = useState<{
-    calendar: string
-    accounts: string[]
-  } | null>(null)
 
   const createMutation = useCreateEventMutation()
   const updateMutation = useUpdateEventMutation()
@@ -240,7 +233,6 @@ export function EventEditor() {
       stored.current = null
       base.current = null
       setUntitled(false)
-      setPublishing(null)
       setDraft(editing.draft)
       setCustom(customised(editing.draft.repeat))
       return
@@ -467,10 +459,6 @@ export function EventEditor() {
       await createMutation.mutateAsync({
         calendar: current.calendar,
         components: [draftComponent(current)],
-        accounts:
-          publishing?.calendar === current.calendar
-            ? publishing.accounts
-            : undefined,
       })
       remember(current)
       reveal(current.calendar)
@@ -597,25 +585,6 @@ export function EventEditor() {
             name: calendar.name,
           }))}
         />
-        {editing?.mode === 'create' &&
-          writable.some(
-            (calendar) =>
-              calendar.id === draft.calendar && calendar.kind === 'own'
-          ) && (
-            <div className='mt-4 px-1'>
-              <PublishSwitches
-                calendar={draft.calendar}
-                chosen={
-                  publishing?.calendar === draft.calendar
-                    ? publishing.accounts
-                    : null
-                }
-                onChange={(accounts) =>
-                  setPublishing({ calendar: draft.calendar, accounts })
-                }
-              />
-            </div>
-          )}
       </div>
     ) : null
 
@@ -642,9 +611,17 @@ export function EventEditor() {
     </Tooltip>
   )
 
+  // An event of one of the user's own calendars may be shared.
+  const shareable =
+    !!event &&
+    writable.some(
+      (calendar) => calendar.id === event.calendar && calendar.kind === 'own'
+    )
+
   const actions =
     editing?.mode === 'edit' ? (
       <>
+        {shareable && <ShareEvent draft={() => draft} />}
         {action(
           t`Copy`,
           <CopyIcon className='size-4' />,
@@ -790,7 +767,7 @@ function EditorFields({
   // shown as custom and written back as it was.
   const kept = !expressible(draft.repeat.rule)
   const summarise = useRuleSummary()
-  const summary = kept ? summarise(draft.repeat.rule) : null
+  const summary = kept ? summarise(draft.repeat) : null
 
   // The fields only render with a draft in hand, so an update never has to
   // answer for the null the editor starts in.
