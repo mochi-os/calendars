@@ -102,7 +102,7 @@ export default defineConfig(
     // it() descriptions, never rendered.
     ignores: ['src/**/*.test.{ts,tsx}', 'src/**/*.spec.{ts,tsx}'],
     ...i18nConfig,
-    // people has zero unwrapped strings — promote rule to error.
+    // calendars has zero unwrapped strings — promote rule to error.
     rules: {
       ...i18nConfig.rules,
       'lingui/no-unlocalized-strings': [

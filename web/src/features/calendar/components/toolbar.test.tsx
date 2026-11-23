@@ -151,6 +151,16 @@ describe('Toolbar arrangement', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
+  it('draws the day the view is on as chosen in the month it opens', () => {
+    context.listed = '2026-09-25'
+    draw('list')
+    fireEvent.click(screen.getByRole('button', { name: 'September 2026' }))
+    const pressed = screen
+      .getAllByRole('button')
+      .filter((button) => button.getAttribute('aria-pressed') === 'true')
+    expect(pressed.map((button) => button.textContent)).toEqual(['25'])
+  })
+
   it('numbers the weeks of the month it opens only when the preference says so', () => {
     draw('month')
     fireEvent.click(screen.getByRole('button', { name: 'September 2026' }))

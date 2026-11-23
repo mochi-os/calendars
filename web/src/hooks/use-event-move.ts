@@ -182,13 +182,14 @@ export function useEventMove({
    * Preview): the grid lets go of the dragged block at the drop, and the
    * write reads the stored event before it saves, so until the listings are
    * fetched again the old place would show. `place` gives an occurrence as
-   * the move leaves it. Each carries what the server will make of it, so a
-   * second drag made before then moves what the first one wrote: one
-   * occurrence of a series becomes the override of its place in the series.
-   * The occurrences of a series moved from one on, or whole, which the
-   * server may give a new event, and a copy, which has no event yet, cannot
-   * be dragged until the write settles; a copy is drawn beside the original
-   * under a key of its own. Answers the function that lets the preview go.
+   * the move leaves it, for any listing, one fetched after the drop as well.
+   * Each carries what the server will make of it, so a second drag made
+   * before then moves what the first one wrote: one occurrence of a series
+   * becomes the override of its place in the series. The occurrences of a
+   * series moved from one on, or whole, which the server may give a new
+   * event, and a copy, which has no event yet, cannot be dragged until the
+   * write settles; a copy is drawn beside the original under a key of its
+   * own. Answers the function that lets the preview go.
    */
   const preview = (
     instance: Instance,
@@ -200,48 +201,69 @@ export function useEventMove({
     // an override's is the occurrence it replaces, wherever it was moved.
     const position = (occurrence: Instance) =>
       occurrence.occurrence ?? occurrence.start
-    const covers = (occurrence: Instance) =>
+    // The occurrence dragged is known by its identity, not its start: "This
+    // event" may have moved an override onto another occurrence's start.
+    const own = (occurrence: Instance) =>
       occurrence.event === instance.event &&
-      (occurrence.start === instance.start ||
+      (identity(occurrence) === identity(instance) ||
         (instance.recurring &&
           (scope === 'all' ||
             (scope === 'following' &&
               position(occurrence) >= position(instance)))))
+    const held = previews(queryClient)
+    // A drag made from where an earlier move still being written drew the
+    // occurrence also takes what that move took: should its write fail and
+    // its preview go, the occurrence would show both where the server holds
+    // it and where this move puts it.
+    const earlier = held.filter(
+      (item) =>
+        !item.copy &&
+        item.sources.some(
+          (source) => identity(item.place(source)) === identity(instance)
+        )
+    )
+    const covers = (occurrence: Instance) =>
+      own(occurrence) || earlier.some((item) => item.covers(occurrence))
     // Every covered occurrence shown, the dragged one among them though the
     // drag turned the page away from the listing that held it.
-    const held = previews(queryClient)
-    const covered = new Map<number, Instance>([[instance.start, instance]])
+    const covered = new Map<string, Instance>([[identity(instance), instance]])
     for (const [key, data] of queryClient.getQueriesData<InstancesResponse>({
       queryKey: ['instances'],
     })) {
       if (!data) continue
       for (const occurrence of overlay(data, listed(key), held).instances) {
-        if (covers(occurrence) && !covered.has(occurrence.start))
-          covered.set(occurrence.start, occurrence)
+        if (own(occurrence) && !covered.has(identity(occurrence)))
+          covered.set(identity(occurrence), occurrence)
       }
     }
     const mark = ++copies
-    const placed = [...covered.values()].map((occurrence): Instance => {
-      const moved = place(occurrence)
+    const moved = (occurrence: Instance): Instance => {
+      const shifted = place(occurrence)
       if (copy)
         return {
-          ...moved,
+          ...shifted,
           readonly: true,
-          key: `${identity(moved)}:copy${mark}`,
+          key: `${identity(shifted)}:copy${mark}`,
         }
-      if (!instance.recurring) return moved
-      if (scope !== 'one') return { ...moved, readonly: true }
+      if (!instance.recurring) return shifted
+      if (scope !== 'one') return { ...shifted, readonly: true }
       return {
-        ...moved,
+        ...shifted,
         exception: true,
         occurrence: occurrence.exception
           ? occurrence.occurrence
           : occurrence.start,
       }
-    })
+    }
+    // An occurrence moved alone lands where it was dropped, whichever
+    // occurrence a listing draws it from: the one the server holds, or one
+    // an earlier move still being written drew.
+    const dropped = alone(instance, scope) ? moved(instance) : undefined
     return hold(queryClient, {
-      covers: copy ? () => false : covers,
-      placed,
+      covers,
+      place: dropped ? () => dropped : moved,
+      sources: [...covered.values()],
+      copy,
     })
   }
 

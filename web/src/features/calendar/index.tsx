@@ -248,11 +248,12 @@ export function CalendarPage() {
     }
   }
 
-  // The occurrence whose summary or editor is open, which the views tint.
+  // The occurrence whose summary or editor is open, which the views tint,
+  // keyed as identity keys it.
   const current = selected
     ? identity(selected)
     : editing?.mode === 'edit'
-      ? `${editing.event}:${editing.start}`
+      ? `${editing.event}:${editing.occurrence ?? editing.start}`
       : undefined
 
   // A reminder's link opens the calendar at the event it is for.
@@ -290,11 +291,19 @@ export function CalendarPage() {
   // first address, a reminder's link, is left for the reminder.
   const router = useRouter()
   const named = useRef<string | null | undefined>(undefined)
+  // It names the occurrence by its place in the series, as a reminder's link
+  // does: an override's is the occurrence it replaces.
   const naming =
     editing?.mode === 'edit'
-      ? { event: editing.event, occurrence: editing.start }
+      ? {
+          event: editing.event,
+          occurrence: editing.occurrence ?? editing.start,
+        }
       : selected
-        ? { event: selected.event, occurrence: selected.start }
+        ? {
+            event: selected.event,
+            occurrence: selected.occurrence ?? selected.start,
+          }
         : null
   const nameKey = naming ? `${naming.event}:${naming.occurrence}` : null
   useEffect(() => {

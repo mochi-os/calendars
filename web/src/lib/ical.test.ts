@@ -49,6 +49,11 @@ import {
 
 const ZONE = 'Europe/London'
 
+/** Every EXDATE of a component, in order. */
+function exdates(component: Component): Property[] {
+  return component.properties.filter((item) => item.name === 'EXDATE')
+}
+
 function valarm(
   trigger: string,
   params: Record<string, string[]> = {}
@@ -777,16 +782,32 @@ describe('deleting one occurrence of a series', () => {
     })
   })
 
-  it('appends a second exception to the same property', () => {
+  it('writes a second exception as a property of its own', () => {
     const once = deletedOccurrence([series], occurrence, ZONE)!
     const later = propertyInstant(
       { name: 'DTSTART', params: { TZID: [ZONE] }, value: '20260918T090000' },
       ZONE
     )!.seconds
     const twice = deletedOccurrence(once, later, ZONE)!
-    expect(propertyValue(twice[0], 'EXDATE')).toBe(
-      '20260917T090000,20260918T090000'
-    )
+    expect(exdates(twice[0])).toEqual([
+      { name: 'EXDATE', params: { TZID: [ZONE] }, value: '20260917T090000' },
+      { name: 'EXDATE', params: { TZID: [ZONE] }, value: '20260918T090000' },
+    ])
+  })
+
+  it('leaves an exception another client wrote in UTC as it was', () => {
+    const utc = {
+      ...series,
+      properties: [
+        ...series.properties,
+        { name: 'EXDATE', params: {}, value: '20260919T080000Z' },
+      ],
+    }
+    const components = deletedOccurrence([utc], occurrence, ZONE)!
+    expect(exdates(components[0])).toEqual([
+      { name: 'EXDATE', params: {}, value: '20260919T080000Z' },
+      { name: 'EXDATE', params: { TZID: [ZONE] }, value: '20260917T090000' },
+    ])
   })
 
   it('drops an override of the occurrence it excludes', () => {
@@ -1119,6 +1140,65 @@ describe('moving a whole series', () => {
       ZONE
     )
     expect(renamed[1]).toBe(withOverride[1])
+  })
+
+  // Another client may write several dates into one EXDATE; the moved series
+  // writes each as its own.
+  const listed = {
+    ...series,
+    properties: [
+      ...series.properties,
+      {
+        name: 'EXDATE',
+        params: { TZID: [ZONE] },
+        value: '20260917T090000,20260919T090000',
+      },
+    ],
+  }
+
+  it('writes each exception date of a moved series as a property of its own', () => {
+    const moved = editedComponents(
+      [listed],
+      draft({ startTime: 10 * 60, finishTime: 11 * 60, repeat: daily }),
+      'all',
+      at('20260916T090000'),
+      ZONE
+    )
+    expect(exdates(moved[0])).toEqual([
+      { name: 'EXDATE', params: { TZID: [ZONE] }, value: '20260917T100000' },
+      { name: 'EXDATE', params: { TZID: [ZONE] }, value: '20260919T100000' },
+    ])
+  })
+
+  it('writes each exception date as a property of its own on both sides of a cut', () => {
+    const more = {
+      ...listed,
+      properties: [
+        ...listed.properties,
+        {
+          name: 'EXDATE',
+          params: { TZID: [ZONE] },
+          value: '20260921T090000,20260922T090000',
+        },
+      ],
+    }
+    // The occurrence of the 20th dragged an hour later.
+    const moved = draft({
+      start: '2026-09-20',
+      startTime: 10 * 60,
+      finish: '2026-09-20',
+      finishTime: 11 * 60,
+      repeat: daily,
+    })
+    const split = splitSeries([more], moved, at('20260920T090000'), ZONE)!
+    expect(exdates(split.before[0])).toEqual([
+      { name: 'EXDATE', params: { TZID: [ZONE] }, value: '20260917T090000' },
+      { name: 'EXDATE', params: { TZID: [ZONE] }, value: '20260919T090000' },
+    ])
+    expect(exdates(split.after[0])).toEqual([
+      { name: 'EXDATE', params: { TZID: [ZONE] }, value: '20260921T100000' },
+      { name: 'EXDATE', params: { TZID: [ZONE] }, value: '20260922T100000' },
+    ])
   })
 })
 

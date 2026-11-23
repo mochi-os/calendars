@@ -46,8 +46,10 @@ export function CalendarSettings({ fingerprint }: { fingerprint: string }) {
   // The server records why a fetch or a sync failed as a token: too_large,
   // invalid or status:<n> for a subscription, and unauthorised, transport,
   // conflict, missing or large for a linked calendar, each of which may carry
-  // the status the other server answered as a :<n> suffix. A token this build
-  // has no words for is shown as it is rather than hidden.
+  // the status the other server answered as a :<n> suffix; interrupted, for
+  // either, is a fetch or sync that never finished, and is said on its own
+  // below. A token this build has no words for is shown as it is rather
+  // than hidden.
   const failureReason = (failure: string): string => {
     const separator = failure.indexOf(':')
     const code = separator === -1 ? failure : failure.slice(0, separator)
@@ -141,12 +143,19 @@ export function CalendarSettings({ fingerprint }: { fingerprint: string }) {
     <Main>
       <PageHeader title={calendar.name} back={back} />
       <div className='max-w-lg space-y-6'>
+        {/* A fetch or sync that never finished says so whole: the server
+            books one as interrupted before it starts, and what it ends
+            with replaces that. */}
         {(calendar.kind === 'subscription' || calendar.kind === 'linked') &&
           calendar.failure !== '' && (
             <p className='text-destructive text-sm'>
-              <Trans>
-                The last fetch failed: {failureReason(calendar.failure)}
-              </Trans>
+              {calendar.failure === 'interrupted' ? (
+                <Trans>The last fetch did not finish</Trans>
+              ) : (
+                <Trans>
+                  The last fetch failed: {failureReason(calendar.failure)}
+                </Trans>
+              )}
             </p>
           )}
         <div className='space-y-2'>

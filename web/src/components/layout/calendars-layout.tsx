@@ -399,6 +399,7 @@ export function CalendarsLayout() {
               {/* On the day the list has scrolled to, as its title is. */}
               <MiniMonth
                 selected={listed ?? date}
+                chosen={listed ?? date}
                 today={today}
                 weekNumbers={preferences.week.numbers}
                 onSelect={setDate}

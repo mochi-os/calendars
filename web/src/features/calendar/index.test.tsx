@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULTS } from '@/hooks/use-preferences'
 import { CalendarPage } from './index'
@@ -33,6 +33,8 @@ const state = vi.hoisted(() => ({
   settled: true,
   /** Whether the preferences ask for week numbers. */
   numbers: false,
+  /** The occurrence open in the editor. */
+  editing: null as unknown,
   /** What the page last asked the range query for. */
   asked: [] as unknown[],
   query: {
@@ -63,6 +65,7 @@ beforeEach(() => {
   state.none = false
   state.settled = true
   state.numbers = false
+  state.editing = null
   state.asked = []
   state.query = {
     data: { instances: [] },
@@ -94,7 +97,7 @@ vi.mock('@/context/calendar-context', () => ({
     settled: state.settled,
     calendars: state.visible,
     workweek: false,
-    editing: null,
+    editing: state.editing,
     setEditing: state.setEditing,
     remembered: {},
     reveal: vi.fn(),
@@ -241,6 +244,114 @@ describe('CalendarPage', () => {
     expect(mover.toDay).toHaveBeenCalledWith(original, '2026-09-17', {
       copy: false,
     })
+  })
+
+  it('keys an override moved onto another occurrence by the occurrence it replaces, apart from the one it lands on', () => {
+    const start = Date.UTC(2026, 8, 17, 9) / 1000
+    const series = {
+      event: 'e1',
+      calendar: 'c1',
+      colour: '#000',
+      readonly: false,
+      uid: 'u1',
+      component: 'VEVENT',
+      summary: 'Standup',
+      location: '',
+      description: '',
+      status: '',
+      start,
+      finish: start + 3600,
+      allday: false,
+      recurring: true,
+    }
+    // The 16th's occurrence moved by "This event" onto the 17th's start.
+    const moved = {
+      ...series,
+      summary: 'Moved',
+      exception: true,
+      occurrence: start - 86400,
+    }
+    state.query.data = { instances: [series, moved] }
+    mover.toDay.mockClear()
+    show()
+    const events = state.month.events as { key: string }[]
+    expect(events.map((event) => event.key)).toEqual([
+      `e1:${start}`,
+      `e1:${start - 86400}`,
+    ])
+    const move = state.month.onMove as (drop: {
+      key: string
+      day: string
+      copy: boolean
+    }) => void
+    move({ key: `e1:${start - 86400}`, day: '2026-09-18', copy: false })
+    expect(mover.toDay).toHaveBeenCalledWith(moved, '2026-09-18', {
+      copy: false,
+    })
+    // Open in the editor, it is the one the grid tints.
+    cleanup()
+    state.editing = {
+      mode: 'edit',
+      event: 'e1',
+      start,
+      occurrence: start - 86400,
+    }
+    show()
+    expect(state.month.selected).toBe(`e1:${start - 86400}`)
+  })
+
+  it('names an override open in the editor in the address by the occurrence it replaces', () => {
+    const start = Date.UTC(2026, 8, 17, 9) / 1000
+    state.editing = {
+      mode: 'edit',
+      event: 'e1',
+      start,
+      occurrence: start - 86400,
+    }
+    try {
+      show()
+      const address = new URL(window.location.href).searchParams
+      expect(address.get('event')).toBe('e1')
+      expect(address.get('occurrence')).toBe(String(start - 86400))
+    } finally {
+      window.history.replaceState(null, '', '/')
+    }
+  })
+
+  it('names a read-only override open in its summary in the address by the occurrence it replaces', () => {
+    const start = Date.UTC(2026, 8, 17, 9) / 1000
+    const moved = {
+      event: 'e1',
+      calendar: 'c1',
+      colour: '#000',
+      readonly: true,
+      uid: 'u1',
+      component: 'VEVENT',
+      summary: 'Moved',
+      location: '',
+      description: '',
+      status: '',
+      start,
+      finish: start + 3600,
+      allday: false,
+      recurring: true,
+      exception: true,
+      occurrence: start - 86400,
+    }
+    state.query.data = { instances: [moved] }
+    try {
+      show()
+      const select = state.month.onSelect as (
+        key: string,
+        anchor: HTMLElement
+      ) => void
+      act(() => select(`e1:${start - 86400}`, document.body))
+      expect(new URL(window.location.href).searchParams.get('occurrence')).toBe(
+        String(start - 86400)
+      )
+    } finally {
+      window.history.replaceState(null, '', '/')
+    }
   })
 
   it('numbers the weeks of the grid only when the preference says so', () => {

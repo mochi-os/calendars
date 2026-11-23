@@ -5,6 +5,7 @@
 import { useEffect } from 'react'
 import { eventsApi } from '@/api/events'
 import type { Instance } from '@/api/types/events'
+import { identity } from '@/hooks/use-previews'
 
 /**
  * A reminder opens the calendar at the event it is for. Once the occurrence
@@ -36,10 +37,17 @@ export function useReminder({
 }) {
   useEffect(() => {
     if (!event) return
+    // The link names the occurrence by its place in the series, as identity
+    // keys it: an override's is the occurrence it replaces, which "This
+    // event" may have moved onto another occurrence's start. A link written
+    // before named it by its start, which is looked for when nothing has
+    // that place.
     const key = `${event}:${occurrence ?? 0}`
-    const instance = instances.find(
-      (item) => `${item.event}:${item.start}` === key
-    )
+    const instance =
+      instances.find((item) => identity(item) === key) ??
+      instances.find(
+        (item) => item.event === event && item.start === (occurrence ?? 0)
+      )
     if (instance) {
       void Promise.resolve(clear()).then(() => open(instance, key))
       return

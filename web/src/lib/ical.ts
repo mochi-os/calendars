@@ -858,8 +858,10 @@ function recurrenceIdentifier(
 }
 
 /**
- * The master with `start` added to its EXDATE, which removes that one
- * occurrence from the series.
+ * The master with an EXDATE of its own for `start`, which removes that one
+ * occurrence from the series. An EXDATE already there is left as it is: it
+ * may hold its dates under other parameters, a UTC instant or another zone,
+ * under which this date would be read wrong.
  */
 function withException(
   master: Component,
@@ -867,24 +869,13 @@ function withException(
   timezone: string
 ): Component {
   const identifier = recurrenceIdentifier(master, start, timezone)
-  const properties = [...master.properties]
-  const existing = properties.findIndex((item) => item.name === 'EXDATE')
-  if (existing >= 0) {
-    const current = properties[existing]
-    properties[existing] = {
-      ...current,
-      value: current.value
-        ? `${current.value},${identifier.value}`
-        : identifier.value,
-    }
-  } else {
-    properties.push({
-      name: 'EXDATE',
-      params: identifier.params,
-      value: identifier.value,
-    })
+  return {
+    ...master,
+    properties: [
+      ...master.properties,
+      { name: 'EXDATE', params: identifier.params, value: identifier.value },
+    ],
   }
-  return { ...master, properties }
 }
 
 /**
@@ -1160,7 +1151,8 @@ function valueLike(
 /**
  * The master's list-valued dates, RDATE and EXDATE, kept to one side of a
  * cut: `before` keeps those naming instants before `start`, `after` the rest,
- * each moved by `shift` seconds. A property left with no values is dropped.
+ * each moved by `shift` seconds. Each date is written as a property of its
+ * own under the parameters of the one it came from, never as a list.
  */
 function cutDates(
   properties: Property[],
@@ -1176,15 +1168,16 @@ function cutDates(
       after.push(item)
       continue
     }
-    const early: string[] = []
-    const late: string[] = []
     for (const entry of dateList(item, timezone)) {
+      if (!entry.value) continue
       if (entry.seconds === null || entry.seconds < start)
-        early.push(entry.value)
-      else late.push(valueLike(item, entry.seconds + shift, timezone))
+        before.push({ ...item, value: entry.value })
+      else
+        after.push({
+          ...item,
+          value: valueLike(item, entry.seconds + shift, timezone),
+        })
     }
-    if (early.length) before.push({ ...item, value: early.join(',') })
-    if (late.length) after.push({ ...item, value: late.join(',') })
   }
   return { before, after }
 }

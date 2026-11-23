@@ -72,10 +72,51 @@ export const useInstancesQuery = (
   })
 }
 
+/** The shortest range a cut page is asked for again in halves. */
+const DAY = 86400
+
+/**
+ * The occurrences from `start` to `finish`, asked for until none is left out.
+ * The server stops at its limit and says the answer was cut, and the events
+ * it left out can fall anywhere in the range, so a cut range longer than a
+ * day is asked for again as two halves, each in turn halved while it is cut,
+ * and their answers joined: an occurrence crossing the middle comes back
+ * from both halves and is kept once. Cut only when a day's own answer is.
+ */
+async function wholeRange(
+  start: number,
+  finish: number,
+  hidden: string[],
+  timezone?: string
+): Promise<InstancesResponse> {
+  const data = await eventsApi.list(start, finish, hidden, timezone)
+  if (!data.truncated || finish - start <= DAY) return data
+  const middle = start + Math.floor((finish - start) / 2)
+  const halves = await Promise.all([
+    wholeRange(start, middle, hidden, timezone),
+    wholeRange(middle, finish, hidden, timezone),
+  ])
+  const seen = new Set<string>()
+  const instances = halves
+    .flatMap((half) => half.instances)
+    .filter((instance) => {
+      const key = identity(instance)
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+  return {
+    ...data,
+    instances,
+    truncated: halves.some((half) => half.truncated),
+  }
+}
+
 /**
  * The list view's pages, one range each, combined into a single sorted list.
  * The same keys as the range query, so a change to an event refreshes them
- * both.
+ * both. The list has no shorter range for the reader to pick, so a page the
+ * server cut is asked for again in parts (see wholeRange).
  */
 export const useInstancePages = (
   pages: { start: number; finish: number }[],
@@ -88,7 +129,7 @@ export const useInstancePages = (
   return useQueries({
     queries: pages.map((page) => ({
       queryKey: eventKeys.instances(page.start, page.finish, key, timezone),
-      queryFn: () => eventsApi.list(page.start, page.finish, key, timezone),
+      queryFn: () => wholeRange(page.start, page.finish, key, timezone),
       enabled: enabled && page.finish > page.start,
     })),
     combine: (results) => {
@@ -119,6 +160,8 @@ export const useInstancePages = (
         .sort((a: Instance, b: Instance) => a.start - b.start)
       return {
         instances,
+        // A day the server still cut, asked for alone.
+        truncated: results.some((result) => result.data?.truncated === true),
         pending: results.some(
           (result) => result.isPending && result.fetchStatus !== 'idle'
         ),

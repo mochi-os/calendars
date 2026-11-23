@@ -742,6 +742,63 @@ describe('useEventMove while the write is made', () => {
     ])
   })
 
+  it('moves an override "This event" put on another occurrence\'s start, and leaves that occurrence', () => {
+    pending()
+    // The 16th's occurrence moved onto the 17th's start, beside the 17th's
+    // own.
+    const own = occurrence(at('20260917T090000'), true)
+    const moved = {
+      ...occurrence(at('20260917T090000'), true),
+      exception: true,
+      occurrence: at('20260916T090000'),
+    }
+    const client = held([own, moved])
+    const week = shows(client)
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      void current.toTime(
+        moved,
+        at('20260917T140000'),
+        at('20260917T150000')
+      )('one')
+    })
+    expect(listed(week).map((o) => [o.start, o.occurrence ?? o.start])).toEqual(
+      [
+        [at('20260917T090000'), at('20260917T090000')],
+        [at('20260917T140000'), at('20260916T090000')],
+      ]
+    )
+  })
+
+  it('carries both a series occurrence and an override on its start into a listing first fetched after the drop', async () => {
+    pending()
+    const own = occurrence(at('20260917T090000'), true)
+    const moved = {
+      ...occurrence(at('20260917T090000'), true),
+      exception: true,
+      occurrence: at('20260916T090000'),
+    }
+    const client = held([own, moved])
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      // A week on.
+      void current.toDay(own, '2026-09-24')('all')
+    })
+    api.list.mockImplementation((start: number) =>
+      Promise.resolve({
+        instances: start === at(NEXT[0]) ? [] : [own, moved],
+        truncated: false,
+      })
+    )
+    const paged = shows(client, NEXT)
+    await waitFor(() =>
+      expect(starts(paged)).toEqual([
+        at('20260924T090000'),
+        at('20260924T090000'),
+      ])
+    )
+  })
+
   it('judges "This and following" on where each occurrence falls in the series', () => {
     pending()
     const series = (start: string) => occurrence(at(start), true)
@@ -844,6 +901,38 @@ describe('useEventMove while the write is made', () => {
     // The original, found by its own key, is the one the grid can drag.
     const found = listed(week).find((o) => identity(o) === identity(original))
     expect(found?.readonly).toBe(false)
+  })
+
+  it('draws a series moved whole on a listing first fetched after the drop, from what it lists and what moved into it', async () => {
+    pending()
+    const morning = (day: string) => occurrence(at(day + 'T090000'), true)
+    const week = ['20260917', '20260918', '20260919', '20260920'].map(morning)
+    const next = ['20260921', '20260922', '20260927'].map(morning)
+    const client = held(week)
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      // Two days on.
+      void current.toDay(week[0], '2026-09-19')('all')
+    })
+    // The next week is paged to only now, and the server still lists the
+    // series where it was.
+    api.list.mockImplementation((start: number) =>
+      Promise.resolve({
+        instances: start === at(NEXT[0]) ? next : week,
+        truncated: false,
+      })
+    )
+    const paged = shows(client, NEXT)
+    // The 19th and 20th moved in from this week; the 21st and 22nd of its
+    // own moved on, and the 27th past its end.
+    await waitFor(() =>
+      expect(starts(paged)).toEqual([
+        at('20260921T090000'),
+        at('20260922T090000'),
+        at('20260923T090000'),
+        at('20260924T090000'),
+      ])
+    )
   })
 
   it('takes a chip moved into the next week out of this week and into that one', () => {
@@ -1064,6 +1153,67 @@ describe('useEventMove while the write is made', () => {
         (mover, instance) => mover.toAllday(instance, '2026-09-19')('all')
       )
       expect(propertyValue(written, 'DTSTART')).toBe('20260919')
+    })
+
+    // The starts the week lists once the first write has failed and its
+    // preview has gone, while the second drag's write is still out: the
+    // first moves the event from 09:00 to 10:00, the second from there to
+    // 12:00.
+    async function between(series: boolean, scope: 'all' | 'one') {
+      api.get.mockResolvedValue(
+        stored([draftComponent(draft(series ? { repeat: daily } : {}))], series)
+      )
+      let refuse: (error: unknown) => void = () => {}
+      api.update.mockImplementationOnce(
+        () => new Promise((_, reject) => (refuse = reject))
+      )
+      let land: (value: unknown) => void = () => {}
+      api.update.mockImplementationOnce(
+        () => new Promise((resolve) => (land = resolve))
+      )
+      const original = occurrence(at('20260916T090000'), series)
+      const client = held([original])
+      const week = shows(client)
+      await waitFor(() => expect(week.current.isFetching).toBe(false))
+      const { current } = mover(undefined, false, client)
+      let one: Promise<void> = Promise.resolve()
+      let two: Promise<void> = Promise.resolve()
+      act(() => {
+        one = current.toTime(
+          original,
+          at('20260916T100000'),
+          at('20260916T110000')
+        )(scope)
+      })
+      await waitFor(() => expect(api.update).toHaveBeenCalledTimes(1))
+      const moved = listed(week).find((o) => o.start === at('20260916T100000'))!
+      act(() => {
+        two = current.toTime(
+          moved,
+          at('20260916T120000'),
+          at('20260916T130000')
+        )(scope)
+      })
+      await act(async () => {
+        refuse(new Error('down'))
+        await one
+      })
+      await waitFor(() => expect(api.update).toHaveBeenCalledTimes(2))
+      await waitFor(() => expect(week.current.isFetching).toBe(false))
+      const drawn = starts(week)
+      await act(async () => {
+        land({ event: { id: 'e1', etag: 'v2', calendar: 'cal1' } })
+        await two
+      })
+      return drawn
+    }
+
+    it('draws the event only where the second drag put it while that write is out', async () => {
+      expect(await between(false, 'all')).toEqual([at('20260916T120000')])
+    })
+
+    it('draws one occurrence of a series only where the second drag put it while that write is out', async () => {
+      expect(await between(true, 'one')).toEqual([at('20260916T120000')])
     })
   })
 

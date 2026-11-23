@@ -28,6 +28,8 @@ const state = vi.hoisted(() => ({
   listed: undefined as string | undefined,
   /** The day the sidebar's month was last given as chosen. */
   picked: undefined as unknown,
+  /** The day the sidebar's month was last told to draw as chosen. */
+  marked: undefined as unknown,
   /** Whether the preferences ask for week numbers. */
   numbers: false,
   /** Whether the sidebar's month was last told to number its weeks. */
@@ -73,12 +75,15 @@ vi.mock('@mochi/web', async (importOriginal) => {
     useScreenSize: () => ({ isDesktop: state.desktop }),
     MiniMonth: ({
       selected,
+      chosen,
       weekNumbers,
     }: {
       selected: unknown
+      chosen?: unknown
       weekNumbers?: boolean
     }) => {
       state.picked = selected
+      state.marked = chosen
       state.numbered = weekNumbers
       return null
     },
@@ -350,6 +355,7 @@ describe('CalendarsLayout month', () => {
     state.desktop = true
     state.listed = undefined
     state.picked = undefined
+    state.marked = undefined
     state.numbers = false
     state.numbered = undefined
   })
@@ -366,9 +372,11 @@ describe('CalendarsLayout month', () => {
   it("chooses the day the list has scrolled to in the sidebar's month, and the anchored day otherwise", () => {
     show()
     expect(state.picked).toBe('2026-10-02')
+    expect(state.marked).toBe('2026-10-02')
     cleanup()
     state.listed = '2026-10-12'
     show()
     expect(state.picked).toBe('2026-10-12')
+    expect(state.marked).toBe('2026-10-12')
   })
 })

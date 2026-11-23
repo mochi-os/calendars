@@ -172,6 +172,30 @@ describe('the list view pages', () => {
     expect(result.current.failed).toBe(false)
   })
 
+  it('lists an override moved onto the start of another occurrence beside it', async () => {
+    // The occurrence at 50 moved by "This event" onto the next one's start.
+    api.list.mockImplementation((start: number) =>
+      Promise.resolve({
+        instances:
+          start === 0
+            ? [
+                { event: 'e1', start: 60, finish: 70 },
+                { event: 'e1', start: 60, finish: 70, occurrence: 50 },
+              ]
+            : [],
+      })
+    )
+    const { wrapper } = setup()
+    const { result } = renderHook(
+      () => useInstancePages(pages, ['c1'], 'UTC'),
+      { wrapper }
+    )
+    await waitFor(() => expect(result.current.pending).toBe(false))
+    expect(
+      result.current.instances.map((item) => item.occurrence ?? item.start)
+    ).toEqual([60, 50])
+  })
+
   it('says a page failed, and asks again for that page alone', async () => {
     api.list.mockImplementation((start: number) =>
       start === 0
@@ -214,7 +238,8 @@ describe('the list view pages', () => {
     act(() => {
       release = hold(queryClient, {
         covers: (item) => item.event === 'e0',
-        placed: [moved],
+        place: () => moved,
+        sources: [{ event: 'e0', start: 10, finish: 20 } as Instance],
       })
     })
     expect(
@@ -224,6 +249,129 @@ describe('the list view pages', () => {
     expect(
       result.current.instances.map((item) => [item.event, item.start])
     ).toEqual([['e0', 10]])
+  })
+
+  it('draws a series move on a page fetched after the drop, from what that page lists and from what moved into it', async () => {
+    // A daily series, moved on by 30: the first page held it at the drop,
+    // and the second is fetched after.
+    const daily = (start: number) =>
+      ({ event: 'e0', calendar: 'c2', start, finish: start + 5 }) as Instance
+    const shift = (item: Instance) => ({
+      ...item,
+      start: item.start + 30,
+      finish: item.finish + 30,
+    })
+    api.list.mockImplementation((start: number) =>
+      Promise.resolve({
+        instances: (start === 0 ? [10, 50, 90] : [130, 170]).map(daily),
+      })
+    )
+    const { queryClient, wrapper } = setup()
+    act(() => {
+      hold(queryClient, {
+        covers: (item) => item.event === 'e0',
+        place: shift,
+        sources: [10, 50, 90].map(daily),
+      })
+    })
+    const { result } = renderHook(
+      () => useInstancePages(pages, ['c1'], 'UTC'),
+      { wrapper }
+    )
+    await waitFor(() => expect(result.current.pending).toBe(false))
+    // 90 moves into the second page from the first; 130 and 170 are the
+    // second page's own, and 170 moves past its end.
+    expect(result.current.instances.map((item) => item.start)).toEqual([
+      40, 80, 120, 160,
+    ])
+  })
+
+  describe('a page the server cut', () => {
+    const DAY = 86400
+    const event = (name: string, start: number) => ({
+      event: name,
+      start,
+      finish: start + 3600,
+    })
+
+    it('is asked for again in halves while a half is cut, and lists what the halves answer', async () => {
+      // Four days: the whole answer and its second half are cut, and the
+      // event crossing into the fourth day comes back from both quarters.
+      const night = {
+        event: 'd',
+        start: 3 * DAY - 3600,
+        finish: 3 * DAY + 3600,
+      }
+      const answers: Record<
+        string,
+        { instances: unknown[]; truncated: boolean }
+      > = {
+        [`0:${4 * DAY}`]: { instances: [event('a', 0)], truncated: true },
+        [`0:${2 * DAY}`]: {
+          instances: [event('a', 0), event('b', DAY)],
+          truncated: false,
+        },
+        [`${2 * DAY}:${4 * DAY}`]: {
+          instances: [event('c', 2 * DAY)],
+          truncated: true,
+        },
+        [`${2 * DAY}:${3 * DAY}`]: {
+          instances: [event('c', 2 * DAY), night],
+          truncated: false,
+        },
+        [`${3 * DAY}:${4 * DAY}`]: {
+          instances: [night, event('e', 3 * DAY + 7200)],
+          truncated: false,
+        },
+      }
+      api.list.mockImplementation((start: number, finish: number) =>
+        Promise.resolve(answers[`${start}:${finish}`])
+      )
+      const { wrapper } = setup()
+      const { result } = renderHook(
+        () => useInstancePages([{ start: 0, finish: 4 * DAY }], ['c1'], 'UTC'),
+        { wrapper }
+      )
+      await waitFor(() => expect(result.current.pending).toBe(false))
+      expect(result.current.instances.map((item) => item.event)).toEqual([
+        'a',
+        'b',
+        'c',
+        'd',
+        'e',
+      ])
+      expect(result.current.truncated).toBe(false)
+      expect(
+        api.list.mock.calls.map(([start, finish]) => [start, finish])
+      ).toEqual([
+        [0, 4 * DAY],
+        [0, 2 * DAY],
+        [2 * DAY, 4 * DAY],
+        [2 * DAY, 3 * DAY],
+        [3 * DAY, 4 * DAY],
+      ])
+    })
+
+    it('is halved no further than a day, and still says it was cut', async () => {
+      api.list.mockImplementation((start: number) =>
+        Promise.resolve({
+          instances: [event(`at${start}`, start)],
+          truncated: true,
+        })
+      )
+      const { wrapper } = setup()
+      const { result } = renderHook(
+        () => useInstancePages([{ start: 0, finish: 2 * DAY }], ['c1'], 'UTC'),
+        { wrapper }
+      )
+      await waitFor(() => expect(result.current.pending).toBe(false))
+      expect(api.list).toHaveBeenCalledTimes(3)
+      expect(result.current.instances.map((item) => item.start)).toEqual([
+        0,
+        DAY,
+      ])
+      expect(result.current.truncated).toBe(true)
+    })
   })
 })
 

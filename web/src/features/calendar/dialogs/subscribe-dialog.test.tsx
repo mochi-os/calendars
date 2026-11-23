@@ -364,12 +364,27 @@ describe('SubscribeDialog', () => {
       target: { value: 'Holidays' },
     })
     fireEvent.click(submit)
+    // The server gives an address with no scheme https://.
     await vi.waitFor(() =>
       expect(subscribe).toHaveBeenCalledWith({
-        url: 'https://example.test/cal.ics',
+        url: 'example.test/cal.ics',
         name: 'Holidays',
         colour: '#2dd4bf',
       })
+    )
+  })
+
+  it('sends a webcal:// address as typed, for the server to read as https://', async () => {
+    show()
+    fireEvent.click(screen.getByText('Published calendar address (read-only)'))
+    fireEvent.change(screen.getByLabelText('Address'), {
+      target: { value: ' webcal://example.test/cal.ics ' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Subscribe' }))
+    await vi.waitFor(() =>
+      expect(subscribe).toHaveBeenCalledWith(
+        expect.objectContaining({ url: 'webcal://example.test/cal.ics' })
+      )
     )
   })
 

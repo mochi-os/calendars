@@ -32,8 +32,11 @@ const own: Calendar = {
   updated: 1,
 }
 
+// The calendar the page is given.
+let shown: Calendar = own
+
 vi.mock('@/api/calendars', () => ({
-  calendarsApi: { get: () => Promise.resolve({ calendar: own }) },
+  calendarsApi: { get: () => Promise.resolve({ calendar: shown }) },
 }))
 vi.mock('@/hooks/use-calendars', () => ({
   useRenameCalendarMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -47,23 +50,46 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
   useNavigate: () => vi.fn(),
 }))
 
+function show() {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <I18nProvider i18n={i18n}>
+        <CalendarSettings fingerprint='abcdefghi' />
+      </I18nProvider>
+    </QueryClientProvider>
+  )
+}
+
 describe("an own calendar's page", () => {
+  beforeEach(() => {
+    i18n.load('en', {})
+    i18n.activate('en')
+    shown = own
+  })
+
+  it('has its settings and no Publish to', async () => {
+    show()
+    expect(await screen.findByLabelText('Name')).toBeTruthy()
+    expect(screen.getByText('Calendar address')).toBeTruthy()
+    expect(screen.queryByText('Publish to')).toBeNull()
+    expect(screen.queryByRole('tab')).toBeNull()
+  })
+})
+
+describe("a subscription's page", () => {
   beforeEach(() => {
     i18n.load('en', {})
     i18n.activate('en')
   })
 
-  it('has its settings and no Publish to', async () => {
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <I18nProvider i18n={i18n}>
-          <CalendarSettings fingerprint='abcdefghi' />
-        </I18nProvider>
-      </QueryClientProvider>
-    )
-    expect(await screen.findByLabelText('Name')).toBeTruthy()
-    expect(screen.getByText('Calendar address')).toBeTruthy()
-    expect(screen.queryByText('Publish to')).toBeNull()
-    expect(screen.queryByRole('tab')).toBeNull()
+  // The server books a poll as failed before it runs, and the poll's own
+  // outcome replaces that once it finishes.
+  it('says a fetch that never finished did not finish', async () => {
+    shown = { ...own, kind: 'subscription', failure: 'interrupted' }
+    show()
+    expect(
+      await screen.findByText('The last fetch did not finish')
+    ).toBeTruthy()
+    expect(screen.queryByText(/The last fetch failed/)).toBeNull()
   })
 })
