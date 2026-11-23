@@ -9,6 +9,7 @@ import type {
   CalendarsResponse,
   RemoteResponse,
 } from '@/api/types/calendars'
+import { refresh } from '@/hooks/use-events'
 
 const calendarKeys = {
   all: () => ['calendars'] as const,
@@ -34,7 +35,7 @@ function useCalendarMutation<TVariables, TResult>(
       queryClient.invalidateQueries({ queryKey: calendarKeys.all() })
       // A calendar's own page reads it under its fingerprint.
       queryClient.invalidateQueries({ queryKey: ['calendar'] })
-      queryClient.invalidateQueries({ queryKey: ['instances'] })
+      refresh(queryClient)
       queryClient.invalidateQueries({ queryKey: ['bounds'] })
       for (const key of also) queryClient.invalidateQueries({ queryKey: key })
     },
@@ -77,18 +78,17 @@ export const useSubscribeCalendarMutation = () =>
  * server's changes in moments after the user looks; the server leaves alone
  * any synced in the last minute.
  */
-export const useCalendarsRefresh = () => {
-  const queryClient = useQueryClient()
-  return useQuery({
+export const useCalendarsRefresh = () =>
+  useQuery({
     // Not under 'calendars': invalidating those would run it again.
     queryKey: ['refresh'],
-    queryFn: async () => {
+    queryFn: async ({ client }) => {
       const result = await calendarsApi.refresh()
       if (result.changed) {
-        queryClient.invalidateQueries({ queryKey: calendarKeys.all() })
-        queryClient.invalidateQueries({ queryKey: ['calendar'] })
-        queryClient.invalidateQueries({ queryKey: ['instances'] })
-        queryClient.invalidateQueries({ queryKey: ['bounds'] })
+        client.invalidateQueries({ queryKey: calendarKeys.all() })
+        client.invalidateQueries({ queryKey: ['calendar'] })
+        refresh(client)
+        client.invalidateQueries({ queryKey: ['bounds'] })
       }
       return result
     },
@@ -96,7 +96,6 @@ export const useCalendarsRefresh = () => {
     refetchOnWindowFocus: true,
     retry: false,
   })
-}
 
 export const usePollCalendarMutation = () =>
   useCalendarMutation((calendar: string) => calendarsApi.poll(calendar))

@@ -36,6 +36,7 @@ import {
 import type { Instance } from '@/api/types/events'
 import { useCalendarContext } from '@/context/calendar-context'
 import { useBoundsQuery, useInstancePages } from '@/hooks/use-events'
+import { identity } from '@/hooks/use-previews'
 
 // Days per page. A quarter keeps a year of daily events to four requests.
 const PAGE = 92
@@ -359,7 +360,7 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
               </h2>
               <ul>
                 {list.map((instance) => {
-                  const key = `${instance.event}:${instance.start}`
+                  const key = identity(instance)
                   const event = {
                     title: instance.summary,
                     colour: instance.colour,

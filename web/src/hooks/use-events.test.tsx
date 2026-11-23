@@ -5,13 +5,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Instance } from '@/api/types/events'
 import {
   useBoundsQuery,
   useDeleteEventMutation,
+  useImportEventsMutation,
   useInstancePages,
   useInstancesQuery,
   useUpdateEventMutation,
 } from './use-events'
+import { hold } from './use-previews'
 
 const api = vi.hoisted(() => ({
   get: vi.fn(),
@@ -23,7 +26,10 @@ const api = vi.hoisted(() => ({
   bounds: vi.fn(),
 }))
 
+const calendars = vi.hoisted(() => ({ import: vi.fn() }))
+
 vi.mock('@/api/events', () => ({ eventsApi: api }))
+vi.mock('@/api/calendars', () => ({ calendarsApi: calendars }))
 
 function setup() {
   const queryClient = new QueryClient({
@@ -73,6 +79,60 @@ describe('event mutations', () => {
     })
     expect(invalidated(['event', 'e1'])).toBe(true)
     expect(invalidated(['event', 'e2'])).toBe(true)
+  })
+
+  it('fetches again a listing on its first fetch, which may have been answered before the write', async () => {
+    const answers: ((value: unknown) => void)[] = []
+    api.list
+      .mockReset()
+      .mockImplementation(() => new Promise((resolve) => answers.push(resolve)))
+    const { wrapper } = setup()
+    const { result: listing } = renderHook(
+      () => useInstancesQuery(0, 100, [], 'UTC'),
+      { wrapper }
+    )
+    await waitFor(() => expect(api.list).toHaveBeenCalledTimes(1))
+    const { result } = renderHook(() => useUpdateEventMutation(), { wrapper })
+    await act(async () => {
+      await result.current.mutateAsync({
+        event: 'e1',
+        etag: '"1"',
+        components: [],
+      })
+    })
+    expect(api.list).toHaveBeenCalledTimes(2)
+    await act(async () => {
+      answers[0]({ instances: [{ event: 'e1', start: 10, finish: 20 }] })
+      answers[1]({ instances: [{ event: 'e1', start: 30, finish: 40 }] })
+    })
+    await waitFor(() => expect(listing.current.isFetching).toBe(false))
+    expect(listing.current.data?.instances.map((item) => item.start)).toEqual([
+      30,
+    ])
+  })
+
+  it('fetches again a listing on its first fetch once an import ends', async () => {
+    api.list.mockReset().mockImplementation(() => new Promise(() => {}))
+    calendars.import.mockReset().mockResolvedValue({
+      imported: 1,
+      skipped: 0,
+      failed: 0,
+      offset: 1,
+      total: 1,
+      finished: true,
+    })
+    const { wrapper } = setup()
+    renderHook(() => useInstancesQuery(0, 100, [], 'UTC'), { wrapper })
+    await waitFor(() => expect(api.list).toHaveBeenCalledTimes(1))
+    const { result } = renderHook(() => useImportEventsMutation(), { wrapper })
+    await act(async () => {
+      await result.current.mutateAsync({
+        calendar: 'c1',
+        file: new File([''], 'events.ics'),
+        progress: () => {},
+      })
+    })
+    expect(api.list).toHaveBeenCalledTimes(2)
   })
 })
 
@@ -130,6 +190,40 @@ describe('the list view pages', () => {
     await waitFor(() => expect(result.current.failed).toBe(false))
     expect(api.list).toHaveBeenCalledTimes(3)
     expect(api.list.mock.calls[2][0]).toBe(100)
+  })
+
+  it('draws a move still being written on the page it lands in, until it is let go', async () => {
+    api.list.mockImplementation((start: number) =>
+      Promise.resolve({
+        instances: start === 0 ? [{ event: 'e0', start: 10, finish: 20 }] : [],
+      })
+    )
+    const { queryClient, wrapper } = setup()
+    const { result } = renderHook(
+      () => useInstancePages(pages, ['c1'], 'UTC'),
+      { wrapper }
+    )
+    await waitFor(() => expect(result.current.pending).toBe(false))
+    const moved = {
+      event: 'e0',
+      calendar: 'c2',
+      start: 150,
+      finish: 160,
+    } as Instance
+    let release = () => {}
+    act(() => {
+      release = hold(queryClient, {
+        covers: (item) => item.event === 'e0',
+        placed: [moved],
+      })
+    })
+    expect(
+      result.current.instances.map((item) => [item.event, item.start])
+    ).toEqual([['e0', 150]])
+    act(() => release())
+    expect(
+      result.current.instances.map((item) => [item.event, item.start])
+    ).toEqual([['e0', 10]])
   })
 })
 

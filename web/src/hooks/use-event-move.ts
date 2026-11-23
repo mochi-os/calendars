@@ -3,6 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useRef } from 'react'
+import { useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { useLingui } from '@lingui/react/macro'
 import {
   addDays,
@@ -15,7 +16,12 @@ import {
   zonedMinutes,
 } from '@mochi/web'
 import { eventsApi } from '@/api/events'
-import type { Component, Event, Instance } from '@/api/types/events'
+import type {
+  Component,
+  Event,
+  Instance,
+  InstancesResponse,
+} from '@/api/types/events'
 import {
   componentDraft,
   deletedOccurrence,
@@ -37,12 +43,32 @@ import {
   useSplitEventMutation,
   useUpdateEventMutation,
 } from '@/hooks/use-events'
+import {
+  hold,
+  identity,
+  overlay,
+  previews,
+  type Listing,
+} from '@/hooks/use-previews'
 
 /** What a drag asks for beyond a new time: a copy, or another calendar. */
 interface MoveOptions {
   copy?: boolean
   calendar?: string
 }
+
+/** What an instances listing was fetched for, as its query key says. */
+function listed(key: QueryKey): Listing {
+  const [, start, finish, hidden] = key as [string, number, number, unknown]
+  return {
+    start,
+    finish,
+    hidden: Array.isArray(hidden) ? (hidden as string[]) : [],
+  }
+}
+
+// Each copy previewed is drawn under a key of its own.
+let copies = 0
 
 /** A component describing one occurrence alone, with nothing of a series on it. */
 function single(draft: EventDraft, previous?: Component): Component {
@@ -130,6 +156,7 @@ export function useEventMove({
   const deleteMutation = useDeleteEventMutation()
   const splitMutation = useSplitEventMutation()
   const moveOccurrence = useOccurrenceMove()
+  const queryClient = useQueryClient()
 
   // The day an occurrence is drawn on: in its own zone when events show in
   // their own zones, else in the user's, as the grids place it.
@@ -149,20 +176,193 @@ export function useEventMove({
     })
   }
 
+  /**
+   * The occurrences a move covers drawn where it puts them, over every
+   * listing, from the moment it is dropped until its write settles (see
+   * Preview): the grid lets go of the dragged block at the drop, and the
+   * write reads the stored event before it saves, so until the listings are
+   * fetched again the old place would show. `place` gives an occurrence as
+   * the move leaves it. Each carries what the server will make of it, so a
+   * second drag made before then moves what the first one wrote: one
+   * occurrence of a series becomes the override of its place in the series.
+   * The occurrences of a series moved from one on, or whole, which the
+   * server may give a new event, and a copy, which has no event yet, cannot
+   * be dragged until the write settles; a copy is drawn beside the original
+   * under a key of its own. Answers the function that lets the preview go.
+   */
+  const preview = (
+    instance: Instance,
+    scope: Scope,
+    place: (occurrence: Instance) => Instance,
+    copy?: boolean
+  ) => {
+    // Where in its series an occurrence falls, as the series is cut there:
+    // an override's is the occurrence it replaces, wherever it was moved.
+    const position = (occurrence: Instance) =>
+      occurrence.occurrence ?? occurrence.start
+    const covers = (occurrence: Instance) =>
+      occurrence.event === instance.event &&
+      (occurrence.start === instance.start ||
+        (instance.recurring &&
+          (scope === 'all' ||
+            (scope === 'following' &&
+              position(occurrence) >= position(instance)))))
+    // Every covered occurrence shown, the dragged one among them though the
+    // drag turned the page away from the listing that held it.
+    const held = previews(queryClient)
+    const covered = new Map<number, Instance>([[instance.start, instance]])
+    for (const [key, data] of queryClient.getQueriesData<InstancesResponse>({
+      queryKey: ['instances'],
+    })) {
+      if (!data) continue
+      for (const occurrence of overlay(data, listed(key), held).instances) {
+        if (covers(occurrence) && !covered.has(occurrence.start))
+          covered.set(occurrence.start, occurrence)
+      }
+    }
+    const mark = ++copies
+    const placed = [...covered.values()].map((occurrence): Instance => {
+      const moved = place(occurrence)
+      if (copy)
+        return {
+          ...moved,
+          readonly: true,
+          key: `${identity(moved)}:copy${mark}`,
+        }
+      if (!instance.recurring) return moved
+      if (scope !== 'one') return { ...moved, readonly: true }
+      return {
+        ...moved,
+        exception: true,
+        occurrence: occurrence.exception
+          ? occurrence.occurrence
+          : occurrence.start,
+      }
+    })
+    return hold(queryClient, {
+      covers: copy ? () => false : covers,
+      placed,
+    })
+  }
+
   // One move at a time: a drag made while another is saving waits for it, so
   // it reads the event as that one left it rather than a copy gone stale.
-  const queue = useRef<Promise<void>>(Promise.resolve())
+  // The move's preview is let go when its write settles: at once when
+  // nothing was written, so the listings show what the server holds even if
+  // fetching them again fails too, and the listings are fetched again in
+  // case the event changed; after a write, once the listings shown have been
+  // fetched again, so the move does not snap back while they load.
+  const queue = useRef<Promise<unknown>>(Promise.resolve())
   const apply = (
     instance: Instance,
     scope: Scope,
     change: (draft: EventDraft) => EventDraft,
-    options: MoveOptions = {}
+    options: MoveOptions = {},
+    release: () => void = () => {}
   ) => {
-    const next = queue.current.then(() =>
+    const written = queue.current.then(() =>
       perform(instance, scope, change, options)
     )
-    queue.current = next
-    return next
+    queue.current = written
+    return written.then(async (saved) => {
+      if (!saved) {
+        release()
+        void queryClient.invalidateQueries({ queryKey: ['instances'] })
+        return
+      }
+      try {
+        // The write's own refresh, joined rather than asked for again.
+        await queryClient.refetchQueries(
+          { queryKey: ['instances'], type: 'active' },
+          { cancelRefetch: false }
+        )
+      } finally {
+        release()
+      }
+    })
+  }
+
+  // `seconds` moved by the wall-clock change from `from` to `to`, read in
+  // `zone`: by whole days, then by the change in the time of day, so a move
+  // across a change of clocks keeps the time it was dropped at.
+  const clock = (seconds: number, from: number, to: number, zone: string) => {
+    const read = (value: number) => new Date(value * 1000)
+    const days = daysBetween(
+      zonedDay(read(from), zone),
+      zonedDay(read(to), zone)
+    )
+    const minutes =
+      zonedMinutes(read(seconds), zone) +
+      zonedMinutes(read(to), zone) -
+      zonedMinutes(read(from), zone)
+    // Whole days carried out of the minutes, which are then within the day.
+    const carry = Math.floor(minutes / 1440)
+    return format.timestampAt(
+      addDays(zonedDay(read(seconds), zone), days + carry),
+      minutes - carry * 1440,
+      zone
+    )
+  }
+
+  // Whether a move takes one occurrence alone: an event that does not
+  // repeat, or "This event". That one lands where it was dropped, wherever
+  // the stored event now has it, rather than moving by as far as the drag
+  // did: a drag queued behind a move whose write then failed was made from
+  // where that move drew it, not from where the server holds it.
+  const alone = (instance: Instance, scope: Scope) =>
+    !instance.recurring || scope === 'one'
+
+  // The day `draft` begins on as the grid draws it: its own date when it is
+  // all-day, else its start read as the occurrences are.
+  const opening = (draft: EventDraft) =>
+    draft.allday
+      ? draft.start
+      : drawn(new Date(draftInstants(draft).start * 1000), draft.zone.start)
+
+  // An occurrence moved by the wall-clock change from `from` to `to`, read in
+  // `zone`, with the length it then has.
+  const shifted = (
+    occurrence: Instance,
+    from: number,
+    to: number,
+    length: number,
+    zone: string
+  ): Instance => {
+    const start = clock(occurrence.start, from, to, zone)
+    return {
+      ...occurrence,
+      start,
+      finish: start + length,
+      allday: false,
+      date: undefined,
+    }
+  }
+
+  // An occurrence moved `days` days: an all-day one by whole days, a timed one
+  // by its wall-clock days in the zone each end was written in.
+  const moved = (occurrence: Instance, days: number): Instance => {
+    if (occurrence.allday) {
+      return {
+        ...occurrence,
+        start: occurrence.start + days * 86400,
+        finish: occurrence.finish + days * 86400,
+        date: occurrence.date ? addDays(occurrence.date, days) : undefined,
+      }
+    }
+    const end = (seconds: number, zone?: string) => {
+      const at = new Date(seconds * 1000)
+      const own = zone || format.timezone
+      return format.timestampAt(
+        addDays(zonedDay(at, own), days),
+        zonedMinutes(at, own),
+        own
+      )
+    }
+    return {
+      ...occurrence,
+      start: end(occurrence.start, occurrence.zone?.start),
+      finish: end(occurrence.finish, occurrence.zone?.finish),
+    }
   }
 
   const perform = async (
@@ -170,11 +370,11 @@ export function useEventMove({
     scope: Scope,
     change: (draft: EventDraft) => EventDraft,
     options: MoveOptions
-  ) => {
+  ): Promise<boolean> => {
     try {
       const { event } = await eventsApi.get(instance.event)
       const master = masterComponent(event.components)
-      if (!master) return
+      if (!master) return false
       const zone = format.timezone
       // The occurrence dragged, as its series names it: an override's is the
       // one it replaces, wherever it was moved to.
@@ -221,7 +421,7 @@ export function useEventMove({
               await restore(kept.etag)
             })
           }
-          return
+          return true
         }
         scope = 'all'
       }
@@ -249,7 +449,7 @@ export function useEventMove({
           components,
         })
         saved(t`Event copied`, () => remove(created))
-        return
+        return true
       }
 
       // One occurrence of a series moved to another calendar leaves the
@@ -266,7 +466,7 @@ export function useEventMove({
           await remove(created)
           await restore(written.etag)
         })
-        return
+        return true
       }
 
       const components = event.recurring
@@ -279,10 +479,11 @@ export function useEventMove({
         components,
       })
       saved(t`Event moved`, () => restore(written.etag))
+      return true
     } catch (error) {
       if ((error as { status?: number })?.status === 412) {
         toast.error(t`This event changed somewhere else.`)
-        return
+        return false
       }
       toast.error(
         getErrorMessage(
@@ -292,6 +493,7 @@ export function useEventMove({
             : t`Failed to move the event`
         )
       )
+      return false
     }
   }
 
@@ -307,12 +509,32 @@ export function useEventMove({
       finish: number,
       options?: MoveOptions
     ) =>
-    (scope: Scope) =>
-      apply(
+    (scope: Scope) => {
+      const zone = instance.zone?.start || format.timezone
+      const release = preview(
+        instance,
+        scope,
+        (occurrence) =>
+          occurrence.start === instance.start
+            ? { ...occurrence, start, finish, allday: false, date: undefined }
+            : shifted(occurrence, instance.start, start, finish - start, zone),
+        options?.copy
+      )
+      return apply(
         instance,
         scope,
         (draft) => {
-          const begins = draftInstants(draft).start + (start - instance.start)
+          // The draft starts at the occurrence dragged, which lands where it
+          // was dropped, or at the first of a series moved whole, which
+          // moves by the same days and time of day in the zone it is
+          // written in, as the preview drew it: a drag across a change of
+          // clocks then keeps the series at the time it was dropped at,
+          // where the seconds between the two would put it an hour off.
+          const opens = draftInstants(draft).start
+          const begins =
+            alone(instance, scope) || opens === instance.start
+              ? start
+              : clock(opens, instance.start, start, draft.zone.start)
           const at = new Date(begins * 1000)
           const to = new Date((begins + (finish - start)) * 1000)
           return {
@@ -324,18 +546,32 @@ export function useEventMove({
             finishTime: zonedMinutes(to, draft.zone.finish),
           }
         },
-        options
+        options,
+        release
       )
+    }
 
   /** A chip dragged onto another day in the month and multiweek views. */
   const toDay =
     (instance: Instance, day: string, options?: MoveOptions) =>
-    (scope: Scope) =>
-      apply(
+    (scope: Scope) => {
+      const days = daysBetween(coveredDays(instance, drawn).start, day)
+      const release =
+        days !== 0
+          ? preview(
+              instance,
+              scope,
+              (occurrence) => moved(occurrence, days),
+              options?.copy
+            )
+          : undefined
+      return apply(
         instance,
         scope,
         (draft) => {
-          const from = coveredDays(instance, drawn).start
+          const from = alone(instance, scope)
+            ? opening(draft)
+            : coveredDays(instance, drawn).start
           const shift = daysBetween(from, day)
           if (shift === 0) return draft
           return {
@@ -344,8 +580,10 @@ export function useEventMove({
             finish: addDays(draft.finish, shift),
           }
         },
-        options
+        options,
+        release
       )
+    }
 
   /**
    * A block dragged into the all-day band: it becomes all-day on that day,
@@ -353,8 +591,28 @@ export function useEventMove({
    */
   const toAllday =
     (instance: Instance, day: string, options?: MoveOptions) =>
-    (scope: Scope) =>
-      apply(
+    (scope: Scope) => {
+      const covered = coveredDays(instance, drawn)
+      const span = Math.max(0, daysBetween(covered.start, covered.finish)) + 1
+      const days = daysBetween(covered.start, day)
+      const release = preview(
+        instance,
+        scope,
+        (occurrence) => {
+          const first = addDays(coveredDays(occurrence, drawn).start, days)
+          const start = format.timestampAt(first, 0)
+          return {
+            ...occurrence,
+            allday: true,
+            date: first,
+            start,
+            finish: start + span * 86400,
+            zone: undefined,
+          }
+        },
+        options?.copy
+      )
+      return apply(
         instance,
         scope,
         (draft) => {
@@ -368,7 +626,9 @@ export function useEventMove({
             new Date(draftInstants(draft).start * 1000),
             draft.zone.start
           )
-          const first = addDays(opens, daysBetween(covered.start, day))
+          const first = alone(instance, scope)
+            ? day
+            : addDays(opens, daysBetween(covered.start, day))
           return {
             ...draft,
             allday: true,
@@ -376,8 +636,10 @@ export function useEventMove({
             finish: addDays(first, length),
           }
         },
-        options
+        options,
+        release
       )
+    }
 
   /** A block dropped on a calendar's row: it moves there as it is. */
   const toCalendar =

@@ -2,7 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -55,6 +59,25 @@ describe('useCalendarsRefresh', () => {
     expect(invalidated(['calendars'])).toBe(true)
     expect(invalidated(['instances', 0, 1, 'c1', 'UTC'])).toBe(true)
     expect(invalidated(['bounds'])).toBe(true)
+  })
+
+  it('fetches again a listing on its first fetch when the sync changed something', async () => {
+    api.refresh.mockResolvedValue({ changed: true })
+    const answers: ((value: unknown) => void)[] = []
+    const list = vi.fn(() => new Promise((resolve) => answers.push(resolve)))
+    const { wrapper } = setup()
+    renderHook(
+      () =>
+        useQuery({
+          queryKey: ['instances', 0, 100, [], 'UTC'],
+          queryFn: list,
+        }),
+      { wrapper }
+    )
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(1))
+    const { result } = renderHook(() => useCalendarsRefresh(), { wrapper })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(list).toHaveBeenCalledTimes(2)
   })
 
   it('leaves the page alone when nothing changed', async () => {
@@ -126,5 +149,28 @@ describe('calendar changes and the remote lists', () => {
       colour: '#000000',
     })
     await waitFor(() => expect(api.remote).toHaveBeenCalledTimes(2))
+  })
+})
+
+describe('calendar changes and the listings', () => {
+  it('fetches again a listing on its first fetch, which may have been answered before the change', async () => {
+    api.rename.mockReset().mockResolvedValue({})
+    const answers: ((value: unknown) => void)[] = []
+    const list = vi.fn(() => new Promise((resolve) => answers.push(resolve)))
+    const { wrapper } = setup()
+    renderHook(
+      () =>
+        useQuery({
+          queryKey: ['instances', 0, 100, [], 'UTC'],
+          queryFn: list,
+        }),
+      { wrapper }
+    )
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(1))
+    const { result } = renderHook(() => useRenameCalendarMutation(), {
+      wrapper,
+    })
+    await result.current.mutateAsync({ calendar: 'c1', name: 'Work' })
+    expect(list).toHaveBeenCalledTimes(2)
   })
 })

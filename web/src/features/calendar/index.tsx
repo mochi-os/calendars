@@ -37,6 +37,7 @@ import { useCalendarContext } from '@/context/calendar-context'
 import { useCalendarShortcuts } from '@/hooks/use-calendar-shortcuts'
 import { useEventMove } from '@/hooks/use-event-move'
 import { useInstancesQuery } from '@/hooks/use-events'
+import { identity } from '@/hooks/use-previews'
 import { useReminder } from '@/hooks/use-reminder'
 import { Agenda } from '@/features/calendar/components/agenda'
 import { EventSummaryPanel } from '@/features/calendar/components/event-summary'
@@ -114,7 +115,7 @@ export function CalendarPage() {
   const byKey = useMemo(() => {
     const out = seen.current
     for (const instance of instances) {
-      out.set(`${instance.event}:${instance.start}`, instance)
+      out.set(identity(instance), instance)
     }
     return out
   }, [instances])
@@ -122,7 +123,7 @@ export function CalendarPage() {
   const events: CalendarEvent[] = useMemo(
     () =>
       instances.map((instance) => ({
-        key: `${instance.event}:${instance.start}`,
+        key: identity(instance),
         title: instance.summary,
         location: instance.location,
         description: instance.description,
@@ -249,7 +250,7 @@ export function CalendarPage() {
 
   // The occurrence whose summary or editor is open, which the views tint.
   const current = selected
-    ? `${selected.event}:${selected.start}`
+    ? identity(selected)
     : editing?.mode === 'edit'
       ? `${editing.event}:${editing.start}`
       : undefined

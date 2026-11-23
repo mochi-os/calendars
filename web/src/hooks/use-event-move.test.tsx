@@ -18,6 +18,8 @@ import {
   type EventDraft,
 } from '@/lib/ical'
 import { leavesSeries, useEventMove } from './use-event-move'
+import { useInstancesQuery } from './use-events'
+import { identity } from './use-previews'
 
 const ZONE = 'UTC'
 
@@ -27,6 +29,7 @@ const api = vi.hoisted(() => ({
   update: vi.fn(),
   delete: vi.fn(),
   split: vi.fn(),
+  list: vi.fn(),
 }))
 const toasts = vi.hoisted(() => ({
   success: vi.fn(),
@@ -114,8 +117,11 @@ const undo = () => {
   options.action.onClick()
 }
 
-function mover(reveal?: (calendar: string) => void, zones = false) {
-  const client = new QueryClient()
+function mover(
+  reveal?: (calendar: string) => void,
+  zones = false,
+  client = new QueryClient()
+) {
   return renderHook(() => useEventMove({ reveal, zones }), {
     wrapper: ({ children }) => (
       <I18nProvider i18n={i18n}>
@@ -242,6 +248,46 @@ describe('useEventMove', () => {
     )
     expect(propertyValue(written.components[0], 'DTEND')).toBe(
       '20260916T110000'
+    )
+  })
+
+  it('shifts a whole series by the days and time of day it moved, across a change of clocks', async () => {
+    const BERLIN = 'Europe/Berlin'
+    user.zone = BERLIN
+    const berlin = (value: string) =>
+      propertyInstant(
+        { name: 'DTSTART', params: { TZID: [BERLIN] }, value },
+        BERLIN
+      )!.seconds
+    const series = draftComponent(
+      draft({
+        start: '2026-03-20',
+        finish: '2026-03-20',
+        zone: { start: BERLIN, finish: BERLIN },
+        repeat: daily,
+      })
+    )
+    api.get.mockResolvedValue(stored([series], true))
+    const { current } = mover()
+    // Saturday's occurrence dropped on Sunday at the same time, over the
+    // spring change: 23 hours later.
+    const saturday = {
+      ...occurrence(berlin('20260328T090000'), true),
+      zone: { start: BERLIN, finish: BERLIN },
+    }
+    await act(() =>
+      current.toTime(
+        saturday,
+        berlin('20260329T090000'),
+        berlin('20260329T100000')
+      )('all')
+    )
+    const written = api.update.mock.calls[0][0]
+    expect(propertyValue(written.components[0], 'DTSTART')).toBe(
+      '20260321T090000'
+    )
+    expect(propertyValue(written.components[0], 'DTEND')).toBe(
+      '20260321T100000'
     )
   })
 
@@ -591,5 +637,624 @@ describe('useEventMove', () => {
       ZONE
     )
     expect(propertyValue(moved[0], 'DTSTART')).toBe('20260916T100000')
+  })
+})
+
+describe('useEventMove while the write is made', () => {
+  const WEEK = ['20260914T000000', '20260921T000000'] as const
+  const NEXT = ['20260921T000000', '20260928T000000'] as const
+
+  // A listing as the range query holds it: its key carries the range and
+  // the calendars it hides.
+  const listing = (range: readonly [string, string], hidden: string[] = []) =>
+    ['instances', at(range[0]), at(range[1]), hidden, 'UTC'] as const
+
+  // A client holding `instances` as the server listed them for the week,
+  // and a server that lists them so when the listing is fetched again.
+  function held(instances: Instance[], range = WEEK) {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const answer = { instances, truncated: false }
+    client.setQueryData(listing(range), answer)
+    api.list.mockResolvedValue(answer)
+    return client
+  }
+
+  // A listing the page shows, fetched as the range query fetches it.
+  function shows(
+    client: QueryClient,
+    range: readonly [string, string] = WEEK,
+    hidden: string[] = []
+  ) {
+    return renderHook(
+      () => useInstancesQuery(at(range[0]), at(range[1]), hidden, 'UTC'),
+      {
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      }
+    ).result
+  }
+
+  type Shown = ReturnType<typeof shows>
+  const listed = (result: Shown) => result.current.data?.instances ?? []
+  // Each occurrence's start, finish, whether it is all-day and whether it
+  // is read-only.
+  const shown = (result: Shown) =>
+    listed(result).map((o) => [o.start, o.finish, o.allday, o.readonly])
+  const starts = (result: Shown) => listed(result).map((o) => o.start)
+
+  // A read of the stored event that has not answered yet.
+  function pending() {
+    let answer: (value: unknown) => void = () => {}
+    api.get.mockImplementation(
+      () => new Promise((resolve) => (answer = resolve))
+    )
+    return (value: unknown) => answer(value)
+  }
+
+  beforeEach(() => {
+    user.zone = ZONE
+  })
+
+  it('draws a dropped event where it landed before the write answers', async () => {
+    const answer = pending()
+    const client = held([occurrence(at('20260916T090000'), false)])
+    const week = shows(client)
+    const { current } = mover(undefined, false, client)
+    let done: Promise<void> = Promise.resolve()
+    act(() => {
+      done = current.toTime(
+        occurrence(at('20260916T090000'), false),
+        at('20260916T100000'),
+        at('20260916T113000')
+      )('all')
+    })
+    expect(shown(week)).toEqual([
+      [at('20260916T100000'), at('20260916T113000'), false, false],
+    ])
+    await waitFor(() => expect(api.get).toHaveBeenCalled())
+    answer(stored([draftComponent(draft())], false))
+    await act(() => done)
+    expect(api.update).toHaveBeenCalled()
+  })
+
+  it('moves the occurrences "This and following" covers, and leaves the ones before', () => {
+    pending()
+    const days = ['20260916', '20260917', '20260918'].map((day) =>
+      occurrence(at(day + 'T090000'), true)
+    )
+    const client = held(days)
+    const week = shows(client)
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      void current.toTime(
+        days[1],
+        at('20260917T140000'),
+        at('20260917T150000')
+      )('following')
+    })
+    expect(starts(week)).toEqual([
+      at('20260916T090000'),
+      at('20260917T140000'),
+      at('20260918T140000'),
+    ])
+  })
+
+  it('judges "This and following" on where each occurrence falls in the series', () => {
+    pending()
+    const series = (start: string) => occurrence(at(start), true)
+    // An override of the 18th moved back to the 16th, and one of the 15th
+    // moved on to the 19th: the cut on the 17th takes the first and leaves
+    // the second, wherever each is drawn.
+    const back = {
+      ...series('20260916T150000'),
+      exception: true,
+      occurrence: at('20260918T090000'),
+    }
+    const on = {
+      ...series('20260919T120000'),
+      exception: true,
+      occurrence: at('20260915T090000'),
+    }
+    const dragged = series('20260917T090000')
+    const client = held([series('20260916T090000'), back, dragged, on])
+    const week = shows(client)
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      // Five hours later.
+      void current.toTime(
+        dragged,
+        at('20260917T140000'),
+        at('20260917T150000')
+      )('following')
+    })
+    expect(starts(week)).toEqual([
+      at('20260916T090000'),
+      at('20260916T200000'),
+      at('20260917T140000'),
+      at('20260919T120000'),
+    ])
+  })
+
+  it('carries an occurrence moved back past midnight onto the day before', () => {
+    pending()
+    const series = (start: string) => occurrence(at(start), true)
+    // The 18th's occurrence moved to a quarter past midnight that day.
+    const early = {
+      ...series('20260918T001500'),
+      exception: true,
+      occurrence: at('20260918T090000'),
+    }
+    const dragged = series('20260917T090000')
+    const client = held([series('20260916T090000'), dragged, early])
+    const week = shows(client)
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      // Half an hour earlier.
+      void current.toTime(
+        dragged,
+        at('20260917T083000'),
+        at('20260917T093000')
+      )('all')
+    })
+    expect(starts(week)).toEqual([
+      at('20260916T083000'),
+      at('20260917T083000'),
+      at('20260917T234500'),
+    ])
+  })
+
+  it('draws a copy beside the original, which stays', () => {
+    pending()
+    const client = held([occurrence(at('20260916T090000'), false)])
+    const week = shows(client)
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      void current.toTime(
+        occurrence(at('20260916T090000'), false),
+        at('20260917T090000'),
+        at('20260917T100000'),
+        { copy: true }
+      )('all')
+    })
+    expect(shown(week)).toEqual([
+      [at('20260916T090000'), at('20260916T100000'), false, false],
+      [at('20260917T090000'), at('20260917T100000'), false, true],
+    ])
+  })
+
+  it('keys a copy dropped on its own place apart from the original, which can still be dragged', () => {
+    pending()
+    const original = occurrence(at('20260916T090000'), false)
+    const client = held([original])
+    const week = shows(client)
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      void current.toTime(
+        original,
+        at('20260916T090000'),
+        at('20260916T100000'),
+        { copy: true }
+      )('all')
+    })
+    const [first, second] = listed(week)
+    expect(identity(first)).not.toBe(identity(second))
+    // The original, found by its own key, is the one the grid can drag.
+    const found = listed(week).find((o) => identity(o) === identity(original))
+    expect(found?.readonly).toBe(false)
+  })
+
+  it('takes a chip moved into the next week out of this week and into that one', () => {
+    pending()
+    const client = held([occurrence(at('20260918T090000'), false)])
+    client.setQueryData(listing(NEXT), { instances: [], truncated: false })
+    const week = shows(client)
+    const next = shows(client, NEXT)
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      void current.toDay(
+        occurrence(at('20260918T090000'), false),
+        '2026-09-22'
+      )('all')
+    })
+    expect(shown(week)).toEqual([])
+    expect(shown(next)).toEqual([
+      [at('20260922T090000'), at('20260922T100000'), false, false],
+    ])
+  })
+
+  it('draws a block dropped in the all-day band as an all-day event on that day', () => {
+    pending()
+    const client = held([occurrence(at('20260916T090000'), false)])
+    const week = shows(client)
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      void current.toAllday(
+        occurrence(at('20260916T090000'), false),
+        '2026-09-17'
+      )('all')
+    })
+    const [moved] = listed(week)
+    expect([moved.allday, moved.date, moved.finish - moved.start]).toEqual([
+      true,
+      '2026-09-17',
+      86400,
+    ])
+  })
+
+  it('leaves a moved event out of a listing that hides its calendar', () => {
+    pending()
+    const client = held([occurrence(at('20260916T090000'), false)])
+    client.setQueryData(listing(WEEK, ['cal1']), {
+      instances: [],
+      truncated: false,
+    })
+    const hiding = shows(client, WEEK, ['cal1'])
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      void current.toTime(
+        occurrence(at('20260916T090000'), false),
+        at('20260917T090000'),
+        at('20260917T100000')
+      )('all')
+    })
+    expect(shown(hiding)).toEqual([])
+  })
+
+  it('gives one occurrence of a series moved alone the identity of the override it becomes, so a second drag moves that override', async () => {
+    // The server as each write leaves it.
+    let components = [draftComponent(draft({ repeat: daily }))]
+    api.get.mockImplementation(() => Promise.resolve(stored(components, true)))
+    api.update.mockImplementation(
+      (body: { event: string; components: Component[] }) => {
+        components = body.components
+        return Promise.resolve({
+          event: { id: body.event, etag: 'v2', calendar: 'cal1' },
+        })
+      }
+    )
+    const original = occurrence(at('20260917T090000'), true)
+    const client = held([occurrence(at('20260916T090000'), true), original])
+    const week = shows(client)
+    const { current } = mover(undefined, false, client)
+    let first: Promise<void> = Promise.resolve()
+    act(() => {
+      first = current.toTime(
+        original,
+        at('20260917T140000'),
+        at('20260917T150000')
+      )('one')
+    })
+    const moved = listed(week).find((o) => o.start === at('20260917T140000'))!
+    expect([moved.exception, moved.occurrence, moved.readonly]).toEqual([
+      true,
+      at('20260917T090000'),
+      false,
+    ])
+    let second: Promise<void> = Promise.resolve()
+    act(() => {
+      second = current.toTime(
+        moved,
+        at('20260917T160000'),
+        at('20260917T170000')
+      )('one')
+    })
+    await act(async () => {
+      await Promise.all([first, second])
+    })
+    expect(api.update).toHaveBeenCalledTimes(2)
+    // Still the series and the one override, now at 16:00.
+    expect(components).toHaveLength(2)
+    expect(propertyValue(components[1], 'RECURRENCE-ID')).toBe(
+      '20260917T090000'
+    )
+    expect(propertyValue(components[1], 'DTSTART')).toBe('20260917T160000')
+  })
+
+  describe('a drag queued behind a move whose write fails', () => {
+    // The first write is refused once the second drag, made from where the
+    // first drew the event, is waiting; the server keeps the event at 09:00
+    // on the 16th. `drag` makes the second drag from the occurrence the
+    // first drew at `drawn`.
+    async function queued(
+      series: boolean,
+      scope: 'all' | 'one',
+      first: (
+        mover: ReturnType<typeof useEventMove>,
+        instance: Instance
+      ) => Promise<void>,
+      drawn: number,
+      drag: (
+        mover: ReturnType<typeof useEventMove>,
+        instance: Instance
+      ) => Promise<void>
+    ) {
+      const stand = draftComponent(draft(series ? { repeat: daily } : {}))
+      api.get.mockResolvedValue(stored([stand], series))
+      let refuse: (error: unknown) => void = () => {}
+      api.update.mockImplementationOnce(
+        () => new Promise((_, reject) => (refuse = reject))
+      )
+      const original = occurrence(at('20260916T090000'), series)
+      const client = held([original])
+      const week = shows(client)
+      const { current } = mover(undefined, false, client)
+      let one: Promise<void> = Promise.resolve()
+      let two: Promise<void> = Promise.resolve()
+      act(() => {
+        one = first(current, original)
+      })
+      await waitFor(() => expect(api.update).toHaveBeenCalledTimes(1))
+      const moved = listed(week).find((o) => o.start === drawn)!
+      act(() => {
+        two = drag(current, moved)
+      })
+      await act(async () => {
+        refuse(new Error('down'))
+        await Promise.all([one, two])
+      })
+      expect(toasts.error).toHaveBeenCalledTimes(1)
+      expect(api.update).toHaveBeenCalledTimes(2)
+      const written = api.update.mock.calls[1][0].components as Component[]
+      return written[scope === 'one' && series ? 1 : 0]
+    }
+
+    it('writes a block where it was dropped, not as far from where the server has it', async () => {
+      const written = await queued(
+        false,
+        'all',
+        (mover, instance) =>
+          mover.toTime(
+            instance,
+            at('20260916T100000'),
+            at('20260916T110000')
+          )('all'),
+        at('20260916T100000'),
+        (mover, instance) =>
+          mover.toTime(
+            instance,
+            at('20260916T120000'),
+            at('20260916T130000')
+          )('all')
+      )
+      expect(propertyValue(written, 'DTSTART')).toBe('20260916T120000')
+    })
+
+    it('writes one occurrence of a series where it was dropped', async () => {
+      const written = await queued(
+        true,
+        'one',
+        (mover, instance) =>
+          mover.toTime(
+            instance,
+            at('20260916T100000'),
+            at('20260916T110000')
+          )('one'),
+        at('20260916T100000'),
+        (mover, instance) =>
+          mover.toTime(
+            instance,
+            at('20260916T120000'),
+            at('20260916T130000')
+          )('one')
+      )
+      expect(propertyValue(written, 'RECURRENCE-ID')).toBe('20260916T090000')
+      expect(propertyValue(written, 'DTSTART')).toBe('20260916T120000')
+    })
+
+    it('writes a chip on the day it was dropped on', async () => {
+      const written = await queued(
+        false,
+        'all',
+        (mover, instance) => mover.toDay(instance, '2026-09-17')('all'),
+        at('20260917T090000'),
+        (mover, instance) => mover.toDay(instance, '2026-09-19')('all')
+      )
+      expect(propertyValue(written, 'DTSTART')).toBe('20260919T090000')
+    })
+
+    it('writes a block dropped in the band on the day it was dropped on', async () => {
+      const written = await queued(
+        false,
+        'all',
+        (mover, instance) => mover.toAllday(instance, '2026-09-17')('all'),
+        at('20260917T000000'),
+        (mover, instance) => mover.toAllday(instance, '2026-09-19')('all')
+      )
+      expect(propertyValue(written, 'DTSTART')).toBe('20260919')
+    })
+  })
+
+  it('leaves the occurrences of a series moved whole or from one on undraggable until the write settles', () => {
+    pending()
+    const days = ['20260916', '20260917'].map((day) =>
+      occurrence(at(day + 'T090000'), true)
+    )
+    for (const scope of ['all', 'following'] as const) {
+      const client = held(days)
+      const week = shows(client)
+      const { current } = mover(undefined, false, client)
+      act(() => {
+        void current.toTime(
+          days[1],
+          at('20260917T140000'),
+          at('20260917T150000')
+        )(scope)
+      })
+      const moved = listed(week).filter(
+        (o) => o.start !== at('20260916T090000')
+      )
+      expect(moved.length).toBeGreaterThan(0)
+      expect(moved.every((o) => o.readonly)).toBe(true)
+    }
+  })
+
+  it('keeps the preview over a listing fetched again while the write is out', async () => {
+    pending()
+    const client = held([occurrence(at('20260916T090000'), false)])
+    const week = shows(client)
+    await waitFor(() => expect(week.current.isFetching).toBe(false))
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      void current.toTime(
+        occurrence(at('20260916T090000'), false),
+        at('20260916T100000'),
+        at('20260916T110000')
+      )('all')
+    })
+    // Another move's success or a calendar refresh fetches the listing
+    // again, and the server still lists the event where it was.
+    const calls = api.list.mock.calls.length
+    await act(() => client.invalidateQueries({ queryKey: ['instances'] }))
+    expect(api.list.mock.calls.length).toBeGreaterThan(calls)
+    expect(starts(week)).toEqual([at('20260916T100000')])
+  })
+
+  it('keeps the preview after the write until the listing holds the move', async () => {
+    api.get.mockResolvedValue(stored([draftComponent(draft())], false))
+    const client = held([occurrence(at('20260916T090000'), false)])
+    const week = shows(client)
+    await waitFor(() => expect(week.current.isFetching).toBe(false))
+    // The listing the write's success asks for answers when told to.
+    let list: (value: unknown) => void = () => {}
+    api.list.mockImplementation(
+      () => new Promise((resolve) => (list = resolve))
+    )
+    const { current } = mover(undefined, false, client)
+    let done: Promise<void> = Promise.resolve()
+    act(() => {
+      done = current.toTime(
+        occurrence(at('20260916T090000'), false),
+        at('20260916T100000'),
+        at('20260916T110000')
+      )('all')
+    })
+    await waitFor(() => expect(api.update).toHaveBeenCalled())
+    await waitFor(() => expect(week.current.isFetching).toBe(true))
+    expect(starts(week)).toEqual([at('20260916T100000')])
+    await act(async () => {
+      list({
+        instances: [occurrence(at('20260916T100000'), false)],
+        truncated: false,
+      })
+      await done
+    })
+    expect(starts(week)).toEqual([at('20260916T100000')])
+  })
+
+  it('lets a listing on its first fetch finish when a move is drawn over it', async () => {
+    pending()
+    const client = held([occurrence(at('20260918T090000'), false)])
+    // The next week, paged to by the drag, is still on its first fetch.
+    let list: (value: unknown) => void = () => {}
+    api.list.mockImplementation(
+      () => new Promise((resolve) => (list = resolve))
+    )
+    const next = shows(client, NEXT)
+    await waitFor(() => expect(api.list).toHaveBeenCalled())
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      void current.toDay(
+        occurrence(at('20260918T090000'), false),
+        '2026-09-22'
+      )('all')
+    })
+    const other = { ...occurrence(at('20260924T090000'), false), event: 'e9' }
+    await act(async () => {
+      list({ instances: [other], truncated: false })
+    })
+    await waitFor(() =>
+      expect(starts(next)).toEqual([at('20260922T090000'), other.start])
+    )
+  })
+
+  it('keeps the preview over a listing on its first fetch when the write lands until it is fetched again', async () => {
+    api.get.mockResolvedValue(
+      stored(
+        [draftComponent(draft({ start: '2026-09-18', finish: '2026-09-18' }))],
+        false
+      )
+    )
+    const client = held([occurrence(at('20260918T090000'), false)])
+    // The next week, paged to by the drag, is still on its first fetch, which
+    // the server answers as it was before the write.
+    const answers: ((value: unknown) => void)[] = []
+    api.list.mockImplementation(
+      () => new Promise((resolve) => answers.push(resolve))
+    )
+    const next = shows(client, NEXT)
+    await waitFor(() => expect(api.list).toHaveBeenCalledTimes(1))
+    const { current } = mover(undefined, false, client)
+    let done: Promise<void> = Promise.resolve()
+    act(() => {
+      done = current.toDay(
+        occurrence(at('20260918T090000'), false),
+        '2026-09-22'
+      )('all')
+    })
+    await waitFor(() => expect(api.update).toHaveBeenCalled())
+    const other = { ...occurrence(at('20260924T090000'), false), event: 'e9' }
+    await act(async () => {
+      answers[0]({ instances: [other], truncated: false })
+    })
+    await waitFor(() => expect(api.list).toHaveBeenCalledTimes(2))
+    expect(starts(next)).not.toEqual([other.start])
+    await act(async () => {
+      answers[1]({
+        instances: [occurrence(at('20260922T090000'), false), other],
+        truncated: false,
+      })
+      await done
+    })
+    expect(starts(next)).toEqual([at('20260922T090000'), other.start])
+  })
+
+  describe('when the write fails', () => {
+    const start = at('20260916T090000')
+
+    // A move whose write fails, over the week's listing once it has loaded:
+    // the listing as it shows the preview, and once the move has settled.
+    async function failed(client: QueryClient, offline = false) {
+      api.get.mockRejectedValue(new Error('offline'))
+      const week = shows(client)
+      await waitFor(() => expect(week.current.isFetching).toBe(false))
+      if (offline) api.list.mockRejectedValue(new Error('offline'))
+      const refetch = vi.spyOn(client, 'invalidateQueries')
+      const { current } = mover(undefined, false, client)
+      let done: Promise<void> = Promise.resolve()
+      act(() => {
+        done = current.toTime(
+          occurrence(start, false),
+          at('20260916T100000'),
+          at('20260916T110000')
+        )('all')
+      })
+      const drawn = starts(week)
+      await act(() => done)
+      await waitFor(() => expect(week.current.isFetching).toBe(false))
+      return { week, drawn, refetch }
+    }
+
+    it('takes the preview back to where the event was, and fetches the listings again', async () => {
+      const { week, drawn, refetch } = await failed(
+        held([occurrence(start, false)])
+      )
+      expect(drawn).toEqual([at('20260916T100000')])
+      expect(refetch).toHaveBeenCalledWith({ queryKey: ['instances'] })
+      expect(toasts.error).toHaveBeenCalled()
+      expect(starts(week)).toEqual([start])
+    })
+
+    it('takes the preview back when the listings cannot be fetched again either', async () => {
+      const { week, drawn } = await failed(
+        held([occurrence(start, false)]),
+        true
+      )
+      expect(drawn).toEqual([at('20260916T100000')])
+      expect(week.current.isError).toBe(true)
+      expect(starts(week)).toEqual([start])
+    })
   })
 })

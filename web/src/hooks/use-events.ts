@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { useMemo } from 'react'
 import {
   useMutation,
   useQueries,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from '@tanstack/react-query'
 import { calendarsApi } from '@/api/calendars'
 import {
@@ -22,12 +24,27 @@ import type {
   Instance,
   InstancesResponse,
 } from '@/api/types/events'
+import { identity, overlay, usePreviews } from '@/hooks/use-previews'
 
 const eventKeys = {
   instances: (start: number, finish: number, hidden: string[], timezone = '') =>
     ['instances', start, finish, hidden, timezone] as const,
   event: (event: string) => ['event', event] as const,
   bounds: (hidden: string[]) => ['bounds', hidden] as const,
+}
+
+/**
+ * What a listing shows of what it was fetched with: the moves still being
+ * written drawn over it (see usePreviews). A new function only when the
+ * listing or the previews change, so the listing is drawn again only then.
+ */
+function useOverlay(start: number, finish: number, hidden: string[]) {
+  const previews = usePreviews()
+  const joined = hidden.join('\n')
+  return useMemo(() => {
+    const listing = { start, finish, hidden: joined ? joined.split('\n') : [] }
+    return (data: InstancesResponse) => overlay(data, listing, previews)
+  }, [start, finish, joined, previews])
 }
 
 /**
@@ -45,11 +62,13 @@ export const useInstancesQuery = (
 ) => {
   // Sorted, so the same set of calendars is always the same cache entry.
   const key = [...hidden].sort()
+  const select = useOverlay(start, finish, key)
   return useQuery<InstancesResponse>({
     queryKey: eventKeys.instances(start, finish, key, timezone),
     queryFn: () => eventsApi.list(start, finish, key, timezone),
     enabled: enabled && finish > start,
     placeholderData: (previous) => previous,
+    select,
   })
 }
 
@@ -65,6 +84,7 @@ export const useInstancePages = (
   enabled = true
 ) => {
   const key = [...hidden].sort()
+  const previews = usePreviews()
   return useQueries({
     queries: pages.map((page) => ({
       queryKey: eventKeys.instances(page.start, page.finish, key, timezone),
@@ -72,13 +92,26 @@ export const useInstancePages = (
       enabled: enabled && page.finish > page.start,
     })),
     combine: (results) => {
-      // An occurrence that crosses from one page into the next comes back
-      // with both, and is listed once.
+      // Each page with the moves still being written drawn over it, as the
+      // range query draws them. An occurrence that crosses from one page
+      // into the next comes back with both, and is listed once.
       const seen = new Set<string>()
       const instances = results
-        .flatMap((result) => result.data?.instances ?? [])
+        .flatMap((result, index) =>
+          result.data
+            ? overlay(
+                result.data,
+                {
+                  start: pages[index].start,
+                  finish: pages[index].finish,
+                  hidden: key,
+                },
+                previews
+              ).instances
+            : []
+        )
         .filter((instance) => {
-          const key = `${instance.event}:${instance.start}`
+          const key = identity(instance)
           if (seen.has(key)) return false
           seen.add(key)
           return true
@@ -119,6 +152,27 @@ export const useEventQuery = (event: string | null) =>
   })
 
 /**
+ * Fetches the instances listings shown again after a write. An invalidation
+ * restarts a fetch in flight only once its query holds data, so a listing
+ * still on its first fetch would keep that fetch, which the server may have
+ * answered before the write: each such fetch is let go first, and the
+ * refetch that follows asks again.
+ */
+export function refresh(queryClient: QueryClient) {
+  void queryClient.cancelQueries(
+    {
+      queryKey: ['instances'],
+      type: 'active',
+      predicate: (query) =>
+        query.state.data === undefined &&
+        query.state.fetchStatus === 'fetching',
+    },
+    { silent: true }
+  )
+  queryClient.invalidateQueries({ queryKey: ['instances'] })
+}
+
+/**
  * A mutation over events, refreshing the instances, the events and the bounds
  * when it lands. A deletion names the event it removed, which is left out of
  * the refresh: the dialog that deleted it still holds its query while it
@@ -133,7 +187,7 @@ function useEventMutation<TVariables, TResult>(
     mutationFn: action,
     onSuccess: (_, variables) => {
       const removed = deleted?.(variables)
-      queryClient.invalidateQueries({ queryKey: ['instances'] })
+      refresh(queryClient)
       queryClient.invalidateQueries({
         queryKey: ['event'],
         predicate: (query) => query.queryKey[1] !== removed,
@@ -235,7 +289,7 @@ export const useImportEventsMutation = () => {
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['instances'] })
+      refresh(queryClient)
       queryClient.invalidateQueries({ queryKey: ['event'] })
       queryClient.invalidateQueries({ queryKey: ['bounds'] })
     },

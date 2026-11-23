@@ -69,6 +69,11 @@ export interface Instance {
    * on all-day occurrences.
    */
   zone?: { start: string; finish: string }
+  /**
+   * Never sent by the server: the key a copy is drawn with while it is
+   * written, apart from the occurrence it copies (see identity).
+   */
+  key?: string
 }
 
 export interface InstancesResponse {

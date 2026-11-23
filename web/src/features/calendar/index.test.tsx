@@ -109,7 +109,11 @@ vi.mock('@/hooks/use-events', () => ({
   },
   useCreateEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
-vi.mock('@/hooks/use-event-move', () => ({ useEventMove: () => ({}) }))
+// The moves the grids ask for, each answering the run a scope is given to.
+const mover = vi.hoisted(() => ({
+  toDay: vi.fn((..._: unknown[]) => vi.fn()),
+}))
+vi.mock('@/hooks/use-event-move', () => ({ useEventMove: () => mover }))
 vi.mock('@/hooks/use-reminder', () => ({ useReminder: () => undefined }))
 vi.mock('@/features/calendar/components/toolbar', () => ({
   Toolbar: (props: Record<string, unknown>) => {
@@ -198,6 +202,45 @@ describe('CalendarPage', () => {
     show()
     expect(screen.getByText('month grid')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+  })
+
+  it('keys a copy still being written apart from the occurrence it copies, which can still be dragged', () => {
+    const start = Date.UTC(2026, 8, 16, 9) / 1000
+    const original = {
+      event: 'e1',
+      calendar: 'c1',
+      colour: '#000',
+      readonly: false,
+      uid: 'u1',
+      component: 'VEVENT',
+      summary: 'Standup',
+      location: '',
+      description: '',
+      status: '',
+      start,
+      finish: start + 3600,
+      allday: false,
+      recurring: false,
+    }
+    // Dropped on its own place, as a copy.
+    const copy = { ...original, readonly: true, key: `e1:${start}:copy1` }
+    state.query.data = { instances: [original, copy] }
+    mover.toDay.mockClear()
+    show()
+    const events = state.month.events as { key: string }[]
+    expect(events.map((event) => event.key)).toEqual([
+      `e1:${start}`,
+      `e1:${start}:copy1`,
+    ])
+    const move = state.month.onMove as (drop: {
+      key: string
+      day: string
+      copy: boolean
+    }) => void
+    move({ key: `e1:${start}`, day: '2026-09-17', copy: false })
+    expect(mover.toDay).toHaveBeenCalledWith(original, '2026-09-17', {
+      copy: false,
+    })
   })
 
   it('numbers the weeks of the grid only when the preference says so', () => {
