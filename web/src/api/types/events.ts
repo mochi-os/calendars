@@ -70,8 +70,9 @@ export interface Instance {
    */
   zone?: { start: string; finish: string }
   /**
-   * Never sent by the server: the key a copy is drawn with while it is
-   * written, apart from the occurrence it copies (see identity).
+   * Never sent by the server: the key a copy, or an occurrence of a series
+   * moved whole or from one on, is drawn with while it is written, apart
+   * from the occurrence it copies and those the move leaves (see identity).
    */
   key?: string
 }
@@ -79,6 +80,11 @@ export interface Instance {
 export interface InstancesResponse {
   instances: Instance[]
   truncated: boolean
+  /**
+   * Never sent by the server: the number of the fetch that brought this
+   * listing, in the order fetches began (see begin in use-previews).
+   */
+  fetch?: number
 }
 
 /** Where the shown calendars' events begin and end, in unix seconds. */

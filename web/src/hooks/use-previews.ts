@@ -28,6 +28,46 @@ export interface Preview {
   sources: Instance[]
   /** Whether what it takes stays where it was too, as for a copy. */
   copy?: boolean
+  /**
+   * The count of listing fetches begun (see begin) when the server answered
+   * the write, once it has: a listing whose fetch began after then holds the
+   * move already, and is drawn without it.
+   */
+  answered?: number
+}
+
+/** A preview held: let go of it, or say its write was answered. */
+export interface Held {
+  release: () => void
+  answer: (answered: number) => void
+}
+
+// How many listing fetches have begun, for every query client alike.
+let fetches = 0
+
+/**
+ * Counts a listing's fetch as begun, and answers its number, which the
+ * listing carries as `fetch` (see InstancesResponse).
+ */
+export function begin(): number {
+  return ++fetches
+}
+
+// The count of listing fetches begun when each write's answer arrived.
+const answers = new WeakMap<object, number>()
+
+/**
+ * `result`, a write's answer, stamped with the count of listing fetches
+ * begun as it arrived, before anything asks for the listings again.
+ */
+export function stamp<T extends object>(result: T): T {
+  answers.set(result, fetches)
+  return result
+}
+
+/** The count `result` was stamped with (see stamp). */
+export function stamped(result: object): number | undefined {
+  return answers.get(result)
 }
 
 /** What a listing was fetched for: its range and the calendars it hides. */
@@ -67,16 +107,39 @@ function store(client: QueryClient): Store {
 
 /**
  * Draws `preview` over every listing of `client`, after those held already,
- * until the function it answers lets it go.
+ * until it is let go. Each occurrence it is given is placed once, however
+ * many listings and passes draw it: the listings keep their occurrences from
+ * one fetch to the next where nothing changed.
  */
-export function hold(client: QueryClient, preview: Preview): () => void {
+export function hold(client: QueryClient, preview: Preview): Held {
   const held = store(client)
-  held.previews = [...held.previews, preview]
+  const placed = new WeakMap<Instance, Instance>()
+  const place = (occurrence: Instance) => {
+    let moved = placed.get(occurrence)
+    if (!moved) {
+      moved = preview.place(occurrence)
+      placed.set(occurrence, moved)
+    }
+    return moved
+  }
+  let current: Preview = { ...preview, place }
+  held.previews = [...held.previews, current]
   held.notify()
-  return () => {
-    if (!held.previews.includes(preview)) return
-    held.previews = held.previews.filter((item) => item !== preview)
-    held.notify()
+  return {
+    release: () => {
+      if (!held.previews.includes(current)) return
+      held.previews = held.previews.filter((item) => item !== current)
+      held.notify()
+    },
+    answer: (answered) => {
+      if (!held.previews.includes(current)) return
+      const next = { ...current, answered }
+      held.previews = held.previews.map((item) =>
+        item === current ? next : item
+      )
+      current = next
+      held.notify()
+    },
   }
 }
 
@@ -95,8 +158,9 @@ export function usePreviews(): Preview[] {
  * The key the views know an occurrence by: its event and the occurrence of
  * the series it is, an override's being the one it replaces, since "This
  * event" may have moved it onto the start of another occurrence; or for a
- * copy still being written, which has no event of its own yet, the key it
- * was drawn with, apart from the occurrence it copies.
+ * copy still being written, which has no event of its own yet, or an
+ * occurrence of a series moved whole or from one on, the key it was drawn
+ * with, apart from the occurrence it copies and from those the move leaves.
  */
 export function identity(instance: Instance): string {
   return (
@@ -109,7 +173,9 @@ export function identity(instance: Instance): string {
  * turn: each takes away what it covers, unless it is a copy, and adds each
  * occurrence it takes, listed there or among its sources from outside the
  * listing's range, where it puts it within that range, unless the listing
- * hides its calendar. The same `data` when none changes it.
+ * hides its calendar. A preview whose write was answered before the
+ * listing's fetch began is not drawn: the listing holds the move, and would
+ * show a series moved twice. The same `data` when none changes it.
  */
 export function overlay(
   data: InstancesResponse,
@@ -120,6 +186,8 @@ export function overlay(
     occurrence.finish > listing.start && occurrence.start < listing.finish
   let instances = data.instances
   for (const preview of previews) {
+    if (preview.answered !== undefined && (data.fetch ?? 0) > preview.answered)
+      continue
     const taken = instances.filter((occurrence) => preview.covers(occurrence))
     const outside = preview.sources.filter((occurrence) => !inside(occurrence))
     const seen = new Set<string>()

@@ -900,12 +900,14 @@ export function editedComponents(
   if (!master) return [draftComponent(draft)]
   if (scope === 'all') {
     const rewritten = draftComponent(draft, master)
-    // A series that moved takes its overrides and listed dates along.
+    // A series that moved takes its overrides and listed dates along, by as
+    // far as the clock moved its start where it repeats.
     const first = masterStart(master, timezone)
-    const shift = first === null ? 0 : draftInstants(draft).start - first
-    if (shift === 0) {
+    const begins = draftInstants(draft).start
+    if (first === null || begins === first) {
       return [rewritten, ...components.filter((item) => item !== master)]
     }
+    const shift = shifting(first, begins, repeats(master, timezone))
     const { after: dates } = cutDates(
       master.properties,
       -Infinity,
@@ -982,18 +984,30 @@ export function deletedOccurrence(
 /** The draft with both ends moved by `seconds`, its length and zones kept. */
 export function movedDraft(draft: EventDraft, seconds: number): EventDraft {
   if (seconds === 0) return draft
+  return shiftedDraft(draft, (instant) => instant + seconds)
+}
+
+/**
+ * The draft with each end moved as `shift` moves its instant, then read in
+ * its own zone. An all-day draft moves by whole days, as many as its first
+ * day moved, so a change of clocks between its first day and its last
+ * cannot move the last a day further than the first.
+ */
+function shiftedDraft(
+  draft: EventDraft,
+  shift: (seconds: number) => number
+): EventDraft {
   const { start, finish } = draftInstants(draft)
-  const from = new Date((start + seconds) * 1000)
+  const from = new Date(shift(start) * 1000)
   if (draft.allday) {
-    // The instants of an all-day draft run to midnight after its last day.
-    const last = new Date((finish + seconds - 1) * 1000)
+    const days = daysBetween(draft.start, zonedDay(from, draft.zone.start))
     return {
       ...draft,
-      start: zonedDay(from, draft.zone.start),
-      finish: zonedDay(last, draft.zone.finish),
+      start: addDays(draft.start, days),
+      finish: addDays(draft.finish, days),
     }
   }
-  const to = new Date((finish + seconds) * 1000)
+  const to = new Date(shift(finish) * 1000)
   return {
     ...draft,
     start: zonedDay(from, draft.zone.start),
@@ -1003,12 +1017,92 @@ export function movedDraft(draft: EventDraft, seconds: number): EventDraft {
   }
 }
 
+// Clock readings are counted in seconds from midnight on this day.
+const EPOCH = '1970-01-01'
+
+/**
+ * How the clock reads at `seconds` in `zone`, as seconds from midnight on
+ * 1 January 1970 by that clock. Offsets from UTC are whole minutes, so the
+ * seconds need no zone.
+ */
+function reading(seconds: number, zone: string): number {
+  const date = new Date(seconds * 1000)
+  return (
+    daysBetween(EPOCH, zonedDay(date, zone)) * 86400 +
+    zonedMinutes(date, zone) * 60 +
+    (((seconds % 60) + 60) % 60)
+  )
+}
+
+/**
+ * How a date a series carries moves when the series' start moves from
+ * `from` to `to`, unix seconds: by as far as the clock moved in `zone`,
+ * where the series repeats, so a date across a change of clocks from the
+ * start keeps its time of day there, as the occurrence it names does, where
+ * a move by the same seconds would land it an hour off. A reading the clocks
+ * skip or read twice falls where timestampAt puts it, which is where the
+ * server places the series' own occurrence then. The Android client moves
+ * them by the clock too.
+ */
+function shifting(
+  from: number,
+  to: number,
+  zone: string
+): (seconds: number) => number {
+  const distance = reading(to, zone) - reading(from, zone)
+  if (distance === 0) return (seconds) => seconds
+  return (seconds) => {
+    const target = reading(seconds, zone) + distance
+    return (
+      timestampAt(EPOCH, Math.floor(target / 60), zone) +
+      (((target % 60) + 60) % 60)
+    )
+  }
+}
+
+/**
+ * The zone a series repeats in, as its master's start names it: its own
+ * zone, the user's for a floating series, and UTC for one written in UTC. A
+ * series of whole days repeats in the user's zone, whose midnights its days
+ * are read at (propertyInstant).
+ */
+function repeats(master: Component, timezone: string): string {
+  const dtstart = property(master, 'DTSTART')
+  if (!dtstart || /^\d{8}$/.test(dtstart.value.trim())) return timezone
+  const zone = dtstart.params?.TZID?.[0]
+  if (zone) return zone
+  return isFloating(dtstart) ? timezone : 'UTC'
+}
+
 /**
  * The instant a series' master begins, or null for a component without a
  * readable DTSTART.
  */
 function masterStart(master: Component, timezone: string): number | null {
   return propertyInstant(property(master, 'DTSTART'), timezone)?.seconds ?? null
+}
+
+/**
+ * The draft of the occurrence at `start`, as the editor holds it, moved back
+ * onto its series' start, which is what saving it to the whole series writes:
+ * the series' start moves by as far as the clock moved the occurrence from
+ * its place in the series, where the series repeats, and both ends move with
+ * it, so the draft keeps its length. An occurrence moved across a change of
+ * clocks from its place then moves the series by the days and time of day
+ * the clock moved, not by the seconds, which are an hour off. The Android
+ * client moves its form back the same way (duplicate, components).
+ */
+function seriesDraft(
+  draft: EventDraft,
+  master: Component,
+  start: number,
+  timezone: string
+): EventDraft {
+  const first = masterStart(master, timezone)
+  if (first === null) return draft
+  const begins = draftInstants(draft).start
+  const lands = shifting(start, begins, repeats(master, timezone))(first)
+  return movedDraft(draft, lands - begins)
 }
 
 /**
@@ -1056,10 +1150,10 @@ export function openedDraft(
 /**
  * What saving the editor's draft for the occurrence at `start` writes. The
  * draft holds that occurrence's dates (openedDraft), so "All events" first
- * moves it by the occurrence's distance from the series' start: the series
- * lands where the form puts this occurrence, measured from its place in the
- * series. The draft also replaces the occurrence's own override, if it had
- * one, rather than leaving it over the series.
+ * moves it back onto the series' start (seriesDraft): the series lands where
+ * the form puts this occurrence, measured from its place in the series. The
+ * draft also replaces the occurrence's own override, if it had one, rather
+ * than leaving it over the series.
  */
 export function savedComponents(
   components: Component[],
@@ -1072,8 +1166,7 @@ export function savedComponents(
   if (scope !== 'all' || !master) {
     return editedComponents(components, draft, scope, start, timezone)
   }
-  const first = masterStart(master, timezone)
-  const written = first === null ? draft : movedDraft(draft, first - start)
+  const written = seriesDraft(draft, master, start, timezone)
   return editedComponents(
     replaced(components, start, timezone),
     written,
@@ -1151,13 +1244,14 @@ function valueLike(
 /**
  * The master's list-valued dates, RDATE and EXDATE, kept to one side of a
  * cut: `before` keeps those naming instants before `start`, `after` the rest,
- * each moved by `shift` seconds. Each date is written as a property of its
- * own under the parameters of the one it came from, never as a list.
+ * each moved as `shift` moves it (shifting). Each date is written as a
+ * property of its own under the parameters of the one it came from, never as
+ * a list.
  */
 function cutDates(
   properties: Property[],
   start: number,
-  shift: number,
+  shift: (seconds: number) => number,
   timezone: string
 ): { before: Property[]; after: Property[] } {
   const before: Property[] = []
@@ -1175,7 +1269,7 @@ function cutDates(
       else
         after.push({
           ...item,
-          value: valueLike(item, entry.seconds + shift, timezone),
+          value: valueLike(item, shift(entry.seconds), timezone),
         })
     }
   }
@@ -1210,7 +1304,12 @@ export function truncatedSeries(
       : utcValue(start - 1)
   const parts = rule.split(';').filter((part) => !/^(UNTIL|COUNT)=/i.test(part))
   parts.push(`UNTIL=${until}`)
-  const { before } = cutDates(master.properties, start, 0, timezone)
+  const { before } = cutDates(
+    master.properties,
+    start,
+    (seconds) => seconds,
+    timezone
+  )
   const properties = before.map((item) =>
     item.name === 'RRULE' ? { ...item, value: parts.join(';') } : item
   )
@@ -1230,10 +1329,11 @@ export function truncatedSeries(
  * `after` is a new event whose master is `draft`, the series as it now goes
  * on from there, so the draft's dates are where this occurrence lands. The
  * old overrides and listed dates from the cut onwards move to the new event,
- * shifted as the draft shifted the occurrence, and its rule keeps the old
- * one's end; a COUNT is left for the server to shorten by the occurrences
- * the old event keeps. Null when the occurrence is the series' first, which
- * makes the edit one of the whole series.
+ * shifted as the draft shifted the occurrence, by the clock where the series
+ * repeats (shifting), and its rule keeps the old one's end; a COUNT is left
+ * for the server to shorten by the occurrences the old event keeps. Null
+ * when the occurrence is the series' first, which makes the edit one of the
+ * whole series.
  */
 export function splitSeries(
   components: Component[],
@@ -1244,7 +1344,11 @@ export function splitSeries(
   const before = truncatedSeries(components, start, timezone)
   const master = masterComponent(components)
   if (!before || !master) return null
-  const shift = draftInstants(draft).start - start
+  const shift = shifting(
+    start,
+    draftInstants(draft).start,
+    repeats(master, timezone)
+  )
   const head = draftComponent(draft, master)
   const { after: dates } = cutDates(master.properties, start, shift, timezone)
   const listed = dates.filter(
@@ -1270,15 +1374,16 @@ export function splitSeries(
 
 /**
  * The overrides of occurrences at or after `from`, following a master that
- * moved by `shift` seconds: each keeps its own title and length, moves by
- * the same shift, and names its occurrence as the new master does.
+ * moved as `shift` moves an instant (shifting): each keeps its own title and
+ * zones, moves by the same shift, its start and its end each, and names its
+ * occurrence, moved likewise, as the new master does.
  */
 function carriedOverrides(
   components: Component[],
   master: Component,
   head: Component,
   from: number,
-  shift: number,
+  shift: (seconds: number) => number,
   calendar: string,
   timezone: string
 ): Component[] {
@@ -1289,17 +1394,18 @@ function carriedOverrides(
     const id = property(item, 'RECURRENCE-ID')
     const instant = id ? propertyInstant(id, timezone) : null
     if (instant === null || instant.seconds < from) continue
-    if (shift === 0) {
+    const occurrence = shift(instant.seconds)
+    if (occurrence === instant.seconds) {
       out.push(item)
       continue
     }
-    const own = movedDraft(componentDraft(item, calendar, timezone), shift)
+    const own = shiftedDraft(componentDraft(item, calendar, timezone), shift)
     const rewritten = draftComponent({ ...own, repeat: emptyRepeat() }, item)
     out.push({
       ...rewritten,
       properties: [
         ...rewritten.properties.filter((entry) => !series.has(entry.name)),
-        recurrenceIdentifier(head, instant.seconds + shift, timezone),
+        recurrenceIdentifier(head, occurrence, timezone),
       ],
     })
   }
@@ -1337,7 +1443,7 @@ export function copyDraft(
  * as it is. A one-off event copies as the form reads. The form of a series
  * holds the opened occurrence's dates (openedDraft), so "This event" copies it
  * where it is, with no repeat, and "All events" moves it back to the series'
- * start as saving does (savedComponents), override or not.
+ * start as saving does (seriesDraft), override or not.
  */
 export function formCopy(
   draft: EventDraft,
@@ -1350,8 +1456,7 @@ export function formCopy(
   const master = masterComponent(components)
   if (!recurring || !master) return draft
   if (scope === 'one') return { ...draft, repeat: emptyRepeat() }
-  const first = masterStart(master, timezone)
-  return first === null ? draft : movedDraft(draft, first - start)
+  return seriesDraft(draft, master, start, timezone)
 }
 
 /**

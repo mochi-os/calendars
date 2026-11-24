@@ -105,7 +105,7 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
   // By the calendars hidden in this browser, as the range views ask.
   const asking = settled && !none
   const bounds = useBoundsQuery(hidden, asking)
-  const { instances, pending, failed, retry } = useInstancePages(
+  const { instances, truncated, pending, failed, retry } = useInstancePages(
     pages,
     hidden,
     format.timezone,
@@ -311,6 +311,12 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
 
   return (
     <div className='flex h-full min-h-0 flex-col'>
+      {/* A page the server still cut once asked for by the week. */}
+      {truncated && (
+        <p className='bg-muted text-muted-foreground px-3 py-1 text-sm'>
+          {t`Too many events to show them all.`}
+        </p>
+      )}
       <div
         ref={scroller}
         className='min-h-0 flex-1 overflow-y-auto'

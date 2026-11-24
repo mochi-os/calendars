@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import {
   useMutation,
   useQueries,
   useQuery,
   useQueryClient,
   type QueryClient,
+  type UseQueryResult,
 } from '@tanstack/react-query'
 import { calendarsApi } from '@/api/calendars'
 import {
@@ -24,7 +25,13 @@ import type {
   Instance,
   InstancesResponse,
 } from '@/api/types/events'
-import { identity, overlay, usePreviews } from '@/hooks/use-previews'
+import {
+  begin,
+  identity,
+  overlay,
+  stamp,
+  usePreviews,
+} from '@/hooks/use-previews'
 
 const eventKeys = {
   instances: (start: number, finish: number, hidden: string[], timezone = '') =>
@@ -48,6 +55,17 @@ function useOverlay(start: number, finish: number, hidden: string[]) {
 }
 
 /**
+ * A listing as `list` answers it, carrying the number its fetch began at
+ * (see begin), counted as the fetch begins.
+ */
+async function numbered(
+  list: () => Promise<InstancesResponse>
+): Promise<InstancesResponse> {
+  const number = begin()
+  return { ...(await list()), fetch: number }
+}
+
+/**
  * One query per visible range; every view renders from its answer. It names
  * the calendars hidden in this browser rather than the ones shown, so it need
  * not wait for the calendar list: the caller enables it once the hidden set
@@ -65,7 +83,7 @@ export const useInstancesQuery = (
   const select = useOverlay(start, finish, key)
   return useQuery<InstancesResponse>({
     queryKey: eventKeys.instances(start, finish, key, timezone),
-    queryFn: () => eventsApi.list(start, finish, key, timezone),
+    queryFn: () => numbered(() => eventsApi.list(start, finish, key, timezone)),
     enabled: enabled && finish > start,
     placeholderData: (previous) => previous,
     select,
@@ -73,15 +91,18 @@ export const useInstancesQuery = (
 }
 
 /** The shortest range a cut page is asked for again in halves. */
-const DAY = 86400
+const WEEK = 7 * 86400
 
 /**
  * The occurrences from `start` to `finish`, asked for until none is left out.
  * The server stops at its limit and says the answer was cut, and the events
  * it left out can fall anywhere in the range, so a cut range longer than a
- * day is asked for again as two halves, each in turn halved while it is cut,
- * and their answers joined: an occurrence crossing the middle comes back
- * from both halves and is kept once. Cut only when a day's own answer is.
+ * week is asked for again as two halves, each in turn halved while it is
+ * cut, and their answers joined: an occurrence crossing the middle comes back
+ * from both halves and is kept once. A week is as far as it goes: the server
+ * also cuts one event's share of any range, which no halving cures, and a
+ * series dense enough to fill a week's share would otherwise be asked for
+ * again day by day. Cut when a week's own answer is.
  */
 async function wholeRange(
   start: number,
@@ -90,7 +111,7 @@ async function wholeRange(
   timezone?: string
 ): Promise<InstancesResponse> {
   const data = await eventsApi.list(start, finish, hidden, timezone)
-  if (!data.truncated || finish - start <= DAY) return data
+  if (!data.truncated || finish - start <= WEEK) return data
   const middle = start + Math.floor((finish - start) / 2)
   const halves = await Promise.all([
     wholeRange(start, middle, hidden, timezone),
@@ -124,15 +145,14 @@ export const useInstancePages = (
   timezone?: string,
   enabled = true
 ) => {
-  const key = [...hidden].sort()
+  const joined = [...hidden].sort().join('\n')
+  const key = useMemo(() => (joined ? joined.split('\n') : []), [joined])
   const previews = usePreviews()
-  return useQueries({
-    queries: pages.map((page) => ({
-      queryKey: eventKeys.instances(page.start, page.finish, key, timezone),
-      queryFn: () => wholeRange(page.start, page.finish, key, timezone),
-      enabled: enabled && page.finish > page.start,
-    })),
-    combine: (results) => {
+  // The same function while the pages, the calendars and the previews stay
+  // as they are, so the pages are drawn again only when one changes, not on
+  // every render of the list.
+  const combine = useCallback(
+    (results: UseQueryResult<InstancesResponse>[]) => {
       // Each page with the moves still being written drawn over it, as the
       // range query draws them. An occurrence that crosses from one page
       // into the next comes back with both, and is listed once.
@@ -160,7 +180,7 @@ export const useInstancePages = (
         .sort((a: Instance, b: Instance) => a.start - b.start)
       return {
         instances,
-        // A day the server still cut, asked for alone.
+        // A week the server still cut, asked for alone.
         truncated: results.some((result) => result.data?.truncated === true),
         pending: results.some(
           (result) => result.isPending && result.fetchStatus !== 'idle'
@@ -173,6 +193,16 @@ export const useInstancePages = (
         },
       }
     },
+    [pages, key, previews]
+  )
+  return useQueries({
+    queries: pages.map((page) => ({
+      queryKey: eventKeys.instances(page.start, page.finish, key, timezone),
+      queryFn: () =>
+        numbered(() => wholeRange(page.start, page.finish, key, timezone)),
+      enabled: enabled && page.finish > page.start,
+    })),
+    combine,
   })
 }
 
@@ -253,12 +283,15 @@ function useWritten() {
   }
 }
 
+// Each write's answer is stamped as it arrives (see stamp), before the
+// refresh its mutation then starts: a move's preview is drawn only over the
+// listings whose fetch began before the answer.
 export const useCreateEventMutation = () => {
   const written = useWritten()
   return useEventMutation((event: CreateEvent) =>
     eventsApi.create(event).then((result) => {
       written(result.event)
-      return result
+      return stamp(result)
     })
   )
 }
@@ -268,7 +301,7 @@ export const useUpdateEventMutation = () => {
   return useEventMutation((event: UpdateEvent) =>
     eventsApi.update(event).then((result) => {
       written(result.event)
-      return result
+      return stamp(result)
     })
   )
 }
@@ -278,7 +311,7 @@ export const useSplitEventMutation = () => {
   return useEventMutation((event: SplitEvent) =>
     eventsApi.split(event).then((result) => {
       written(result.event, result.following)
-      return result
+      return stamp(result)
     })
   )
 }

@@ -1388,6 +1388,314 @@ describe('saving a changed occurrence', () => {
   })
 })
 
+// London's clocks go back an hour at 02:00 on Sunday 27 October 2024 and on
+// an hour at 01:00 on Sunday 30 March 2025. A series moved by whole days
+// keeps the time of day of every occurrence, so what it carries along moves
+// by the clock too: by the same seconds it would land an hour off.
+describe('a series moved across a change of clocks', () => {
+  const london = (value: string) =>
+    propertyInstant({ name: 'DTSTART', params: { TZID: [ZONE] }, value }, ZONE)!
+      .seconds
+  const zoned = (name: string, value: string): Property => ({
+    name,
+    params: { TZID: [ZONE] },
+    value,
+  })
+  const plain = (name: string, value: string): Property => ({
+    name,
+    params: {},
+    value,
+  })
+  const event = (properties: Property[]): Component => ({
+    name: 'VEVENT',
+    properties: [plain('UID', 'uid-1@mochi'), ...properties],
+    components: [],
+  })
+
+  /**
+   * A daily London series at 09:00 from `from`, with the occurrence on `late`
+   * moved to 14:00, the one on `excluded` taken out and 18:00 on `added`
+   * added, each day as YYYYMMDD.
+   */
+  const daily = (
+    from: string,
+    late: string,
+    excluded: string,
+    added: string
+  ): Component[] => [
+    event([
+      plain('SUMMARY', 'Standup'),
+      zoned('DTSTART', `${from}T090000`),
+      zoned('DTEND', `${from}T100000`),
+      plain('RRULE', 'FREQ=DAILY'),
+      zoned('EXDATE', `${excluded}T090000`),
+      zoned('RDATE', `${added}T180000`),
+    ]),
+    event([
+      plain('SUMMARY', 'Late'),
+      zoned('RECURRENCE-ID', `${late}T090000`),
+      zoned('DTSTART', `${late}T140000`),
+      zoned('DTEND', `${late}T150000`),
+    ]),
+  ]
+
+  /** What a written series carries: its override's dates and its listed ones. */
+  const carried = (written: Component[]) => {
+    const head = written.find((item) => !property(item, 'RECURRENCE-ID'))!
+    const late = written.find((item) => property(item, 'RECURRENCE-ID'))!
+    return {
+      head: propertyValue(head, 'DTSTART'),
+      occurrence: propertyValue(late, 'RECURRENCE-ID'),
+      start: propertyValue(late, 'DTSTART'),
+      finish: propertyValue(late, 'DTEND'),
+      excluded: propertyValue(head, 'EXDATE'),
+      added: propertyValue(head, 'RDATE'),
+    }
+  }
+
+  /** The series' draft with its first day moved to `day`, YYYY-MM-DD. */
+  const onto = (components: Component[], day: string): EventDraft => ({
+    ...componentDraft(components[0], 'cal1', ZONE),
+    start: day,
+    finish: day,
+  })
+
+  it('carries what falls after the change by the clock when "All events" moves it there', () => {
+    // From Wednesday 23 October to Saturday the 26th, both in summer time:
+    // the override of the 24th, the 25th's exclusion and the 26th's added
+    // date all land after the change.
+    const components = daily('20241023', '20241024', '20241025', '20241026')
+    const written = editedComponents(
+      components,
+      onto(components, '2024-10-26'),
+      'all',
+      london('20241023T090000'),
+      ZONE
+    )
+    expect(carried(written)).toEqual({
+      head: '20241026T090000',
+      occurrence: '20241027T090000',
+      start: '20241027T140000',
+      finish: '20241027T150000',
+      excluded: '20241028T090000',
+      added: '20241029T180000',
+    })
+  })
+
+  it('carries what stays after the change by the clock when "All events" moves the start across it', () => {
+    // From Thursday 27 March, in winter time, to Sunday the 30th, in summer:
+    // three days by the clock, an hour short of that in seconds.
+    const components = daily('20250327', '20250403', '20250404', '20250405')
+    const written = editedComponents(
+      components,
+      onto(components, '2025-03-30'),
+      'all',
+      london('20250327T090000'),
+      ZONE
+    )
+    expect(carried(written)).toEqual({
+      head: '20250330T090000',
+      occurrence: '20250406T090000',
+      start: '20250406T140000',
+      finish: '20250406T150000',
+      excluded: '20250407T090000',
+      added: '20250408T180000',
+    })
+  })
+
+  it('carries what follows the cut by the clock when "This and following" moves it across the change', () => {
+    // Cut at Wednesday 23 October, which moves to Saturday the 26th.
+    const components = daily('20241020', '20241024', '20241025', '20241026')
+    const cut = london('20241023T090000')
+    const draft = {
+      ...occurrenceDraft(components[0], cut, 'cal1', ZONE),
+      start: '2024-10-26',
+      finish: '2024-10-26',
+    }
+    const split = splitSeries(components, draft, cut, ZONE)!
+    expect(carried(split.after)).toEqual({
+      head: '20241026T090000',
+      occurrence: '20241027T090000',
+      start: '20241027T140000',
+      finish: '20241027T150000',
+      excluded: '20241028T090000',
+      added: '20241029T180000',
+    })
+    expect(split.before).toHaveLength(1)
+  })
+
+  it('moves the series start by the clock when "All events" saves an occurrence moved across the change', () => {
+    // The Thursday 27 March occurrence, in winter time, moved to Sunday the
+    // 30th, in summer, and saved to the series from Monday the 24th: three
+    // days on, at 09:00 still.
+    const components = daily('20250324', '20250403', '20250404', '20250405')
+    const slot = london('20250327T090000')
+    const draft = {
+      ...openedDraft(components, slot, 'cal1', ZONE, true)!,
+      start: '2025-03-30',
+      finish: '2025-03-30',
+    }
+    expect(
+      carried(savedComponents(components, draft, 'all', slot, ZONE))
+    ).toEqual({
+      head: '20250327T090000',
+      occurrence: '20250406T090000',
+      start: '20250406T140000',
+      finish: '20250406T150000',
+      excluded: '20250407T090000',
+      added: '20250408T180000',
+    })
+  })
+
+  describe('an override moved across the change from its place in the series', () => {
+    // The Saturday 26 October occurrence, in summer time, moved to 09:00 on
+    // Sunday the 27th, in winter, of a daily series from Wednesday the 23rd.
+    const slot = london('20241026T090000')
+    const components = [
+      event([
+        plain('SUMMARY', 'Standup'),
+        zoned('DTSTART', '20241023T090000'),
+        zoned('DTEND', '20241023T100000'),
+        plain('RRULE', 'FREQ=DAILY'),
+      ]),
+      event([
+        plain('SUMMARY', 'Moved'),
+        zoned('RECURRENCE-ID', '20241026T090000'),
+        zoned('DTSTART', '20241027T090000'),
+        zoned('DTEND', '20241027T100000'),
+      ]),
+    ]
+    const opened = () => ({
+      ...openedDraft(components, slot, 'cal1', ZONE, true)!,
+      title: 'Edited',
+    })
+
+    it('saves "All events" a day on from the series start, at the time the form shows', () => {
+      const written = savedComponents(components, opened(), 'all', slot, ZONE)
+      expect({
+        start: propertyValue(written[0], 'DTSTART'),
+        finish: propertyValue(written[0], 'DTEND'),
+      }).toEqual({ start: '20241024T090000', finish: '20241024T100000' })
+    })
+
+    it('copies "All events" a day on from the series start, at the time the form shows', () => {
+      const copied = formCopy(opened(), components, slot, ZONE, 'all', true)
+      expect({
+        start: copied.start,
+        startTime: copied.startTime,
+        finish: copied.finish,
+        finishTime: copied.finishTime,
+      }).toEqual({
+        start: '2024-10-24',
+        startTime: 9 * 60,
+        finish: '2024-10-24',
+        finishTime: 10 * 60,
+      })
+    })
+
+    it('goes on a day after its place, at 09:00, when the series moves on a day', () => {
+      const written = editedComponents(
+        components,
+        onto(components, '2024-10-24'),
+        'all',
+        london('20241023T090000'),
+        ZONE
+      )
+      const { occurrence, start, finish } = carried(written)
+      expect({ occurrence, start, finish }).toEqual({
+        occurrence: '20241027T090000',
+        start: '20241028T090000',
+        finish: '20241028T100000',
+      })
+    })
+  })
+
+  it('places a date in the hour the change reads twice where the series itself falls', () => {
+    // A daily series at 01:30 from Friday 25 October, whose exclusion of
+    // Saturday's, written in UTC, moves with it to Sunday the 27th, when
+    // 01:30 comes round twice: the server places that occurrence at the
+    // second, in winter time.
+    const components = [
+      event([
+        plain('SUMMARY', 'Night shift'),
+        zoned('DTSTART', '20241025T013000'),
+        zoned('DTEND', '20241025T023000'),
+        plain('RRULE', 'FREQ=DAILY'),
+        plain('EXDATE', '20241026T003000Z'),
+      ]),
+    ]
+    const written = editedComponents(
+      components,
+      onto(components, '2024-10-26'),
+      'all',
+      london('20241025T013000'),
+      ZONE
+    )
+    expect(propertyValue(written[0], 'EXDATE')).toBe('20241027T013000Z')
+  })
+
+  describe('a series of whole days', () => {
+    const date = (name: string, value: string): Property => ({
+      name,
+      params: { VALUE: ['DATE'] },
+      value,
+    })
+    const day = (value: string) =>
+      propertyInstant(date('DTSTART', value), ZONE)!.seconds
+
+    it('opens a later occurrence with its last day, across the change', () => {
+      // Saturday and Sunday every week from 26 October: the change falls in
+      // the first, and the second runs 2 to 3 November.
+      const series = event([
+        plain('SUMMARY', 'Weekend'),
+        date('DTSTART', '20241026'),
+        date('DTEND', '20241028'),
+        plain('RRULE', 'FREQ=WEEKLY'),
+      ])
+      const read = occurrenceDraft(series, day('20241102'), 'cal1', ZONE)
+      expect({ start: read.start, finish: read.finish }).toEqual({
+        start: '2024-11-02',
+        finish: '2024-11-03',
+      })
+    })
+
+    it('carries its dates by whole days in the zone it is read in', () => {
+      // Every Monday from 28 October, in winter time, moved to Saturdays
+      // from the 26th, in summer: two days back by the calendar.
+      const components = [
+        event([
+          plain('SUMMARY', 'Off-site'),
+          date('DTSTART', '20241028'),
+          date('DTEND', '20241029'),
+          plain('RRULE', 'FREQ=WEEKLY'),
+          date('EXDATE', '20241104'),
+        ]),
+        event([
+          plain('SUMMARY', 'Off-site, two days'),
+          date('RECURRENCE-ID', '20241111'),
+          date('DTSTART', '20241111'),
+          date('DTEND', '20241113'),
+        ]),
+      ]
+      const written = editedComponents(
+        components,
+        onto(components, '2024-10-26'),
+        'all',
+        day('20241028'),
+        ZONE
+      )
+      expect(carried(written)).toEqual({
+        head: '20241026',
+        occurrence: '20241109',
+        start: '20241109',
+        finish: '20241111',
+        excluded: '20241102',
+        added: '',
+      })
+    })
+  })
+})
+
 describe('a rule the editor cannot express', () => {
   const second = 'FREQ=MONTHLY;BYDAY=2TU'
   const lastSunday = 'FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU'

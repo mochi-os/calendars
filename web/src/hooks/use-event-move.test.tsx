@@ -1241,6 +1241,113 @@ describe('useEventMove while the write is made', () => {
     }
   })
 
+  it("moves an override's place in a series moved whole with it, so an occurrence moved onto that place is drawn too", () => {
+    pending()
+    const series = (start: string) => occurrence(at(start), true)
+    // The 17th's occurrence moved by "This event" to the afternoon.
+    const moved = {
+      ...series('20260917T140000'),
+      exception: true,
+      occurrence: at('20260917T090000'),
+    }
+    const dragged = series('20260918T090000')
+    const client = held([series('20260916T090000'), moved, dragged])
+    const week = shows(client)
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      // A day back: the 18th's lands on the 17th's place in the series.
+      void current.toDay(dragged, '2026-09-17')('all')
+    })
+    expect(listed(week).map((o) => [o.start, o.occurrence ?? o.start])).toEqual(
+      [
+        [at('20260915T090000'), at('20260915T090000')],
+        [at('20260916T140000'), at('20260916T090000')],
+        [at('20260917T090000'), at('20260917T090000')],
+      ]
+    )
+    expect(new Set(listed(week).map(identity)).size).toBe(3)
+  })
+
+  it('keys the occurrences a cut series moves apart from those it leaves, which can still be dragged', () => {
+    pending()
+    const days = ['20260916', '20260917', '20260918'].map((day) =>
+      occurrence(at(day + 'T090000'), true)
+    )
+    const client = held(days)
+    const week = shows(client)
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      // The 17th on, a day back: the 17th's lands on the 16th's place,
+      // which the cut leaves where it is.
+      void current.toDay(days[1], '2026-09-16')('following')
+    })
+    const keys = listed(week).map(identity)
+    expect(keys.length).toBe(3)
+    expect(new Set(keys).size).toBe(3)
+    // The views find the 16th's own occurrence by its key, still draggable.
+    expect(
+      listed(week).filter((o) => identity(o) === identity(days[0]))
+    ).toEqual([
+      expect.objectContaining({ start: days[0].start, readonly: false }),
+    ])
+  })
+
+  it('draws a series moved whole once on a listing fetched after the write was answered, while another is still being fetched again', async () => {
+    api.get.mockResolvedValue(
+      stored([draftComponent(draft({ repeat: daily }))], true)
+    )
+    const days = ['20260916', '20260917', '20260918'].map((day) =>
+      occurrence(at(day + 'T090000'), true)
+    )
+    const client = held(days)
+    const week = shows(client)
+    const next = shows(client, NEXT)
+    await waitFor(() => expect(week.current.isFetching).toBe(false))
+    await waitFor(() => expect(next.current.isFetching).toBe(false))
+    // The week the write's success asks for answers when told to, and the
+    // next week not at all, so the preview is held.
+    let list: (value: unknown) => void = () => {}
+    api.list.mockImplementation((start: number) =>
+      start === at(WEEK[0])
+        ? new Promise((resolve) => (list = resolve))
+        : new Promise(() => {})
+    )
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      void current.toTime(
+        days[0],
+        at('20260916T100000'),
+        at('20260916T110000')
+      )('all')
+    })
+    await waitFor(() => expect(api.update).toHaveBeenCalled())
+    await waitFor(() => expect(week.current.isFetching).toBe(true))
+    // The server lists the week with the series where it moved, beside
+    // another event.
+    const later = days.map((o) => ({
+      ...o,
+      start: o.start + 3600,
+      finish: o.finish + 3600,
+    }))
+    const other = { ...occurrence(at('20260916T120000'), false), event: 'e9' }
+    await act(async () => {
+      list({ instances: [...later, other], truncated: false })
+    })
+    await waitFor(() =>
+      expect(listed(week).map((o) => o.event)).toContain('e9')
+    )
+    expect(
+      listed(week)
+        .filter((o) => o.event === 'e1')
+        .map((o) => o.start)
+    ).toEqual(later.map((o) => o.start))
+    // The write was answered, and the preview is still held over the next
+    // week, fetched before it: it takes the series' occurrences out of it.
+    expect(api.update).toHaveBeenCalled()
+    expect(toasts.error).not.toHaveBeenCalled()
+    expect(listed(next).filter((o) => o.event === 'e1')).toEqual([])
+  })
+
   it('keeps the preview over a listing fetched again while the write is out', async () => {
     pending()
     const client = held([occurrence(at('20260916T090000'), false)])

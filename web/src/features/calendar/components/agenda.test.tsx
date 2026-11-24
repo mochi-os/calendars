@@ -22,6 +22,7 @@ const state = vi.hoisted(() => ({
   date: '2026-09-22',
   first: 0,
   failed: false,
+  truncated: false,
   retry: vi.fn(),
   pages: [] as { start: number; finish: number }[],
 }))
@@ -32,6 +33,7 @@ beforeEach(() => {
   state.date = '2026-09-22'
   state.first = 0
   state.failed = false
+  state.truncated = false
   state.retry.mockReset()
   state.pages = []
 })
@@ -128,6 +130,7 @@ vi.mock('@/hooks/use-events', () => ({
         finish: Date.UTC(2026, 8, 22, 15) / 1000,
       },
     ],
+    truncated: state.truncated,
     pending: false,
     failed: state.failed,
     retry: state.retry,
@@ -562,5 +565,19 @@ describe('Agenda states', () => {
     expect(screen.queryByText('No events')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(state.retry).toHaveBeenCalledTimes(1)
+  })
+
+  it('says a list cut short is cut short, over the events it does list', () => {
+    state.truncated = true
+    show()
+    expect(
+      screen.getByText('Too many events to show them all.')
+    ).toBeInTheDocument()
+    expect(screen.getByText('Design review')).toBeInTheDocument()
+  })
+
+  it('says nothing of a list the server answered whole', () => {
+    show()
+    expect(screen.queryByText('Too many events to show them all.')).toBeNull()
   })
 })

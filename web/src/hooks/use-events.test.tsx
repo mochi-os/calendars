@@ -16,6 +16,19 @@ import {
 } from './use-events'
 import { hold } from './use-previews'
 
+// How many times a listing has been drawn with the previews over it.
+const drawing = vi.hoisted(() => ({ overlays: 0 }))
+vi.mock('./use-previews', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./use-previews')>()
+  return {
+    ...actual,
+    overlay: (...args: Parameters<typeof actual.overlay>) => {
+      drawing.overlays++
+      return actual.overlay(...args)
+    },
+  }
+})
+
 const api = vi.hoisted(() => ({
   get: vi.fn(),
   create: vi.fn(),
@@ -240,7 +253,7 @@ describe('the list view pages', () => {
         covers: (item) => item.event === 'e0',
         place: () => moved,
         sources: [{ event: 'e0', start: 10, finish: 20 } as Instance],
-      })
+      }).release
     })
     expect(
       result.current.instances.map((item) => [item.event, item.start])
@@ -249,6 +262,25 @@ describe('the list view pages', () => {
     expect(
       result.current.instances.map((item) => [item.event, item.start])
     ).toEqual([['e0', 10]])
+  })
+
+  it('draws the pages again only when the pages, the calendars or the moves change, not on every render', async () => {
+    api.list.mockResolvedValue({
+      instances: [{ event: 'e0', start: 10, finish: 20 }],
+    })
+    const { wrapper } = setup()
+    const { result, rerender } = renderHook(
+      ({ hidden }: { hidden: string[] }) =>
+        useInstancePages(pages, hidden, 'UTC'),
+      { wrapper, initialProps: { hidden: ['c1'] } }
+    )
+    await waitFor(() => expect(result.current.pending).toBe(false))
+    const drawn = drawing.overlays
+    // The same calendars, in a new list, as a page passes them.
+    rerender({ hidden: ['c1'] })
+    rerender({ hidden: ['c1'] })
+    expect(drawing.overlays).toBe(drawn)
+    expect(result.current.instances.map((item) => item.start)).toEqual([10])
   })
 
   it('draws a series move on a page fetched after the drop, from what that page lists and from what moved into it', async () => {
@@ -288,6 +320,7 @@ describe('the list view pages', () => {
 
   describe('a page the server cut', () => {
     const DAY = 86400
+    const WEEK = 7 * DAY
     const event = (name: string, start: number) => ({
       event: name,
       start,
@@ -295,32 +328,32 @@ describe('the list view pages', () => {
     })
 
     it('is asked for again in halves while a half is cut, and lists what the halves answer', async () => {
-      // Four days: the whole answer and its second half are cut, and the
-      // event crossing into the fourth day comes back from both quarters.
+      // Four weeks: the whole answer and its second half are cut, and the
+      // event crossing into the fourth week comes back from both quarters.
       const night = {
         event: 'd',
-        start: 3 * DAY - 3600,
-        finish: 3 * DAY + 3600,
+        start: 3 * WEEK - 3600,
+        finish: 3 * WEEK + 3600,
       }
       const answers: Record<
         string,
         { instances: unknown[]; truncated: boolean }
       > = {
-        [`0:${4 * DAY}`]: { instances: [event('a', 0)], truncated: true },
-        [`0:${2 * DAY}`]: {
-          instances: [event('a', 0), event('b', DAY)],
+        [`0:${4 * WEEK}`]: { instances: [event('a', 0)], truncated: true },
+        [`0:${2 * WEEK}`]: {
+          instances: [event('a', 0), event('b', WEEK)],
           truncated: false,
         },
-        [`${2 * DAY}:${4 * DAY}`]: {
-          instances: [event('c', 2 * DAY)],
+        [`${2 * WEEK}:${4 * WEEK}`]: {
+          instances: [event('c', 2 * WEEK)],
           truncated: true,
         },
-        [`${2 * DAY}:${3 * DAY}`]: {
-          instances: [event('c', 2 * DAY), night],
+        [`${2 * WEEK}:${3 * WEEK}`]: {
+          instances: [event('c', 2 * WEEK), night],
           truncated: false,
         },
-        [`${3 * DAY}:${4 * DAY}`]: {
-          instances: [night, event('e', 3 * DAY + 7200)],
+        [`${3 * WEEK}:${4 * WEEK}`]: {
+          instances: [night, event('e', 3 * WEEK + 7200)],
           truncated: false,
         },
       }
@@ -329,7 +362,8 @@ describe('the list view pages', () => {
       )
       const { wrapper } = setup()
       const { result } = renderHook(
-        () => useInstancePages([{ start: 0, finish: 4 * DAY }], ['c1'], 'UTC'),
+        () =>
+          useInstancePages([{ start: 0, finish: 4 * WEEK }], ['c1'], 'UTC'),
         { wrapper }
       )
       await waitFor(() => expect(result.current.pending).toBe(false))
@@ -344,15 +378,15 @@ describe('the list view pages', () => {
       expect(
         api.list.mock.calls.map(([start, finish]) => [start, finish])
       ).toEqual([
-        [0, 4 * DAY],
-        [0, 2 * DAY],
-        [2 * DAY, 4 * DAY],
-        [2 * DAY, 3 * DAY],
-        [3 * DAY, 4 * DAY],
+        [0, 4 * WEEK],
+        [0, 2 * WEEK],
+        [2 * WEEK, 4 * WEEK],
+        [2 * WEEK, 3 * WEEK],
+        [3 * WEEK, 4 * WEEK],
       ])
     })
 
-    it('is halved no further than a day, and still says it was cut', async () => {
+    it('is halved no further than a week, and still says it was cut', async () => {
       api.list.mockImplementation((start: number) =>
         Promise.resolve({
           instances: [event(`at${start}`, start)],
@@ -361,15 +395,42 @@ describe('the list view pages', () => {
       )
       const { wrapper } = setup()
       const { result } = renderHook(
-        () => useInstancePages([{ start: 0, finish: 2 * DAY }], ['c1'], 'UTC'),
+        () =>
+          useInstancePages([{ start: 0, finish: 2 * WEEK }], ['c1'], 'UTC'),
         { wrapper }
       )
       await waitFor(() => expect(result.current.pending).toBe(false))
       expect(api.list).toHaveBeenCalledTimes(3)
       expect(result.current.instances.map((item) => item.start)).toEqual([
         0,
-        DAY,
+        WEEK,
       ])
+      expect(result.current.truncated).toBe(true)
+    })
+
+    it('asks for a page a dense series cuts at every level no further than in weeks', async () => {
+      // A series too dense for any range's share, as one repeating every
+      // minute is: every answer is cut, however short the range.
+      api.list.mockImplementation((start: number) =>
+        Promise.resolve({
+          instances: [event(`at${start}`, start)],
+          truncated: true,
+        })
+      )
+      const { wrapper } = setup()
+      const { result } = renderHook(
+        () =>
+          useInstancePages([{ start: 0, finish: 92 * DAY }], ['c1'], 'UTC'),
+        { wrapper }
+      )
+      await waitFor(() => expect(result.current.pending).toBe(false))
+      // 92 days, two of 46, four of 23, eight of 11.5 and sixteen of 5.75:
+      // not two hundred and fifty-five, down to single days.
+      expect(api.list).toHaveBeenCalledTimes(31)
+      const shortest = Math.min(
+        ...api.list.mock.calls.map(([start, finish]) => finish - start)
+      )
+      expect(shortest).toBeGreaterThan(5 * DAY)
       expect(result.current.truncated).toBe(true)
     })
   })

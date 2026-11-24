@@ -48,6 +48,8 @@ import {
   identity,
   overlay,
   previews,
+  stamped,
+  type Held,
   type Listing,
 } from '@/hooks/use-previews'
 
@@ -98,7 +100,8 @@ export function leavesSeries(
  * of its own there, and the series keeps an exception for it. The exception
  * is built before anything is written, and the copy is taken back if the
  * series then fails to save, so the occurrence is never left in both
- * calendars. Answers the copy and the series as written.
+ * calendars. Answers the copy and the series as written, and when the
+ * series' write was answered (see stamp).
  */
 export function useOccurrenceMove() {
   const createMutation = useCreateEventMutation()
@@ -120,12 +123,12 @@ export function useOccurrenceMove() {
       components: [single(draft, own)],
     })
     try {
-      const { event: written } = await updateMutation.mutateAsync({
+      const result = await updateMutation.mutateAsync({
         event: event.id,
         etag: event.etag,
         components,
       })
-      return { created, written }
+      return { created, written: result.event, answered: stamped(result) }
     } catch (error) {
       await deleteMutation
         .mutateAsync({ event: created.id, etag: created.etag })
@@ -188,15 +191,16 @@ export function useEventMove({
    * becomes the override of its place in the series. The occurrences of a
    * series moved from one on, or whole, which the server may give a new
    * event, and a copy, which has no event yet, cannot be dragged until the
-   * write settles; a copy is drawn beside the original under a key of its
-   * own. Answers the function that lets the preview go.
+   * write settles; they and a copy are drawn under keys of their own, apart
+   * from the occurrences the move leaves, a copy beside the original. Answers
+   * the preview held (see Held).
    */
   const preview = (
     instance: Instance,
     scope: Scope,
     place: (occurrence: Instance) => Instance,
     copy?: boolean
-  ) => {
+  ): Held => {
     // Where in its series an occurrence falls, as the series is cut there:
     // an override's is the occurrence it replaces, wherever it was moved.
     const position = (occurrence: Instance) =>
@@ -225,13 +229,27 @@ export function useEventMove({
     const covers = (occurrence: Instance) =>
       own(occurrence) || earlier.some((item) => item.covers(occurrence))
     // Every covered occurrence shown, the dragged one among them though the
-    // drag turned the page away from the listing that held it.
+    // drag turned the page away from the listing that held it. A listing is
+    // drawn with the earlier previews only when there are any, and then only
+    // what is this event's: nothing else can be covered.
     const covered = new Map<string, Instance>([[identity(instance), instance]])
     for (const [key, data] of queryClient.getQueriesData<InstancesResponse>({
       queryKey: ['instances'],
     })) {
       if (!data) continue
-      for (const occurrence of overlay(data, listed(key), held).instances) {
+      const instances = held.length
+        ? overlay(
+            {
+              ...data,
+              instances: data.instances.filter(
+                (occurrence) => occurrence.event === instance.event
+              ),
+            },
+            listed(key),
+            held
+          ).instances
+        : data.instances
+      for (const occurrence of instances) {
         if (own(occurrence) && !covered.has(identity(occurrence)))
           covered.set(identity(occurrence), occurrence)
       }
@@ -246,7 +264,27 @@ export function useEventMove({
           key: `${identity(shifted)}:copy${mark}`,
         }
       if (!instance.recurring) return shifted
-      if (scope !== 'one') return { ...shifted, readonly: true }
+      if (scope !== 'one') {
+        // An override's place in the series moves with the series, as the
+        // save moves its RECURRENCE-ID: by as far as its start moves. Left
+        // where it was, it would be known by the place another occurrence
+        // moves onto. Each is drawn under a key of its own besides, apart
+        // from the occurrences the move leaves, such as those before a cut,
+        // which may hold the place it moves onto and can still be dragged.
+        const carried =
+          occurrence.exception && occurrence.occurrence !== undefined
+            ? {
+                ...shifted,
+                occurrence:
+                  occurrence.occurrence + shifted.start - occurrence.start,
+              }
+            : shifted
+        return {
+          ...carried,
+          readonly: true,
+          key: `${identity(carried)}:moved${mark}`,
+        }
+      }
       return {
         ...shifted,
         exception: true,
@@ -273,14 +311,16 @@ export function useEventMove({
   // nothing was written, so the listings show what the server holds even if
   // fetching them again fails too, and the listings are fetched again in
   // case the event changed; after a write, once the listings shown have been
-  // fetched again, so the move does not snap back while they load.
+  // fetched again, so the move does not snap back while they load. From the
+  // answer on, a listing fetched after it is drawn without the preview,
+  // since it holds the move already.
   const queue = useRef<Promise<unknown>>(Promise.resolve())
   const apply = (
     instance: Instance,
     scope: Scope,
     change: (draft: EventDraft) => EventDraft,
     options: MoveOptions = {},
-    release: () => void = () => {}
+    held?: Held
   ) => {
     const written = queue.current.then(() =>
       perform(instance, scope, change, options)
@@ -288,10 +328,11 @@ export function useEventMove({
     queue.current = written
     return written.then(async (saved) => {
       if (!saved) {
-        release()
+        held?.release()
         void queryClient.invalidateQueries({ queryKey: ['instances'] })
         return
       }
+      if (saved.answered !== undefined) held?.answer(saved.answered)
       try {
         // The write's own refresh, joined rather than asked for again.
         await queryClient.refetchQueries(
@@ -299,7 +340,7 @@ export function useEventMove({
           { cancelRefetch: false }
         )
       } finally {
-        release()
+        held?.release()
       }
     })
   }
@@ -387,16 +428,18 @@ export function useEventMove({
     }
   }
 
+  // Writes the move, answering null when nothing was written and otherwise
+  // when the write that ends it was answered (see stamp).
   const perform = async (
     instance: Instance,
     scope: Scope,
     change: (draft: EventDraft) => EventDraft,
     options: MoveOptions
-  ): Promise<boolean> => {
+  ): Promise<{ answered?: number } | null> => {
     try {
       const { event } = await eventsApi.get(instance.event)
       const master = masterComponent(event.components)
-      if (!master) return false
+      if (!master) return null
       const zone = format.timezone
       // The occurrence dragged, as its series names it: an override's is the
       // one it replaces, wherever it was moved to.
@@ -426,7 +469,7 @@ export function useEventMove({
         const draft = change(occurrenceDraft(master, start, target, zone))
         const split = splitSeries(event.components, draft, start, zone)
         if (split) {
-          const { event: kept, following } = await splitMutation.mutateAsync({
+          const result = await splitMutation.mutateAsync({
             event: event.id,
             etag: event.etag,
             start,
@@ -435,6 +478,7 @@ export function useEventMove({
             calendar: target,
             copy: options.copy,
           })
+          const { event: kept, following } = result
           if (options.copy) {
             saved(t`Event copied`, () => remove(following))
           } else {
@@ -443,7 +487,7 @@ export function useEventMove({
               await restore(kept.etag)
             })
           }
-          return true
+          return { answered: stamped(result) }
         }
         scope = 'all'
       }
@@ -466,18 +510,18 @@ export function useEventMove({
           scope === 'all' && event.recurring
             ? editedComponents(event.components, draft, 'all', start, zone)
             : [single(draft, own)]
-        const { event: created } = await createMutation.mutateAsync({
+        const result = await createMutation.mutateAsync({
           calendar: target,
           components,
         })
-        saved(t`Event copied`, () => remove(created))
-        return true
+        saved(t`Event copied`, () => remove(result.event))
+        return { answered: stamped(result) }
       }
 
       // One occurrence of a series moved to another calendar leaves the
       // series behind as an exception and becomes an event of its own there.
       if (leavesSeries(event.recurring, scope, event.calendar, options.calendar)) {
-        const { created, written } = await moveOccurrence(
+        const { created, written, answered } = await moveOccurrence(
           event,
           start,
           draft,
@@ -488,24 +532,24 @@ export function useEventMove({
           await remove(created)
           await restore(written.etag)
         })
-        return true
+        return { answered }
       }
 
       const components = event.recurring
         ? editedComponents(event.components, draft, scope, start, zone)
         : [draftComponent(draft, own)]
-      const { event: written } = await updateMutation.mutateAsync({
+      const result = await updateMutation.mutateAsync({
         event: event.id,
         etag: event.etag,
         calendar: target,
         components,
       })
-      saved(t`Event moved`, () => restore(written.etag))
-      return true
+      saved(t`Event moved`, () => restore(result.event.etag))
+      return { answered: stamped(result) }
     } catch (error) {
       if ((error as { status?: number })?.status === 412) {
         toast.error(t`This event changed somewhere else.`)
-        return false
+        return null
       }
       toast.error(
         getErrorMessage(
@@ -515,7 +559,7 @@ export function useEventMove({
             : t`Failed to move the event`
         )
       )
-      return false
+      return null
     }
   }
 
@@ -533,7 +577,7 @@ export function useEventMove({
     ) =>
     (scope: Scope) => {
       const zone = instance.zone?.start || format.timezone
-      const release = preview(
+      const held = preview(
         instance,
         scope,
         (occurrence) =>
@@ -569,7 +613,7 @@ export function useEventMove({
           }
         },
         options,
-        release
+        held
       )
     }
 
@@ -578,7 +622,7 @@ export function useEventMove({
     (instance: Instance, day: string, options?: MoveOptions) =>
     (scope: Scope) => {
       const days = daysBetween(coveredDays(instance, drawn).start, day)
-      const release =
+      const held =
         days !== 0
           ? preview(
               instance,
@@ -603,7 +647,7 @@ export function useEventMove({
           }
         },
         options,
-        release
+        held
       )
     }
 
@@ -617,7 +661,7 @@ export function useEventMove({
       const covered = coveredDays(instance, drawn)
       const span = Math.max(0, daysBetween(covered.start, covered.finish)) + 1
       const days = daysBetween(covered.start, day)
-      const release = preview(
+      const held = preview(
         instance,
         scope,
         (occurrence) => {
@@ -659,7 +703,7 @@ export function useEventMove({
           }
         },
         options,
-        release
+        held
       )
     }
 
