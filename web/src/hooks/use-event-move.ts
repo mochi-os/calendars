@@ -23,16 +23,24 @@ import type {
   InstancesResponse,
 } from '@/api/types/events'
 import {
+  clockedDraft,
   componentDraft,
   deletedOccurrence,
   draftComponent,
   draftInstants,
+  drawnDraft,
+  droppedDraft,
   editedComponents,
   emptyRepeat,
+  landed,
   masterComponent,
   occurrenceDraft,
   occurrenceStart,
+  openedDraft,
   overrideComponent,
+  readingOf,
+  regional,
+  skewed,
   splitSeries,
   type EventDraft,
   type Scope,
@@ -58,6 +66,23 @@ interface MoveOptions {
   copy?: boolean
   calendar?: string
 }
+
+/** Where a move puts an occurrence it covers, or null to leave it drawn so. */
+type Landing = (
+  occurrence: Instance
+) => { start: number; finish: number } | null
+
+/**
+ * What a move makes of the draft it starts from, given the occurrence
+ * dragged as the editor opens it.
+ */
+type Change = (draft: EventDraft, opened: EventDraft) => EventDraft
+
+/**
+ * A move's preview held, which can be given where the move puts the
+ * occurrences it covers once the stored event is read (land).
+ */
+type Moving = Held & { land: (landing: Landing) => void }
 
 /** What an instances listing was fetched for, as its query key says. */
 function listed(key: QueryKey): Listing {
@@ -162,9 +187,10 @@ export function useEventMove({
   const queryClient = useQueryClient()
 
   // The day an occurrence is drawn on: in its own zone when events show in
-  // their own zones, else in the user's, as the grids place it.
+  // their own zones, else in the user's, as the grids place it. One written
+  // in UTC is drawn in the user's (regional).
   const drawn = (date: Date, own?: string) =>
-    zonedDay(date, zones && own ? own : format.timezone)
+    zonedDay(date, zones && regional(own) ? own : format.timezone)
 
   const done = (message: string, undo: () => Promise<unknown>) => {
     toast.success(message, {
@@ -200,7 +226,10 @@ export function useEventMove({
     scope: Scope,
     place: (occurrence: Instance) => Instance,
     copy?: boolean
-  ): Held => {
+  ): Moving => {
+    // Where the move puts the occurrences the series writes at readings
+    // their instants do not read, once the stored event is read (see land).
+    let landing: Landing | null = null
     // Where in its series an occurrence falls, as the series is cut there:
     // an override's is the occurrence it replaces, wherever it was moved.
     const position = (occurrence: Instance) =>
@@ -256,7 +285,9 @@ export function useEventMove({
     }
     const mark = ++copies
     const moved = (occurrence: Instance): Instance => {
-      const shifted = place(occurrence)
+      const placed = place(occurrence)
+      const exact = landing?.(occurrence)
+      const shifted = exact ? { ...placed, ...exact } : placed
       if (copy)
         return {
           ...shifted,
@@ -297,12 +328,19 @@ export function useEventMove({
     // occurrence a listing draws it from: the one the server holds, or one
     // an earlier move still being written drew.
     const dropped = alone(instance, scope) ? moved(instance) : undefined
-    return hold(queryClient, {
+    const holding = hold(queryClient, {
       covers,
       place: dropped ? () => dropped : moved,
       sources: [...covered.values()],
       copy,
     })
+    return {
+      ...holding,
+      land: (next) => {
+        landing = next
+        holding.redraw()
+      },
+    }
   }
 
   // One move at a time: a drag made while another is saving waits for it, so
@@ -318,12 +356,12 @@ export function useEventMove({
   const apply = (
     instance: Instance,
     scope: Scope,
-    change: (draft: EventDraft) => EventDraft,
+    change: Change,
     options: MoveOptions = {},
-    held?: Held
+    held?: Moving
   ) => {
     const written = queue.current.then(() =>
-      perform(instance, scope, change, options)
+      perform(instance, scope, change, options, held)
     )
     queue.current = written
     return written.then(async (saved) => {
@@ -348,20 +386,33 @@ export function useEventMove({
   // `seconds` moved by the wall-clock change from `from` to `to`, read in
   // `zone`: by whole days, then by the change in the time of day, so a move
   // across a change of clocks keeps the time it was dropped at.
-  const clock = (seconds: number, from: number, to: number, zone: string) => {
-    const read = (value: number) => new Date(value * 1000)
-    const days = daysBetween(
-      zonedDay(read(from), zone),
-      zonedDay(read(to), zone)
-    )
-    const minutes =
-      zonedMinutes(read(seconds), zone) +
-      zonedMinutes(read(to), zone) -
-      zonedMinutes(read(from), zone)
+  // Each of `seconds` and `from` is read as the reading the listing gives it,
+  // `own` and `opened`, where its zone skips the one its instant reads
+  // (Instance.reading), so a series written at 02:30 on a day the clocks
+  // skip, drawn at 01:30, moves from 02:30.
+  const clock = (
+    seconds: number,
+    from: number,
+    to: number,
+    zone: string,
+    own?: string,
+    opened?: string
+  ) => {
+    const read = (value: number, given?: string) => {
+      const stated = readingOf(given)
+      if (stated) return stated
+      const at = new Date(value * 1000)
+      return { day: zonedDay(at, zone), minutes: zonedMinutes(at, zone) }
+    }
+    const moving = read(seconds, own)
+    const dragged = read(from, opened)
+    const dropped = read(to)
+    const days = daysBetween(dragged.day, dropped.day)
+    const minutes = moving.minutes + dropped.minutes - dragged.minutes
     // Whole days carried out of the minutes, which are then within the day.
     const carry = Math.floor(minutes / 1440)
     return format.timestampAt(
-      addDays(zonedDay(read(seconds), zone), days + carry),
+      addDays(moving.day, days + carry),
       minutes - carry * 1440,
       zone
     )
@@ -389,9 +440,17 @@ export function useEventMove({
     from: number,
     to: number,
     length: number,
-    zone: string
+    zone: string,
+    opened?: string
   ): Instance => {
-    const start = clock(occurrence.start, from, to, zone)
+    const start = clock(
+      occurrence.start,
+      from,
+      to,
+      zone,
+      occurrence.reading,
+      opened
+    )
     return {
       ...occurrence,
       start,
@@ -402,8 +461,17 @@ export function useEventMove({
   }
 
   // An occurrence moved `days` days: an all-day one by whole days, a timed one
-  // by its wall-clock days in the zone each end was written in.
-  const moved = (occurrence: Instance, days: number): Instance => {
+  // by its wall-clock days in the zone each end was written in, but for one
+  // written in UTC, which moves by the user's clock (regional) and keeps the
+  // time of day it is drawn at. With `series`, as a series moved whole or
+  // from one occurrence on moves it: by the clock it repeats on, UTC too,
+  // and one the listing gives the reading its zone skips (Instance.reading)
+  // from that reading, as the series writes it, its length kept.
+  const moved = (
+    occurrence: Instance,
+    days: number,
+    series = false
+  ): Instance => {
     if (occurrence.allday) {
       return {
         ...occurrence,
@@ -412,9 +480,23 @@ export function useEventMove({
         date: occurrence.date ? addDays(occurrence.date, days) : undefined,
       }
     }
+    const stated = series ? readingOf(occurrence.reading) : undefined
+    if (stated) {
+      const start =
+        format.timestampAt(
+          addDays(stated.day, days),
+          stated.minutes,
+          occurrence.zone?.start || format.timezone
+        ) + stated.seconds
+      return {
+        ...occurrence,
+        start,
+        finish: start + occurrence.finish - occurrence.start,
+      }
+    }
     const end = (seconds: number, zone?: string) => {
       const at = new Date(seconds * 1000)
-      const own = zone || format.timezone
+      const own = (series ? zone : regional(zone)) || format.timezone
       return format.timestampAt(
         addDays(zonedDay(at, own), days),
         zonedMinutes(at, own),
@@ -433,8 +515,9 @@ export function useEventMove({
   const perform = async (
     instance: Instance,
     scope: Scope,
-    change: (draft: EventDraft) => EventDraft,
-    options: MoveOptions
+    change: Change,
+    options: MoveOptions,
+    held?: Moving
   ): Promise<{ answered?: number } | null> => {
     try {
       const { event } = await eventsApi.get(instance.event)
@@ -447,6 +530,48 @@ export function useEventMove({
       const override = overrideComponent(event.components, start, zone)
       const own = override ?? master
       const target = options.calendar ?? event.calendar
+      // The occurrence dragged as the editor opens it, at its reading in the
+      // series, which a move of the series is measured from.
+      // The reading the listing gives the occurrence dragged where its zone
+      // skips the one its start reads; an override's is its own start's.
+      const given = instance.exception ? undefined : instance.reading
+      const opened =
+        openedDraft(
+          event.components,
+          start,
+          target,
+          zone,
+          event.recurring,
+          given
+        ) ?? componentDraft(master, target, zone)
+      // A series moved from one occurrence on, or whole, moves each
+      // occurrence it writes at a reading its instant does not read, such
+      // as 02:30 on a day the clocks skip from 02:00 to 03:00, from that
+      // reading, as the editor opens it. The listing gives that reading
+      // where it can, which the preview drew from the first frame; for one
+      // a core gave without it, drawn from its instant until now, it is
+      // drawn from the same reading the write uses. Dragged from such a
+      // reading, the series moves every occurrence by as far as the clock
+      // moved that one, each drawn so.
+      if (event.recurring && !alone(instance, scope)) {
+        const every = skewed(opened)
+        held?.land((occurrence) =>
+          occurrence.event === instance.event &&
+          !occurrence.exception &&
+          !occurrence.allday
+            ? landed(
+                master,
+                occurrence.start,
+                target,
+                zone,
+                change,
+                opened,
+                every,
+                occurrence.reading
+              )
+            : null
+        )
+      }
       // The calendar written to shows again, so the event does not vanish
       // from view as if it had not moved.
       const saved = (message: string, undo: () => Promise<unknown>) => {
@@ -465,9 +590,14 @@ export function useEventMove({
 
       // This occurrence and the ones after it: the series is cut there. The
       // first occurrence has nothing before it, so that is the whole series.
+      // It moves from the series' reading of it, as the editor opens it, so
+      // a day-drag of one the clocks skip keeps the series' time of day.
       if (scope === 'following' && event.recurring) {
-        const draft = change(occurrenceDraft(master, start, target, zone))
-        const split = splitSeries(event.components, draft, start, zone)
+        const draft = change(
+          occurrenceDraft(master, start, target, zone, given),
+          opened
+        )
+        const split = splitSeries(event.components, draft, start, zone, given)
         if (split) {
           const result = await splitMutation.mutateAsync({
             event: event.id,
@@ -494,15 +624,16 @@ export function useEventMove({
 
       // The draft a change starts from: the whole series reads from its
       // master, one occurrence from its own override or, failing one, from
-      // the master moved onto it, so a change by a day or an hour lands where
-      // the occurrence is rather than where the series began.
+      // the master moved onto it as it is drawn (drawnDraft), so a change by
+      // a day or an hour lands where the occurrence is drawn rather than
+      // where the series began.
       const base =
         scope === 'all' || !event.recurring
           ? componentDraft(master, target, zone)
           : override
             ? componentDraft(override, target, zone)
-            : occurrenceDraft(master, start, target, zone)
-      const draft = change(base)
+            : drawnDraft(master, start, target, zone)
+      const draft = change(base, opened)
 
       if (options.copy) {
         // A copy of this occurrence alone, or of the whole series.
@@ -577,19 +708,38 @@ export function useEventMove({
     ) =>
     (scope: Scope) => {
       const zone = instance.zone?.start || format.timezone
+      // A series moves its occurrences from the readings the listing gives
+      // them where their zone skips the one their instants read, as the
+      // write does, from the first frame.
       const held = preview(
         instance,
         scope,
         (occurrence) =>
           occurrence.start === instance.start
             ? { ...occurrence, start, finish, allday: false, date: undefined }
-            : shifted(occurrence, instance.start, start, finish - start, zone),
+            : shifted(
+                occurrence,
+                instance.start,
+                start,
+                finish - start,
+                zone,
+                instance.reading
+              ),
         options?.copy
       )
       return apply(
         instance,
         scope,
-        (draft) => {
+        (draft, opened) => {
+          // A series moves by the days and time of day the clock moved the
+          // occurrence dragged, from its reading in the series, as the
+          // editor opens it, to the one it was dropped at, in the zone the
+          // series is written in: one written at a time the clocks skip,
+          // such as 02:30 on New York's 10 March 2024, which is drawn at
+          // 01:30 in winter time, moves from 02:30.
+          if (!alone(instance, scope) && !draft.allday && !opened.allday) {
+            return droppedDraft(draft, opened, start, finish - start)
+          }
           // The draft starts at the occurrence dragged, which lands where it
           // was dropped, or at the first of a series moved whole, which
           // moves by the same days and time of day in the zone it is
@@ -622,12 +772,17 @@ export function useEventMove({
     (instance: Instance, day: string, options?: MoveOptions) =>
     (scope: Scope) => {
       const days = daysBetween(coveredDays(instance, drawn).start, day)
+      // A series moves its occurrences from the readings the listing gives
+      // them where their zone skips the one their instants read, as the
+      // write does, from the first frame, and by the clock it repeats on;
+      // one occurrence alone moves as it is drawn (moved).
+      const single = alone(instance, scope)
       const held =
         days !== 0
           ? preview(
               instance,
               scope,
-              (occurrence) => moved(occurrence, days),
+              (occurrence) => moved(occurrence, days, !single),
               options?.copy
             )
           : undefined
@@ -635,11 +790,17 @@ export function useEventMove({
         instance,
         scope,
         (draft) => {
-          const from = alone(instance, scope)
+          const from = single
             ? opening(draft)
             : coveredDays(instance, drawn).start
           const shift = daysBetween(from, day)
           if (shift === 0) return draft
+          // One occurrence alone written in UTC moves by the user's clock,
+          // keeping the time of day it is drawn at across a change of
+          // clocks, and stays written in UTC; a series keeps to UTC's.
+          if (single && !draft.allday) {
+            return clockedDraft(draft, shift, format.timezone)
+          }
           return {
             ...draft,
             start: addDays(draft.start, shift),

@@ -4,6 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
+import { coveredDays, zonedDay } from '@mochi/web'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULTS } from '@/hooks/use-preferences'
@@ -33,6 +34,8 @@ const state = vi.hoisted(() => ({
   settled: true,
   /** Whether the preferences ask for week numbers. */
   numbers: false,
+  /** Whether the preferences show events in their own zones. */
+  zones: false,
   /** The occurrence open in the editor. */
   editing: null as unknown,
   /** What the page last asked the range query for. */
@@ -65,6 +68,7 @@ beforeEach(() => {
   state.none = false
   state.settled = true
   state.numbers = false
+  state.zones = false
   state.editing = null
   state.asked = []
   state.query = {
@@ -90,7 +94,11 @@ vi.mock('@/context/calendar-context', () => ({
     setListed: state.setListed,
     setView: vi.fn(),
     today: '2026-09-15',
-    preferences: { ...DEFAULTS, week: { numbers: state.numbers } },
+    preferences: {
+      ...DEFAULTS,
+      zones: state.zones,
+      week: { numbers: state.numbers },
+    },
     visible: state.visible,
     hidden: state.hidden,
     none: state.none,
@@ -352,6 +360,101 @@ describe('CalendarPage', () => {
     } finally {
       window.history.replaceState(null, '', '/')
     }
+  })
+
+  describe('an occurrence as the listing gives it', () => {
+    const start = Date.UTC(2026, 8, 17, 9) / 1000
+    const base = {
+      event: 'e1',
+      calendar: 'c1',
+      colour: '#000',
+      readonly: false,
+      uid: 'u1',
+      component: 'VEVENT',
+      summary: 'Standup',
+      location: '',
+      description: '',
+      status: '',
+      start,
+      finish: start + 3600,
+      allday: false,
+      recurring: false,
+    }
+    type Placed = { zone?: { start?: string; finish?: string } }
+
+    it("places an event written in UTC in the user's zone with events shown in their own, and one written elsewhere in its own", () => {
+      state.zones = true
+      state.query.data = {
+        instances: [
+          { ...base, zone: { start: 'UTC', finish: 'UTC' } },
+          {
+            ...base,
+            event: 'e2',
+            zone: { start: 'Europe/London', finish: 'Etc/UTC' },
+          },
+        ],
+      }
+      show()
+      const events = state.month.events as Placed[]
+      expect(events.map((event) => event.zone)).toEqual([
+        { start: undefined, finish: undefined },
+        { start: 'Europe/London', finish: undefined },
+      ])
+    })
+
+    it("gives the grids an all-day occurrence's own date, which places it there and not on the day its start reads", () => {
+      // Havana's clocks skip midnight on 10 March 2024: the server lists
+      // that day's all-day occurrence from 04:00 UTC, which reads 23:00 on
+      // the 9th there, and dates it the 10th.
+      const midnight = 1710043200
+      state.query.data = {
+        instances: [
+          {
+            ...base,
+            allday: true,
+            date: '2024-03-10',
+            start: midnight,
+            finish: midnight + 86400,
+          },
+        ],
+      }
+      show()
+      const [event] = state.month.events as Parameters<typeof coveredDays>[0][]
+      const havana = (date: Date) => zonedDay(date, 'America/Havana')
+      expect(havana(new Date(midnight * 1000))).toBe('2024-03-09')
+      expect(coveredDays(event, havana)).toEqual({
+        start: '2024-03-10',
+        finish: '2024-03-10',
+      })
+    })
+
+    it.each([
+      [
+        'an occurrence of a series at the reading the listing gives it',
+        false,
+        '20240310T023000',
+      ],
+      ['an override without the reading of its own start', true, undefined],
+    ])('opens %s', (_, exception, reading) => {
+      const skipped = Date.parse('2024-03-10T06:30:00Z') / 1000
+      const listed = {
+        ...base,
+        recurring: true,
+        start: skipped,
+        finish: skipped + 3600,
+        reading: '20240310T023000',
+        ...(exception ? { exception: true, occurrence: skipped - 86400 } : {}),
+      }
+      state.query.data = { instances: [listed] }
+      show()
+      const select = state.month.onSelect as (key: string) => void
+      const key = `e1:${exception ? skipped - 86400 : skipped}`
+      act(() => select(key))
+      expect(state.setEditing).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'edit', event: 'e1', reading })
+      )
+      window.history.replaceState(null, '', '/')
+    })
   })
 
   it('numbers the weeks of the grid only when the preference says so', () => {

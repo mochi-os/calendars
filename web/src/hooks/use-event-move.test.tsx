@@ -291,6 +291,173 @@ describe('useEventMove', () => {
     )
   })
 
+  it('cuts a series of listed dates alone for "This and following"', async () => {
+    // From 22 September 2026 at 10:00 in London, with the 25th, the 29th
+    // and 6 October listed and no rule: the 29th's dragged a day on, the
+    // 25th stays with the series before, and the 29th and 6 October go on a
+    // day later as the new one.
+    const LONDON = 'Europe/London'
+    user.zone = LONDON
+    const tzid = (name: string, value: string) => ({
+      name,
+      params: { TZID: [LONDON] },
+      value,
+    })
+    const listed: Component = {
+      name: 'VEVENT',
+      properties: [
+        { name: 'UID', params: {}, value: 'uid-1@mochi' },
+        { name: 'SUMMARY', params: {}, value: 'Night shift' },
+        tzid('DTSTART', '20260922T100000'),
+        tzid('DTEND', '20260922T110000'),
+        tzid('RDATE', '20260925T100000,20260929T100000,20261006T100000'),
+      ],
+      components: [],
+    }
+    api.get.mockResolvedValue(stored([listed], true))
+    const { current } = mover()
+    const ninth = {
+      ...occurrence(Date.parse('2026-09-29T09:00:00Z') / 1000, true),
+      zone: { start: LONDON, finish: LONDON },
+    }
+    await act(() => current.toDay(ninth, '2026-09-30')('following'))
+    expect(api.update).not.toHaveBeenCalled()
+    const { components, following } = api.split.mock.calls[0][0] as {
+      components: Component[]
+      following: Component[]
+    }
+    const values = (item: Component, name: string) =>
+      item.properties.filter((p) => p.name === name).map((p) => p.value)
+    expect([
+      values(components[0], 'RDATE'),
+      values(following[0], 'DTSTART'),
+      values(following[0], 'RDATE'),
+    ]).toEqual([
+      ['20260925T100000'],
+      ['20260930T100000'],
+      ['20260930T100000', '20261007T100000'],
+    ])
+  })
+
+  describe('an occurrence on a day the clocks skip, dragged to the next day', () => {
+    // New York's clocks go from 02:00 to 03:00 on 10 March 2024, so the
+    // server lists a daily 02:30 series that day at 01:30 in winter time.
+    const YORK = 'America/New_York'
+    const tzid = (name: string, value: string) => ({
+      name,
+      params: { TZID: [YORK] },
+      value,
+    })
+    const nightly = (day: string) => ({
+      name: 'VEVENT',
+      properties: [
+        { name: 'UID', params: {}, value: 'uid-1@mochi' },
+        { name: 'SUMMARY', params: {}, value: 'Night shift' },
+        tzid('DTSTART', `${day}T023000`),
+        tzid('DTEND', `${day}T033000`),
+        { name: 'RRULE', params: {}, value: 'FREQ=DAILY' },
+      ],
+      components: [],
+    })
+    const tenth = {
+      ...occurrence(Date.parse('2024-03-10T06:30:00Z') / 1000, true),
+      zone: { start: YORK, finish: YORK },
+    }
+
+    it.each([
+      ['a series from the 1st', '20240301', '20240302T023000'],
+      ['the series it begins', '20240310', '20240311T023000'],
+    ])('keeps %s at 02:30 for "All events"', async (_, day, start) => {
+      user.zone = YORK
+      api.get.mockResolvedValue(stored([nightly(day)], true))
+      const { current } = mover()
+      await act(() => current.toDay(tenth, '2024-03-11')('all'))
+      const written = api.update.mock.calls[0][0]
+      expect(propertyValue(written.components[0], 'DTSTART')).toBe(start)
+    })
+
+    it('keeps the series at 02:30 from there for "This and following"', async () => {
+      user.zone = YORK
+      api.get.mockResolvedValue(stored([nightly('20240301')], true))
+      const { current } = mover()
+      await act(() => current.toDay(tenth, '2024-03-11')('following'))
+      const { following } = api.split.mock.calls[0][0] as {
+        following: Component[]
+      }
+      expect(propertyValue(following[0], 'DTSTART')).toBe('20240311T023000')
+    })
+
+    it('lands where it is drawn for "This event", an hour before the series', async () => {
+      user.zone = YORK
+      api.get.mockResolvedValue(stored([nightly('20240301')], true))
+      const { current } = mover()
+      await act(() => current.toDay(tenth, '2024-03-11')('one'))
+      const written = api.update.mock.calls[0][0] as {
+        components: Component[]
+      }
+      const moved = written.components.find((item) =>
+        item.properties.some((p) => p.name === 'RECURRENCE-ID')
+      )!
+      expect(propertyValue(moved, 'DTSTART')).toBe('20240311T013000')
+    })
+  })
+
+  it.each([
+    ['the listing gives it', '20240310T023000', '20240301T100000'],
+    ['none, from a core that predates it', undefined, '20240301T110000'],
+  ])(
+    'moves a series from the reading of a date listed at another time the clocks skip, %s',
+    async (_, reading, start) => {
+      // Daily at 09:00 in New York from 1 March 2024, with 02:30 on the 10th
+      // listed, which the server lists at 01:30 in winter time: the series'
+      // own time of day does not find its reading. Dropped at 03:30 in
+      // summer time, the series goes an hour on from the reading the
+      // listing gives, and two from the 01:30 its instant reads without one.
+      const YORK = 'America/New_York'
+      const tzid = (name: string, value: string) => ({
+        name,
+        params: { TZID: [YORK] },
+        value,
+      })
+      user.zone = YORK
+      api.get.mockResolvedValue(
+        stored(
+          [
+            {
+              name: 'VEVENT',
+              properties: [
+                { name: 'UID', params: {}, value: 'uid-1@mochi' },
+                { name: 'SUMMARY', params: {}, value: 'Night shift' },
+                tzid('DTSTART', '20240301T090000'),
+                tzid('DTEND', '20240301T100000'),
+                { name: 'RRULE', params: {}, value: 'FREQ=DAILY' },
+                tzid('RDATE', '20240310T023000'),
+              ],
+              components: [],
+            },
+          ],
+          true
+        )
+      )
+      const utc = (text: string) => Date.parse(text) / 1000
+      const listed = {
+        ...occurrence(utc('2024-03-10T06:30:00Z'), true),
+        zone: { start: YORK, finish: YORK },
+        reading,
+      }
+      const { current } = mover()
+      await act(() =>
+        current.toTime(
+          listed,
+          utc('2024-03-10T07:30:00Z'),
+          utc('2024-03-10T08:30:00Z')
+        )('all')
+      )
+      const written = api.update.mock.calls[0][0]
+      expect(propertyValue(written.components[0], 'DTSTART')).toBe(start)
+    }
+  )
+
   it('treats "This and following" on the first occurrence as the whole series', async () => {
     const series = draftComponent(draft({ repeat: daily }))
     api.get.mockResolvedValue(stored([series], true))
@@ -532,6 +699,95 @@ describe('useEventMove', () => {
     )
   })
 
+  describe('an event written in UTC, dragged across a change of clocks', () => {
+    // 14:00 UTC on Saturday 1 November 2025 is 10:00 in New York's summer
+    // time. Its clocks go back on the 2nd, so 10:00 on Monday the 3rd is
+    // 15:00 UTC.
+    const YORK = 'America/New_York'
+    const written = (
+      rule?: string,
+      start = '20251101T140000Z',
+      end = '20251101T150000Z'
+    ): Component => ({
+      name: 'VEVENT',
+      properties: [
+        { name: 'UID', params: {}, value: 'uid-1@mochi' },
+        { name: 'SUMMARY', params: {}, value: 'Standup' },
+        { name: 'DTSTART', params: {}, value: start },
+        { name: 'DTEND', params: {}, value: end },
+        ...(rule ? [{ name: 'RRULE', params: {}, value: rule }] : []),
+      ],
+      components: [],
+    })
+    const first = (recurring: boolean) => ({
+      ...occurrence(Date.parse('2025-11-01T14:00:00Z') / 1000, recurring),
+      zone: { start: 'UTC', finish: 'UTC' },
+    })
+    const ends = (component: Component) => [
+      propertyValue(component, 'DTSTART'),
+      propertyValue(component, 'DTEND'),
+    ]
+
+    it.each([false, true])(
+      "keeps a one-off event at 10:00 on the user's clock, still written in UTC (zones %s)",
+      async (zones) => {
+        user.zone = YORK
+        api.get.mockResolvedValue(stored([written()], false))
+        const { current } = mover(undefined, zones)
+        await act(() => current.toDay(first(false), '2025-11-03')('all'))
+        expect(ends(api.update.mock.calls[0][0].components[0])).toEqual([
+          '20251103T150000Z',
+          '20251103T160000Z',
+        ])
+      }
+    )
+
+    it("moves a one-off event by the days from where it is drawn in the user's zone with events shown in their own", async () => {
+      // 02:00 UTC on Sunday 2 November 2025 is 22:00 on Saturday the 1st in
+      // New York's summer time, where it is drawn: dropped on Monday the 3rd
+      // it goes two days on, to 22:00 in winter time, 03:00 UTC on the 4th.
+      user.zone = YORK
+      api.get.mockResolvedValue(
+        stored(
+          [written(undefined, '20251102T020000Z', '20251102T030000Z')],
+          false
+        )
+      )
+      const { current } = mover(undefined, true)
+      const evening = {
+        ...occurrence(Date.parse('2025-11-02T02:00:00Z') / 1000, false),
+        zone: { start: 'UTC', finish: 'UTC' },
+      }
+      await act(() => current.toDay(evening, '2025-11-03')('all'))
+      expect(ends(api.update.mock.calls[0][0].components[0])).toEqual([
+        '20251104T030000Z',
+        '20251104T040000Z',
+      ])
+    })
+
+    it("keeps one occurrence of a series moved alone at 10:00 on the user's clock", async () => {
+      user.zone = YORK
+      api.get.mockResolvedValue(stored([written('FREQ=DAILY')], true))
+      const { current } = mover()
+      await act(() => current.toDay(first(true), '2025-11-03')('one'))
+      const moved = (
+        api.update.mock.calls[0][0].components as Component[]
+      ).find((item) => item.properties.some((p) => p.name === 'RECURRENCE-ID'))!
+      expect(ends(moved)).toEqual(['20251103T150000Z', '20251103T160000Z'])
+    })
+
+    it('keeps a series moved whole at 14:00 UTC, the clock it repeats on', async () => {
+      user.zone = YORK
+      api.get.mockResolvedValue(stored([written('FREQ=DAILY')], true))
+      const { current } = mover()
+      await act(() => current.toDay(first(true), '2025-11-03')('all'))
+      expect(ends(api.update.mock.calls[0][0].components[0])).toEqual([
+        '20251103T140000Z',
+        '20251103T150000Z',
+      ])
+    })
+  })
+
   it('makes a timed event all-day on the day it landed on', async () => {
     const single = draftComponent(draft())
     api.get.mockResolvedValue(stored([single], false))
@@ -651,7 +907,10 @@ describe('useEventMove while the write is made', () => {
 
   // A client holding `instances` as the server listed them for the week,
   // and a server that lists them so when the listing is fetched again.
-  function held(instances: Instance[], range = WEEK) {
+  function held(
+    instances: Instance[],
+    range: readonly [string, string] = WEEK
+  ) {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     })
@@ -718,6 +977,272 @@ describe('useEventMove while the write is made', () => {
     answer(stored([draftComponent(draft())], false))
     await act(() => done)
     expect(api.update).toHaveBeenCalled()
+  })
+
+  it("draws a series the listing names UTC on UTC's clock when it is dragged across London's change of clocks", () => {
+    // Daily at 09:00 UTC: Saturday 24 October 2026 is 10:00 in London's
+    // summer time and Monday the 26th 09:00 in its winter time. Saturday's,
+    // dropped at 10:00 on Sunday the 25th in winter time, is 25 hours on by
+    // UTC's clock, which the series repeats on and the write moves it by,
+    // and a day on by London's.
+    user.zone = 'Europe/London'
+    pending()
+    const utc = (text: string) => Date.parse(text) / 1000
+    const days = ['2026-10-24T09:00:00Z', '2026-10-26T09:00:00Z'].map(
+      (text) => ({
+        ...occurrence(utc(text), true),
+        zone: { start: 'UTC', finish: 'UTC' },
+      })
+    )
+    const range = ['20261019T000000', '20261102T000000'] as const
+    const client = held(days, range)
+    const listing = shows(client, range)
+    const { current } = mover(undefined, false, client)
+    act(() => {
+      void current.toTime(
+        days[0],
+        utc('2026-10-25T10:00:00Z'),
+        utc('2026-10-25T11:00:00Z')
+      )('all')
+    })
+    expect(starts(listing)).toEqual([
+      utc('2026-10-25T10:00:00Z'),
+      utc('2026-10-27T10:00:00Z'),
+    ])
+  })
+
+  it.each([
+    ['a one-off event', false, ['2025-11-03T15:00:00Z']],
+    [
+      'a series moved whole',
+      true,
+      ['2025-11-03T14:00:00Z', '2025-11-04T14:00:00Z'],
+    ],
+  ] as const)(
+    "draws %s written in UTC dragged across New York's change of clocks as the write puts it",
+    (_, recurring, drawn) => {
+      // 14:00 UTC on 1 November 2025 is 10:00 in New York's summer time,
+      // and 15:00 UTC 10:00 on the 3rd in its winter time: one event moves
+      // by the user's clock, and a series by UTC's, which it repeats on.
+      user.zone = 'America/New_York'
+      pending()
+      const utc = (text: string) => Date.parse(text) / 1000
+      const days = (
+        recurring
+          ? ['2025-11-01T14:00:00Z', '2025-11-02T14:00:00Z']
+          : ['2025-11-01T14:00:00Z']
+      ).map((text) => ({
+        ...occurrence(utc(text), recurring),
+        zone: { start: 'UTC', finish: 'UTC' },
+      }))
+      const range = ['20251027T000000', '20251110T000000'] as const
+      const client = held(days, range)
+      const listing = shows(client, range)
+      const { current } = mover(undefined, false, client)
+      act(() => {
+        void current.toDay(days[0], '2025-11-03')('all')
+      })
+      expect(starts(listing)).toEqual(drawn.map(utc))
+    }
+  )
+
+  describe('a series at 02:30 dragged from a day the clocks skip to the next', () => {
+    // Daily at 02:30 in New York from 1 March 2024: the server lists the
+    // 10th's occurrence at 01:30 in winter time, as the clocks go from 02:00
+    // to 03:00, and the 11th's at 02:30 in summer time.
+    const YORK = 'America/New_York'
+    const utc = (text: string) => Date.parse(text) / 1000
+    const nightly: Component = {
+      name: 'VEVENT',
+      properties: [
+        { name: 'UID', params: {}, value: 'uid-1@mochi' },
+        { name: 'SUMMARY', params: {}, value: 'Night shift' },
+        { name: 'DTSTART', params: { TZID: [YORK] }, value: '20240301T023000' },
+        { name: 'DTEND', params: { TZID: [YORK] }, value: '20240301T033000' },
+        { name: 'RRULE', params: {}, value: 'FREQ=DAILY' },
+      ],
+      components: [],
+    }
+
+    it.each([
+      ['following', utc('2024-03-11T06:30:00Z'), utc('2024-03-12T06:30:00Z')],
+      ['all', utc('2024-03-11T06:30:00Z'), utc('2024-03-12T06:30:00Z')],
+      ['one', utc('2024-03-11T05:30:00Z'), utc('2024-03-11T06:30:00Z')],
+    ] as const)(
+      'draws the 10th\'s occurrence for "%s" where the write puts it once the event is read',
+      async (scope, dragged, other) => {
+        user.zone = YORK
+        const days = ['2024-03-10T06:30:00Z', '2024-03-11T06:30:00Z'].map(
+          (text) => ({
+            ...occurrence(utc(text), true),
+            zone: { start: YORK, finish: YORK },
+          })
+        )
+        const range = ['20240309T000000', '20240316T000000'] as const
+        const client = held(days, range)
+        const listing = shows(client, range)
+        const answer = pending()
+        api.update.mockImplementation(() => new Promise(() => {}))
+        api.split.mockImplementation(() => new Promise(() => {}))
+        const { current } = mover(undefined, false, client)
+        act(() => {
+          void current.toDay(days[0], '2024-03-11')(scope)
+        })
+        await waitFor(() => expect(api.get).toHaveBeenCalled())
+        answer(stored([nightly], true))
+        await waitFor(() =>
+          expect(
+            scope === 'following' ? api.split : api.update
+          ).toHaveBeenCalled()
+        )
+        await waitFor(() => expect(starts(listing)).toEqual([dragged, other]))
+      }
+    )
+
+    const READING = '20240310T023000'
+    // The 10th's occurrence and the 11th's as the server lists them, the
+    // 10th's with the reading it is written at where `reading` says so.
+    const listed = (reading: boolean) =>
+      ['2024-03-10T06:30:00Z', '2024-03-11T06:30:00Z'].map((text, index) => ({
+        ...occurrence(utc(text), true),
+        zone: { start: YORK, finish: YORK },
+        ...(reading && index === 0 ? { reading: READING } : {}),
+      }))
+    // The 10th's occurrence dragged a day on, or to 03:30 that day.
+    const drag = (
+      current: ReturnType<typeof mover>['current'],
+      occurrence: Instance,
+      how: 'toDay' | 'toTime',
+      scope: 'all' | 'following'
+    ) =>
+      act(() => {
+        void (
+          how === 'toDay'
+            ? current.toDay(occurrence, '2024-03-11')
+            : current.toTime(
+                occurrence,
+                utc('2024-03-10T07:30:00Z'),
+                utc('2024-03-10T08:30:00Z')
+              )
+        )(scope)
+      })
+    const range = ['20240309T000000', '20240316T000000'] as const
+    const moved = {
+      toDay: [utc('2024-03-11T06:30:00Z'), utc('2024-03-12T06:30:00Z')],
+      toTime: [utc('2024-03-10T07:30:00Z'), utc('2024-03-11T07:30:00Z')],
+    }
+
+    it.each([
+      ['following', 'toDay'],
+      ['all', 'toDay'],
+      ['following', 'toTime'],
+      ['all', 'toTime'],
+    ] as const)(
+      'draws the 10th\'s occurrence for "%s" (%s) where the write puts it from the first frame when the listing gives its reading',
+      (scope, how) => {
+        user.zone = YORK
+        const days = listed(true)
+        const client = held(days, range)
+        const listing = shows(client, range)
+        pending()
+        const { current } = mover(undefined, false, client)
+        drag(current, days[0], how, scope)
+        expect(api.get).not.toHaveBeenCalled()
+        expect(starts(listing)).toEqual(moved[how])
+      }
+    )
+
+    it.each([
+      [
+        'following',
+        'toDay',
+        [utc('2024-03-11T05:30:00Z'), utc('2024-03-12T06:30:00Z')],
+      ],
+      [
+        'all',
+        'toTime',
+        [utc('2024-03-10T07:30:00Z'), utc('2024-03-11T08:30:00Z')],
+      ],
+    ] as const)(
+      'draws the 10th\'s occurrence for "%s" (%s) from its instant when the listing gives no reading, and where the write puts it once the event is read',
+      async (scope, how, first) => {
+        user.zone = YORK
+        const days = listed(false)
+        const client = held(days, range)
+        const listing = shows(client, range)
+        const answer = pending()
+        api.update.mockImplementation(() => new Promise(() => {}))
+        api.split.mockImplementation(() => new Promise(() => {}))
+        const { current } = mover(undefined, false, client)
+        drag(current, days[0], how, scope)
+        expect(starts(listing)).toEqual(first)
+        await waitFor(() => expect(api.get).toHaveBeenCalled())
+        answer(stored([nightly], true))
+        await waitFor(() => expect(starts(listing)).toEqual(moved[how]))
+      }
+    )
+
+    it.each([
+      [
+        'following',
+        [utc('2024-03-10T07:30:00Z'), utc('2024-03-11T07:30:00Z')],
+        '20240310T033000',
+      ],
+      [
+        'all',
+        [utc('2024-03-10T07:30:00Z'), utc('2024-03-11T07:30:00Z')],
+        '20240301T033000',
+      ],
+      [
+        'one',
+        [utc('2024-03-10T07:30:00Z'), utc('2024-03-11T06:30:00Z')],
+        '20240310T033000',
+      ],
+    ] as const)(
+      'moves the 10th\'s occurrence dropped at 03:30 for "%s" an hour on from its reading, and draws the series so',
+      async (scope, drawn, written) => {
+        // Drawn at 01:30 and written at 02:30, dropped at 03:30 in summer
+        // time: the series goes an hour on, not two.
+        user.zone = YORK
+        const days = ['2024-03-10T06:30:00Z', '2024-03-11T06:30:00Z'].map(
+          (text) => ({
+            ...occurrence(utc(text), true),
+            zone: { start: YORK, finish: YORK },
+          })
+        )
+        const range = ['20240309T000000', '20240316T000000'] as const
+        const client = held(days, range)
+        const listing = shows(client, range)
+        const answer = pending()
+        api.update.mockImplementation(() => new Promise(() => {}))
+        api.split.mockImplementation(() => new Promise(() => {}))
+        const { current } = mover(undefined, false, client)
+        act(() => {
+          void current.toTime(
+            days[0],
+            utc('2024-03-10T07:30:00Z'),
+            utc('2024-03-10T08:30:00Z')
+          )(scope)
+        })
+        await waitFor(() => expect(api.get).toHaveBeenCalled())
+        answer(stored([nightly], true))
+        const sent = scope === 'following' ? api.split : api.update
+        await waitFor(() => expect(sent).toHaveBeenCalled())
+        const body = sent.mock.calls[0][0] as {
+          components: Component[]
+          following?: Component[]
+        }
+        const tree = body.following ?? body.components
+        const moved =
+          scope === 'one'
+            ? tree.find((item) =>
+                item.properties.some((p) => p.name === 'RECURRENCE-ID')
+              )!
+            : tree[0]
+        expect(propertyValue(moved, 'DTSTART')).toBe(written)
+        await waitFor(() => expect(starts(listing)).toEqual(drawn))
+      }
+    )
   })
 
   it('moves the occurrences "This and following" covers, and leaves the ones before', () => {

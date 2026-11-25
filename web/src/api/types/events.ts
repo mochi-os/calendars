@@ -65,6 +65,14 @@ export interface Instance {
   /** The occurrence carries a reminder of its own. */
   alarm?: boolean
   /**
+   * On a timed occurrence written at a clock reading its zone skips, the
+   * reading it is written at, "YYYYMMDDTHHMMSS", where `start` is where the
+   * server places it: the 10 March 2024 occurrence of a New York series at
+   * 02:30 has its start at 01:30 in winter time and its reading at 02:30.
+   * Absent on every other occurrence, and from a core that predates it.
+   */
+  reading?: string
+  /**
    * The zone each end was written in: "UTC" for a UTC value, "" for a
    * floating one, or for a UTC one from a core that predates naming it;
    * absent on all-day occurrences.

@@ -29,6 +29,7 @@ import {
   defaultStart,
   instanceDraft,
   newDraft,
+  regional,
   underneath,
   type EventDraft,
   type Scope,
@@ -138,12 +139,13 @@ export function CalendarPage() {
         alarm: instance.alarm,
         status: eventStatus(instance.status),
         // Each end's own zone, only when the user shows events in their
-        // zones; an end without one is placed in the user's zone.
+        // zones; an end without one, or written in UTC (regional), is
+        // placed in the user's zone.
         zone:
           preferences.zones && instance.zone
             ? {
-                start: instance.zone.start || undefined,
-                finish: instance.zone.finish || undefined,
+                start: regional(instance.zone.start),
+                finish: regional(instance.zone.finish),
               }
             : undefined,
       })),
@@ -244,6 +246,8 @@ export function CalendarPage() {
         event: instance.event,
         start: instance.start,
         occurrence: instance.exception ? instance.occurrence : instance.start,
+        // An override's reading is its own start's, not its occurrence's.
+        reading: instance.exception ? undefined : instance.reading,
       })
     }
   }

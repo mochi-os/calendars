@@ -36,10 +36,15 @@ export interface Preview {
   answered?: number
 }
 
-/** A preview held: let go of it, or say its write was answered. */
+/**
+ * A preview held: let go of it, say its write was answered, or draw its
+ * occurrences again, placing each afresh, once the move knows more of where
+ * it puts them.
+ */
 export interface Held {
   release: () => void
   answer: (answered: number) => void
+  redraw: () => void
 }
 
 // How many listing fetches have begun, for every query client alike.
@@ -113,7 +118,7 @@ function store(client: QueryClient): Store {
  */
 export function hold(client: QueryClient, preview: Preview): Held {
   const held = store(client)
-  const placed = new WeakMap<Instance, Instance>()
+  let placed = new WeakMap<Instance, Instance>()
   const place = (occurrence: Instance) => {
     let moved = placed.get(occurrence)
     if (!moved) {
@@ -134,6 +139,16 @@ export function hold(client: QueryClient, preview: Preview): Held {
     answer: (answered) => {
       if (!held.previews.includes(current)) return
       const next = { ...current, answered }
+      held.previews = held.previews.map((item) =>
+        item === current ? next : item
+      )
+      current = next
+      held.notify()
+    },
+    redraw: () => {
+      if (!held.previews.includes(current)) return
+      placed = new WeakMap()
+      const next = { ...current }
       held.previews = held.previews.map((item) =>
         item === current ? next : item
       )

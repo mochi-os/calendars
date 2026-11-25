@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DeleteEventDialog } from './delete-event-dialog'
 
@@ -20,6 +20,7 @@ const event = {
 const state = vi.hoisted(() => ({
   query: {} as Record<string, unknown>,
   remove: vi.fn(),
+  update: vi.fn(),
   pending: false,
 }))
 
@@ -31,6 +32,7 @@ beforeEach(() => {
     refetch: vi.fn(),
   }
   state.remove = vi.fn().mockResolvedValue({})
+  state.update = vi.fn().mockResolvedValue({ event: { ...event, etag: 'x2' } })
   state.pending = false
 })
 
@@ -40,15 +42,18 @@ vi.mock('@/hooks/use-events', () => ({
     mutateAsync: state.remove,
     isPending: state.pending,
   }),
-  useUpdateEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateEventMutation: () => ({
+    mutateAsync: state.update,
+    isPending: false,
+  }),
   useCreateEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
 
-function show() {
+function show(start = 0) {
   const onClose = vi.fn()
   render(
     <I18nProvider i18n={i18n}>
-      <DeleteEventDialog event='e1' start={0} onClose={onClose} />
+      <DeleteEventDialog event='e1' start={start} onClose={onClose} />
     </I18nProvider>
   )
   return onClose
@@ -92,5 +97,54 @@ describe('DeleteEventDialog', () => {
     state.pending = true
     show()
     expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled()
+  })
+
+  it('deletes a series of listed dates alone from the occurrence on, keeping those before', async () => {
+    // From 22 September 2026 at 10:00 in London, with the 25th, the 29th
+    // and 6 October listed and no rule: deleted from the 29th on, the 22nd
+    // and the 25th stay.
+    const zoned = (name: string, value: string) => ({
+      name,
+      params: { TZID: ['Europe/London'] },
+      value,
+    })
+    state.query = {
+      ...state.query,
+      data: {
+        event: {
+          ...event,
+          recurring: true,
+          components: [
+            {
+              name: 'VEVENT',
+              properties: [
+                { name: 'UID', params: {}, value: 'uid-1@mochi' },
+                zoned('DTSTART', '20260922T100000'),
+                zoned('DTEND', '20260922T110000'),
+                zoned(
+                  'RDATE',
+                  '20260925T100000,20260929T100000,20261006T100000'
+                ),
+              ],
+              components: [],
+            },
+          ],
+        },
+      },
+    }
+    show(Date.parse('2026-09-29T09:00:00Z') / 1000)
+    fireEvent.click(screen.getByRole('button', { name: /following/i }))
+    await waitFor(() => expect(state.update).toHaveBeenCalledTimes(1))
+    expect(state.remove).not.toHaveBeenCalled()
+    const { components } = state.update.mock.calls[0][0] as {
+      components: {
+        properties: { name: string; value: string }[]
+      }[]
+    }
+    expect(
+      components[0].properties
+        .filter((p) => p.name === 'DTSTART' || p.name === 'RDATE')
+        .map((p) => p.value)
+    ).toEqual(['20260922T100000', '20260925T100000'])
   })
 })

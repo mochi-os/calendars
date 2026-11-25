@@ -145,6 +145,10 @@ export function EventEditor() {
               format.timezone
             )
           : editing.start))
+  // The reading the listing gives the occurrence where its zone skips the
+  // one its start reads (Instance.reading), which it opens and is measured
+  // from; the series is read for it without one.
+  const given = editing?.mode === 'edit' ? editing.reading : undefined
 
   const [draft, setDraft] = useState<EventDraft | null>(null)
   const [custom, setCustom] = useState(false)
@@ -250,7 +254,8 @@ export function EventEditor() {
       occurrence,
       event.calendar,
       format.timezone,
-      event.recurring
+      event.recurring,
+      given
     )
     if (!opened) return
     // An all-day event holds beneath it the times turning all-day off gives:
@@ -263,7 +268,7 @@ export function EventEditor() {
     setUntitled(false)
     setDraft(read)
     setCustom(customised(read.repeat))
-  }, [editing, event, occurrence, format.timezone, timed, dirty])
+  }, [editing, event, occurrence, given, format.timezone, timed, dirty])
 
   const close = () => setEditing(null)
 
@@ -297,7 +302,8 @@ export function EventEditor() {
           event.components,
           current,
           start,
-          format.timezone
+          format.timezone,
+          given
         )
         if (split) {
           const result = await splitMutation.mutateAsync({
@@ -336,7 +342,8 @@ export function EventEditor() {
             current,
             scope,
             start,
-            format.timezone
+            format.timezone,
+            given
           )
         : [draftComponent(current, master ?? undefined)]
       const result = await updateMutation.mutateAsync({
@@ -484,7 +491,8 @@ export function EventEditor() {
       occurrence,
       current.calendar,
       format.timezone,
-      scope
+      scope,
+      given
     )
     const copied = dirty()
       ? formCopy(
@@ -493,7 +501,8 @@ export function EventEditor() {
           occurrence,
           format.timezone,
           scope,
-          event.recurring
+          event.recurring,
+          given
         )
       : plain
     if (!copied) return

@@ -34,6 +34,7 @@ import {
   Search,
 } from 'lucide-react'
 import type { Instance } from '@/api/types/events'
+import { shownZone } from '@/lib/ical'
 import { useCalendarContext } from '@/context/calendar-context'
 import { useBoundsQuery, useInstancePages } from '@/hooks/use-events'
 import { identity } from '@/hooks/use-previews'
@@ -158,7 +159,12 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
     if (!search.trim()) out.set(date, [])
     for (const instance of matches) {
       const day = coveredDays(
-        preferences.zones ? instance : { ...instance, zone: undefined },
+        {
+          ...instance,
+          zone: preferences.zones
+            ? shownZone(instance.zone, format.timezone)
+            : undefined,
+        },
         format.zonedDay
       ).start
       const list = out.get(day)
@@ -186,11 +192,11 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
   // on lines of their own. The ends read in their own zones when the views
   // show events in theirs.
   const when = (instance: Instance) => {
-    const zones = preferences.zones ? instance.zone : undefined
-    const days = coveredDays(
-      preferences.zones ? instance : { ...instance, zone: undefined },
-      format.zonedDay
-    )
+    // An end written in UTC reads in the user's zone (shownZone).
+    const zones = preferences.zones
+      ? shownZone(instance.zone, format.timezone)
+      : undefined
+    const days = coveredDays({ ...instance, zone: zones }, format.zonedDay)
     const from = new Date(instance.start * 1000)
     const to = new Date(instance.finish * 1000)
     if (days.start === days.finish) {

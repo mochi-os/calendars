@@ -49,7 +49,14 @@ const VIEWS: CalendarView[] = ['day', 'week', 'multiweek', 'month', 'list']
  */
 type Editing =
   | { mode: 'create'; draft: EventDraft; base?: EventDraft }
-  | { mode: 'edit'; event: string; start: number; occurrence?: number }
+  | {
+      mode: 'edit'
+      event: string
+      start: number
+      occurrence?: number
+      /** The reading the listing gives the occurrence (Instance.reading). */
+      reading?: string
+    }
 
 interface CalendarContextValue {
   calendars: Calendar[]

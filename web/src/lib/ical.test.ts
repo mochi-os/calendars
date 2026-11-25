@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { addDays, timestampAt, zonedDay, zonedMinutes } from '@mochi/web'
 import { describe, expect, it } from 'vitest'
 import type { Component, Property } from '@/api/types/events'
 import {
@@ -880,7 +881,7 @@ describe('a zone per end', () => {
     expect([read.startTime, read.finishTime]).toEqual([600, 780])
   })
 
-  it('gives a DTEND without a zone the start zone, and neither the user zone', () => {
+  it('gives a DTEND without a zone the start zone, a start in UTC UTC, and a floating one the user zone', () => {
     const one = componentDraft(
       {
         name: 'VEVENT',
@@ -898,22 +899,26 @@ describe('a zone per end', () => {
       'Europe/London'
     )
     expect(one.zone).toEqual({ start: 'Asia/Tokyo', finish: 'Asia/Tokyo' })
-    const none = componentDraft(
-      {
-        name: 'VEVENT',
-        properties: [
-          { name: 'DTSTART', params: {}, value: '20260925T090000Z' },
-          { name: 'DTEND', params: {}, value: '20260925T100000Z' },
-        ],
-        components: [],
-      },
-      'cal',
-      'Europe/London'
-    )
-    expect(none.zone).toEqual({
-      start: 'Europe/London',
-      finish: 'Europe/London',
-    })
+    const read = (start: string, finish: string) =>
+      componentDraft(
+        {
+          name: 'VEVENT',
+          properties: [
+            { name: 'DTSTART', params: {}, value: start },
+            { name: 'DTEND', params: {}, value: finish },
+          ],
+          components: [],
+        },
+        'cal',
+        'Europe/London'
+      ).zone
+    expect([
+      read('20260925T090000Z', '20260925T100000Z'),
+      read('20260925T090000', '20260925T100000'),
+    ]).toEqual([
+      { start: 'UTC', finish: 'UTC' },
+      { start: 'Europe/London', finish: 'Europe/London' },
+    ])
   })
 
   it('tells an end that precedes its start as an instant from one that only reads earlier', () => {
@@ -1634,6 +1639,31 @@ describe('a series moved across a change of clocks', () => {
     expect(propertyValue(written[0], 'EXDATE')).toBe('20241027T013000Z')
   })
 
+  it('places a date in the hour the change skips where the series itself falls', () => {
+    // A daily New York series at 02:30 from Friday 8 March 2024, whose
+    // exclusion of Saturday's, written in UTC, moves with it to Sunday the
+    // 10th, whose 02:30 the clocks skip: the server places that occurrence
+    // an hour before, at 01:30 in winter time.
+    const york = 'America/New_York'
+    const components = [
+      event([
+        plain('SUMMARY', 'Night shift'),
+        { name: 'DTSTART', params: { TZID: [york] }, value: '20240308T023000' },
+        { name: 'DTEND', params: { TZID: [york] }, value: '20240308T033000' },
+        plain('RRULE', 'FREQ=DAILY'),
+        plain('EXDATE', '20240309T073000Z'),
+      ]),
+    ]
+    const written = editedComponents(
+      components,
+      onto(components, '2024-03-09'),
+      'all',
+      propertyInstant(property(components[0], 'DTSTART'), ZONE)!.seconds,
+      ZONE
+    )
+    expect(propertyValue(written[0], 'EXDATE')).toBe('20240310T063000Z')
+  })
+
   describe('a series of whole days', () => {
     const date = (name: string, value: string): Property => ({
       name,
@@ -1694,6 +1724,315 @@ describe('a series moved across a change of clocks', () => {
       })
     })
   })
+})
+
+// London's clocks go back on Sunday 27 October 2024 and New York's on
+// Sunday 3 November, so between the two the cities are four hours apart
+// rather than five. A series set to another zone in the same save takes what
+// it carries onto the new zone's clock: by the old zone's clock, a date in
+// that week would land an hour off the occurrence it names.
+describe('a series moved into another zone', () => {
+  const YORK = 'America/New_York'
+  const zoned = (name: string, value: string): Property => ({
+    name,
+    params: { TZID: [ZONE] },
+    value,
+  })
+  const plain = (name: string, value: string): Property => ({
+    name,
+    params: {},
+    value,
+  })
+  const event = (properties: Property[]): Component => ({
+    name: 'VEVENT',
+    properties: [plain('UID', 'uid-1@mochi'), ...properties],
+    components: [],
+  })
+  const london = (value: string) =>
+    propertyInstant(zoned('DTSTART', value), ZONE)!.seconds
+
+  /**
+   * A daily London series at 09:00 from `from`, YYYYMMDD, with Tuesday
+   * 29 October's occurrence moved to 14:00, Wednesday the 30th's excluded
+   * and 18:00 on Thursday the 31st added: each in the week between the two
+   * cities' changes.
+   */
+  const daily = (from: string): Component[] => [
+    event([
+      plain('SUMMARY', 'Standup'),
+      zoned('DTSTART', `${from}T090000`),
+      zoned('DTEND', `${from}T100000`),
+      plain('RRULE', 'FREQ=DAILY'),
+      zoned('EXDATE', '20241030T090000'),
+      zoned('RDATE', '20241031T180000'),
+    ]),
+    event([
+      plain('SUMMARY', 'Late'),
+      zoned('RECURRENCE-ID', '20241029T090000'),
+      zoned('DTSTART', '20241029T140000'),
+      zoned('DTEND', '20241029T150000'),
+    ]),
+  ]
+
+  /** What a written series carries: its override's dates and its listed ones. */
+  const carried = (written: Component[]) => {
+    const head = written.find((item) => !property(item, 'RECURRENCE-ID'))!
+    const late = written.find((item) => property(item, 'RECURRENCE-ID'))!
+    return {
+      head: propertyValue(head, 'DTSTART'),
+      zone: property(head, 'DTSTART')?.params.TZID,
+      occurrence: propertyValue(late, 'RECURRENCE-ID'),
+      start: propertyValue(late, 'DTSTART'),
+      finish: propertyValue(late, 'DTEND'),
+      excluded: propertyValue(head, 'EXDATE'),
+      added: propertyValue(head, 'RDATE'),
+    }
+  }
+
+  /** The draft set to `day`, YYYY-MM-DD, at 09:00 to 10:00 in New York. */
+  const york = (draft: EventDraft, day: string): EventDraft => ({
+    ...draft,
+    start: day,
+    startTime: 9 * 60,
+    finish: day,
+    finishTime: 10 * 60,
+    zone: { start: YORK, finish: YORK },
+  })
+
+  // The series at 09:00 in New York from the 23rd: the override still names
+  // its occurrence's 09:00 and starts five hours on from it, at 14:00 New
+  // York time, and the listed dates keep their New York times, each as
+  // London's clock then reads. By London's clock all four land an hour later.
+  const moved = {
+    head: '20241023T090000',
+    zone: [YORK],
+    occurrence: '20241029T090000',
+    start: '20241029T180000',
+    finish: '20241029T190000',
+    excluded: '20241030T130000',
+    added: '20241031T220000',
+  }
+
+  it('carries its overrides and dates onto the new clock when "All events" moves it there', () => {
+    const components = daily('20241023')
+    const written = editedComponents(
+      components,
+      york(componentDraft(components[0], 'cal1', ZONE), '2024-10-23'),
+      'all',
+      london('20241023T090000'),
+      ZONE
+    )
+    expect(carried(written)).toEqual(moved)
+  })
+
+  it('carries what follows the cut onto the new clock when "This and following" moves it there', () => {
+    const components = daily('20241020')
+    const cut = london('20241023T090000')
+    const draft = york(
+      occurrenceDraft(components[0], cut, 'cal1', ZONE),
+      '2024-10-23'
+    )
+    expect(carried(splitSeries(components, draft, cut, ZONE)!.after)).toEqual(
+      moved
+    )
+  })
+
+  it('moves the series start by the new clock when "All events" saves an occurrence set to the new zone', () => {
+    // Monday the 28th's occurrence, 09:00 in London, set to 09:00 in New
+    // York: the series goes to 09:00 in New York from the 23rd, not 08:00.
+    const components = daily('20241023')
+    const slot = london('20241028T090000')
+    const draft = york(
+      openedDraft(components, slot, 'cal1', ZONE, true)!,
+      '2024-10-28'
+    )
+    expect(
+      carried(savedComponents(components, draft, 'all', slot, ZONE))
+    ).toEqual(moved)
+  })
+
+  it('copies "All events" from an occurrence set to the new zone onto the series start by the new clock', () => {
+    const components = daily('20241023')
+    const slot = london('20241028T090000')
+    const draft = york(
+      openedDraft(components, slot, 'cal1', ZONE, true)!,
+      '2024-10-28'
+    )
+    const copied = formCopy(draft, components, slot, ZONE, 'all', true)
+    expect({
+      start: copied.start,
+      startTime: copied.startTime,
+      finish: copied.finish,
+      finishTime: copied.finishTime,
+      zone: copied.zone,
+    }).toEqual({
+      start: '2024-10-23',
+      startTime: 9 * 60,
+      finish: '2024-10-23',
+      finishTime: 10 * 60,
+      zone: { start: YORK, finish: YORK },
+    })
+  })
+
+  it('carries its overrides and dates onto the new clock when only the zone changes', () => {
+    // 09:00 in London on the 23rd is 04:00 in New York: the series starts
+    // where it did, but in the week between the changes its occurrences fall
+    // an hour before London's 09:00, and what it carries goes with them.
+    const components = daily('20241023')
+    const draft = {
+      ...york(componentDraft(components[0], 'cal1', ZONE), '2024-10-23'),
+      startTime: 4 * 60,
+      finishTime: 5 * 60,
+    }
+    expect(draftInstants(draft).start).toBe(london('20241023T090000'))
+    expect(
+      carried(
+        editedComponents(
+          components,
+          draft,
+          'all',
+          london('20241023T090000'),
+          ZONE
+        )
+      )
+    ).toEqual({
+      head: '20241023T040000',
+      zone: [YORK],
+      occurrence: '20241029T040000',
+      start: '20241029T130000',
+      finish: '20241029T140000',
+      excluded: '20241030T080000',
+      added: '20241031T170000',
+    })
+  })
+})
+
+// A series another client stored in UTC repeats in UTC: its occurrences keep
+// their UTC times on either side of the user's changes of clocks.
+describe('a series stored in UTC', () => {
+  const plain = (name: string, value: string): Property => ({
+    name,
+    params: {},
+    value,
+  })
+  const event = (properties: Property[]): Component => ({
+    name: 'VEVENT',
+    properties: [plain('UID', 'uid-1@mochi'), ...properties],
+    components: [],
+  })
+  const instant = (item: Property | undefined) =>
+    propertyInstant(item, ZONE)!.seconds
+
+  // Weekly at 09:00 UTC from Tuesday 22 September 2026, 10:00 in London's
+  // summer time, with 3 November, in its winter time, excluded and
+  // 10 November moved to 14:00.
+  const components = [
+    event([
+      plain('SUMMARY', 'Standup'),
+      plain('DTSTART', '20260922T090000Z'),
+      plain('DTEND', '20260922T100000Z'),
+      plain('RRULE', 'FREQ=WEEKLY'),
+      plain('EXDATE', '20261103T090000Z'),
+    ]),
+    event([
+      plain('SUMMARY', 'Late'),
+      plain('RECURRENCE-ID', '20261110T090000Z'),
+      plain('DTSTART', '20261110T140000Z'),
+      plain('DTEND', '20261110T150000Z'),
+    ]),
+  ]
+
+  /**
+   * What a written series says of when it happens: its start as written, the
+   * instants of its first eight weeks less those it excludes, each a week on
+   * by the clock of the zone its start is in, and its override's occurrence
+   * and start.
+   */
+  const schedule = (written: Component[]) => {
+    const head = written.find((item) => !property(item, 'RECURRENCE-ID'))!
+    const late = written.find((item) => property(item, 'RECURRENCE-ID'))!
+    const dtstart = property(head, 'DTSTART')!
+    const zone =
+      dtstart.params.TZID?.[0] ?? (dtstart.value.endsWith('Z') ? 'UTC' : ZONE)
+    const first = new Date(instant(dtstart) * 1000)
+    const excluded = new Set(exdates(head).map(instant))
+    const weeks = Array.from({ length: 8 }, (_, week) =>
+      timestampAt(
+        addDays(zonedDay(first, zone), 7 * week),
+        zonedMinutes(first, zone),
+        zone
+      )
+    ).filter((seconds) => !excluded.has(seconds))
+    return {
+      dtstart,
+      weeks,
+      occurrence: instant(property(late, 'RECURRENCE-ID')),
+      start: instant(property(late, 'DTSTART')),
+    }
+  }
+
+  it('keeps its start in UTC and every occurrence when "All events" saves only a new title', () => {
+    // The editor opened on 29 September and only the title changed.
+    const slot = instant(plain('DTSTART', '20260929T090000Z'))
+    const draft = {
+      ...openedDraft(components, slot, 'cal1', ZONE, true)!,
+      title: 'Standup, renamed',
+    }
+    const written = savedComponents(components, draft, 'all', slot, ZONE)
+    expect({
+      title: propertyValue(written[0], 'SUMMARY'),
+      ...schedule(written),
+    }).toEqual({ title: 'Standup, renamed', ...schedule(components) })
+  })
+})
+
+// New York's clocks go from 02:00 to 03:00 on Sunday 10 March 2024, so no
+// instant reads 02:30 there: the server places a series written at 02:30
+// that day at 01:30 in winter time, and repeats it at 02:30 afterwards.
+describe('a series written at a time the clocks skip', () => {
+  const YORK = 'America/New_York'
+  const zoned = (name: string, value: string): Property => ({
+    name,
+    params: { TZID: [YORK] },
+    value,
+  })
+  const components: Component[] = [
+    {
+      name: 'VEVENT',
+      properties: [
+        { name: 'UID', params: {}, value: 'uid-1@mochi' },
+        { name: 'SUMMARY', params: {}, value: 'Night shift' },
+        zoned('DTSTART', '20240310T023000'),
+        zoned('DTEND', '20240310T033000'),
+        { name: 'RRULE', params: {}, value: 'FREQ=WEEKLY' },
+      ],
+      components: [],
+    },
+  ]
+  const ends = (written: Component[]) => [
+    property(written[0], 'DTSTART'),
+    property(written[0], 'DTEND'),
+  ]
+
+  it.each([
+    ['its first occurrence', '2024-03-10T06:30:00Z'],
+    ['a later occurrence', '2024-03-17T06:30:00Z'],
+  ])(
+    'keeps its start as written when "All events" saves only a new title from %s',
+    (_, at) => {
+      const slot = Date.parse(at) / 1000
+      const draft = {
+        ...openedDraft(components, slot, 'cal1', ZONE, true)!,
+        title: 'Night shift, renamed',
+      }
+      const written = savedComponents(components, draft, 'all', slot, ZONE)
+      expect([propertyValue(written[0], 'SUMMARY'), ...ends(written)]).toEqual([
+        'Night shift, renamed',
+        zoned('DTSTART', '20240310T023000'),
+        zoned('DTEND', '20240310T033000'),
+      ])
+    }
+  )
 })
 
 describe('a rule the editor cannot express', () => {
@@ -2088,14 +2427,28 @@ describe('the draft a copy opens on', () => {
       expect(copied.finishTime).toBe(2 * 60)
     })
 
-    it('reads ends written in UTC in the user zone', () => {
-      const copied = flight({ start: '', finish: '' })
+    it.each([
+      ['a core that predates naming UTC', ''],
+      ['a core that names it', 'UTC'],
+      ['another of its names', 'Etc/UTC'],
+    ])('reads ends written in UTC in the user zone, from %s', (_, utc) => {
+      const copied = flight({ start: utc, finish: utc })
       expect(copied.zone).toEqual({
         start: 'Asia/Tokyo',
         finish: 'Asia/Tokyo',
       })
       expect(copied.start).toBe('2026-09-26')
       expect(copied.startTime).toBe(7 * 60)
+    })
+
+    it('reads an end written in UTC in the user zone, not the start zone', () => {
+      const copied = flight({ start: 'America/New_York', finish: 'UTC' })
+      expect(copied.zone).toEqual({
+        start: 'America/New_York',
+        finish: 'Asia/Tokyo',
+      })
+      expect(copied.finish).toBe('2026-09-26')
+      expect(copied.finishTime).toBe(15 * 60)
     })
   })
 
