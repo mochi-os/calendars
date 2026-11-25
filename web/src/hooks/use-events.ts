@@ -96,6 +96,12 @@ export const useInstancesQuery = (
  */
 const DAY = 86400
 
+/**
+ * The shortest range a page cut by one event's share of it is asked for
+ * again in halves.
+ */
+const WEEK = 7 * DAY
+
 /** How many of a cut page's parts are asked for at once. */
 const PARTS = 4
 
@@ -127,11 +133,13 @@ function limited(most: number) {
  * The occurrences from `start` to `finish`, asked for until none is left out.
  * The server says an answer was cut, and whether it stopped at the most one
  * listing holds (full), when the events it left out can fall anywhere in the
- * range: a range so cut, longer than a day, is asked for again as two halves,
- * each in turn halved while it is so cut, and their answers joined; an
+ * range; else it cut an event at its share of the range, the same number of
+ * occurrences whatever the range, so a shorter range holds more of the
+ * series. A cut range longer than a week is asked for again as two halves,
+ * each in turn halved while it is cut, and their answers joined; an
  * occurrence crossing the middle comes back from both halves and is kept
- * once. An answer cut only by one event's share of it is kept as it is: a
- * shorter range is cut the same, and a series that dense would otherwise be
+ * once. Below a week a range is halved, down to a day, only while its answer
+ * is full: a series dense enough to fill a week's share would otherwise be
  * asked for again day by day. The parts are asked for a few at a time. Cut
  * when any part's own answer is.
  */
@@ -143,7 +151,10 @@ async function wholeRange(
   gate = limited(PARTS)
 ): Promise<InstancesResponse> {
   const data = await gate(() => eventsApi.list(start, finish, hidden, timezone))
-  if (!data.full || finish - start <= DAY) return data
+  const span = finish - start
+  if (!data.truncated || span <= DAY || (span <= WEEK && !data.full)) {
+    return data
+  }
   const middle = start + Math.floor((finish - start) / 2)
   const halves = await Promise.all([
     wholeRange(start, middle, hidden, timezone, gate),

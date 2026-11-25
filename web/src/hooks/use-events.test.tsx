@@ -421,10 +421,38 @@ describe('the list view pages', () => {
       expect(result.current.truncated).toBe(true)
     })
 
-    it('asks once for a page only a dense series cuts, which a shorter range it would cut the same', async () => {
+    it('is halved while a series is cut at its share, until a range holds the series whole', async () => {
+      // A series whose share of a range is cut past twelve days, as one
+      // repeating every four hours is: a quarter is halved to eleven and a
+      // half days, which list it whole.
+      api.list.mockImplementation((start: number, finish: number) =>
+        Promise.resolve(
+          finish - start > 12 * DAY
+            ? { instances: [event('cut', start)], truncated: true, full: false }
+            : {
+                instances: [event(`at${start}`, start)],
+                truncated: false,
+              }
+        )
+      )
+      const { wrapper } = setup()
+      const { result } = renderHook(
+        () => useInstancePages([{ start: 0, finish: 92 * DAY }], ['c1'], 'UTC'),
+        { wrapper }
+      )
+      await waitFor(() => expect(result.current.pending).toBe(false))
+      expect(api.list).toHaveBeenCalledTimes(15)
+      expect(result.current.instances.map((item) => item.start)).toEqual(
+        Array.from({ length: 8 }, (_, n) => (n * 23 * DAY) / 2)
+      )
+      expect(result.current.truncated).toBe(false)
+    })
+
+    it('is halved below a week only while it is cut at the listing limit, not at a series share', async () => {
       // A series too dense for any range's share, as one repeating every
       // minute is: every answer is cut, however short the range, though
-      // none at the listing's limit.
+      // none at the listing's limit. A quarter goes to sixteen parts of
+      // five and three quarter days, and no shorter.
       api.list.mockImplementation((start: number) =>
         Promise.resolve({
           instances: [event(`at${start}`, start)],
@@ -438,7 +466,12 @@ describe('the list view pages', () => {
         { wrapper }
       )
       await waitFor(() => expect(result.current.pending).toBe(false))
-      expect(api.list).toHaveBeenCalledTimes(1)
+      expect(api.list).toHaveBeenCalledTimes(31)
+      const spans = api.list.mock.calls.map(
+        ([start, finish]) => (finish as number) - (start as number)
+      )
+      expect(Math.min(...spans)).toBe((92 * DAY) / 16)
+      expect(result.current.instances).toHaveLength(16)
       expect(result.current.truncated).toBe(true)
     })
 
