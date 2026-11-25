@@ -65,8 +65,9 @@ export interface Instance {
   /** The occurrence carries a reminder of its own. */
   alarm?: boolean
   /**
-   * The zone each end was written in, "" for a UTC or floating value; absent
-   * on all-day occurrences.
+   * The zone each end was written in: "UTC" for a UTC value, "" for a
+   * floating one, or for a UTC one from a core that predates naming it;
+   * absent on all-day occurrences.
    */
   zone?: { start: string; finish: string }
   /**
@@ -79,7 +80,14 @@ export interface Instance {
 
 export interface InstancesResponse {
   instances: Instance[]
+  /** Some occurrences were left out: an event's share, or the listing's limit. */
   truncated: boolean
+  /**
+   * The listing stopped at the most one answer holds, so a shorter range can
+   * answer whole; where only an event's share cut it, a shorter one is cut
+   * the same.
+   */
+  full?: boolean
   /**
    * Never sent by the server: the number of the fetch that brought this
    * listing, in the order fetches began (see begin in use-previews).

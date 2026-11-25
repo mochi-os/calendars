@@ -90,32 +90,64 @@ export const useInstancesQuery = (
   })
 }
 
-/** The shortest range a cut page is asked for again in halves. */
-const WEEK = 7 * 86400
+/**
+ * The shortest range a page cut at the listing's limit is asked for again in
+ * halves.
+ */
+const DAY = 86400
+
+/** How many of a cut page's parts are asked for at once. */
+const PARTS = 4
+
+/**
+ * A gate letting at most `most` tasks run at once, the rest waiting their
+ * turn in the order they came. A task that ends hands its place to the next
+ * waiting, so a task started meanwhile cannot take it as well.
+ */
+function limited(most: number) {
+  let running = 0
+  const waiting: (() => void)[] = []
+  return async <T>(task: () => Promise<T>): Promise<T> => {
+    if (running < most) {
+      running++
+    } else {
+      await new Promise<void>((resolve) => waiting.push(resolve))
+    }
+    try {
+      return await task()
+    } finally {
+      const next = waiting.shift()
+      if (next) next()
+      else running--
+    }
+  }
+}
 
 /**
  * The occurrences from `start` to `finish`, asked for until none is left out.
- * The server stops at its limit and says the answer was cut, and the events
- * it left out can fall anywhere in the range, so a cut range longer than a
- * week is asked for again as two halves, each in turn halved while it is
- * cut, and their answers joined: an occurrence crossing the middle comes back
- * from both halves and is kept once. A week is as far as it goes: the server
- * also cuts one event's share of any range, which no halving cures, and a
- * series dense enough to fill a week's share would otherwise be asked for
- * again day by day. Cut when a week's own answer is.
+ * The server says an answer was cut, and whether it stopped at the most one
+ * listing holds (full), when the events it left out can fall anywhere in the
+ * range: a range so cut, longer than a day, is asked for again as two halves,
+ * each in turn halved while it is so cut, and their answers joined; an
+ * occurrence crossing the middle comes back from both halves and is kept
+ * once. An answer cut only by one event's share of it is kept as it is: a
+ * shorter range is cut the same, and a series that dense would otherwise be
+ * asked for again day by day. The parts are asked for a few at a time. Cut
+ * when any part's own answer is.
  */
 async function wholeRange(
   start: number,
   finish: number,
   hidden: string[],
-  timezone?: string
+  timezone?: string,
+  gate = limited(PARTS)
 ): Promise<InstancesResponse> {
-  const data = await eventsApi.list(start, finish, hidden, timezone)
-  if (!data.truncated || finish - start <= WEEK) return data
+  const data = await gate(() => eventsApi.list(start, finish, hidden, timezone))
+  if (!data.full || finish - start <= DAY) return data
   const middle = start + Math.floor((finish - start) / 2)
   const halves = await Promise.all([
-    wholeRange(start, middle, hidden, timezone),
-    wholeRange(middle, finish, hidden, timezone),
+    wholeRange(start, middle, hidden, timezone, gate),
+    wholeRange(middle, finish, hidden, timezone, gate),
   ])
   const seen = new Set<string>()
   const instances = halves
@@ -130,6 +162,7 @@ async function wholeRange(
     ...data,
     instances,
     truncated: halves.some((half) => half.truncated),
+    full: halves.some((half) => half.full === true),
   }
 }
 
@@ -180,7 +213,7 @@ export const useInstancePages = (
         .sort((a: Instance, b: Instance) => a.start - b.start)
       return {
         instances,
-        // A week the server still cut, asked for alone.
+        // A day the server still cut at its limit, or an event's share.
         truncated: results.some((result) => result.data?.truncated === true),
         pending: results.some(
           (result) => result.isPending && result.fetchStatus !== 'idle'

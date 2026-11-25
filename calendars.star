@@ -72,13 +72,44 @@ _REMINDER_TOPUP = 20
 # skip years, as one on the 29th of February does.
 _REMINDER_REACH = 5 * 366 * 86400
 _REMINDER_DEFAULT = 15
+# The reminders an object that does not recur holds at once, its earliest: it
+# can hold thousands of events, each with alarms. Each one that fires makes
+# room for the next.
+_REMINDER_SINGLE = 50
 
 _COLOUR_DEFAULT = "#60a5fa"
 
-# How long, in seconds, an upgrade step spends working out the ends of a
-# user's series: the first request after an upgrade waits for it, and a step
-# runs within the time limit of one call.
-_UPGRADE_ROUND = 20
+# How long, in seconds, a request spends reading again the columns of stored
+# objects that an upgrade left out of date (see events_refresh), before it
+# answers: the rest wait for the requests after it.
+_REFRESH_ROUND = 5
+
+# The objects whose stored start, finish or end a summary that spans every
+# occurrence can move: one holding an override, an extra date, a duration, a
+# to-do or journal entry, or a second event.
+_MOVABLE = "ics like '%RECURRENCE-ID%' or ics like '%RDATE%' or ics like '%DURATION%' or ics like '%BEGIN:VTODO%' or ics like '%BEGIN:VJOURNAL%' or length(ics) - length(replace(upper(ics), 'BEGIN:VEVENT', '')) > 12"
+
+# An object for asking core whether its summary spans every occurrence: a
+# one-off event whose occurrence an override moves a month on. A core that
+# spans them answers the override's finish, 11:00 UTC on 1 February 2000; one
+# that reads the first event alone answers the event's own, an hour after its
+# start on 1 January.
+_SPAN_PROBE = "\r\n".join(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:" + _PRODID,
+	"BEGIN:VEVENT", "UID:probe", "DTSTAMP:19700101T000000Z", "DTSTART:20000101T100000Z", "DTEND:20000101T110000Z", "END:VEVENT",
+	"BEGIN:VEVENT", "UID:probe", "DTSTAMP:19700101T000000Z", "RECURRENCE-ID:20000101T100000Z", "DTSTART:20000201T100000Z", "DTEND:20000201T110000Z", "END:VEVENT",
+	"END:VCALENDAR", ""])
+_SPAN_FINISH = 949402800
+
+# A copy a linked calendar's server is still to delete is tried at each sync,
+# and let go when it still cannot be deleted this long after it was queued:
+# the pull then brings it in, so nothing on the server is lost.
+_DELETION_AGE = 3 * 86400
+
+# How long a write the other server answers as locked, too early, failed on a
+# dependency or in conflict is held to be pushed again (see linked_held), from
+# when it was written here: past it, the answer is taken as the server's
+# refusal of the object.
+_HOLD_MAXIMUM = 86400
 
 # A change in the log is kept this long after the event is deleted.
 _TOMBSTONE_RETENTION = 7776000
@@ -183,8 +214,17 @@ def database_upgrade(version):
 	if version == 13:
 		# Laid on its own for the same reason: when an object the other
 		# server refused is next pushed; the copies a linked calendar's server
-		# is still to delete; the index the range query reads ends by.
-		if "retry" not in [c["name"] for c in mochi.db.table("events")]:
+		# is still to delete; the index the range query reads ends by. Step 8
+		# laid ends beside work that can outrun a step's time limit, which
+		# rolls the column back and still counts the step as run, so it is
+		# laid here when missing, before the index reads it: each object's
+		# end where it does not recur, and a series' found again after step
+		# 14 (see events_refresh).
+		events = [c["name"] for c in mochi.db.table("events")]
+		if "ends" not in events:
+			mochi.db.execute("alter table events add column ends integer not null default 0")
+			mochi.db.execute("update events set ends=max(start, finish) where recurring=0")
+		if "retry" not in events:
 			mochi.db.execute("alter table events add column retry integer not null default 0")
 		mochi.db.execute("create table if not exists deletions ( calendar text not null, href text not null, created integer not null default 0, primary key ( calendar, href ) )")
 		mochi.db.execute("create index if not exists events_calendar_ends on events( calendar, ends )")
@@ -198,13 +238,36 @@ def database_upgrade(version):
 		# A series with more occurrences than one expansion reaches has no
 		# known end, where step 8 took the last occurrence reached, and the
 		# range query now leaves out the series that have ended: every
-		# series' end is unknown, and so never hidden, until step 15 works it
-		# out again.
+		# series' end is unknown, and so never hidden, until it is worked out
+		# again (step 17).
 		mochi.db.execute("update events set ends=-1 where recurring=1")
 	if version == 15:
-		database_ends()
+		# Each series' end was once worked out again here within a time
+		# bound, which left those it did not reach unknown for good: step 17
+		# marks them for the requests after it instead.
+		pass
 	if version == 16:
-		database_spans()
+		# An end stored before its start, as an older core gave one, is put at
+		# the start. The objects' spans, once read again here within a time
+		# bound and from whatever summary the core gave, are read again from
+		# step 17's marks.
+		mochi.db.execute("update events set finish=start where finish!=0 and finish<start")
+	if version == 17:
+		# Each copy a linked calendar's server is still to delete keeps the
+		# version it was, so a copy changed there since is never deleted; and
+		# each object marks what of its columns is out of date, to be read
+		# again a round per request (see events_refresh): the end of every
+		# series step 14 left unknown, and every column of each object a
+		# summary spanning every occurrence can move. Marking cannot fail, so
+		# it rides with the columns.
+		mochi.db.execute("create table if not exists deletions ( calendar text not null, href text not null, created integer not null default 0, remote text not null default '', primary key ( calendar, href ) )")
+		if "remote" not in [c["name"] for c in mochi.db.table("deletions")]:
+			mochi.db.execute("alter table deletions add column remote text not null default ''")
+		if "stale" not in [c["name"] for c in mochi.db.table("events")]:
+			mochi.db.execute("alter table events add column stale integer not null default 0")
+		mochi.db.execute("create index if not exists events_stale on events( stale ) where stale!=0")
+		mochi.db.execute("update events set stale=1 where recurring=1 and ends=-1")
+		mochi.db.execute("update events set stale=stale|2 where " + _MOVABLE)
 
 def database_create():
 	mochi.db.execute("create table if not exists calendars ( id text not null primary key, identity text not null, slug text not null default '', kind text not null default 'own', colour text not null default '', url text not null default '', etag text not null default '', modified text not null default '', interval integer not null default 3600, next integer not null default 0, fetched integer not null default 0, failure text not null default '', version integer not null default 0, created integer not null default 0, updated integer not null default 0, account text not null default '', collection text not null default '', readonly integer not null default 0 )")
@@ -216,10 +279,13 @@ def database_create():
 	# of it recurs, and both are 0 for an object with no times, a to-do with
 	# no start. ends is when its last occurrence finishes, -1 for a series
 	# with no end. retry is when an object the other server refused before it
-	# ever took it is pushed again.
-	mochi.db.execute("create table if not exists events ( id text not null primary key, calendar text not null, identity text not null, slug text not null default '', uid text not null default '', etag text not null default '', ics text not null default '', component text not null default 'VEVENT', summary text not null default '', start integer not null default 0, finish integer not null default 0, allday integer not null default 0, recurring integer not null default 0, created integer not null default 0, updated integer not null default 0, href text not null default '', remote text not null default '', dirty integer not null default 0, ends integer not null default 0, retry integer not null default 0 )")
+	# ever took it, or answered as one to wait for (linked_held), is pushed
+	# again. stale marks what of the columns is still to be read again from
+	# the text (events_refresh).
+	mochi.db.execute("create table if not exists events ( id text not null primary key, calendar text not null, identity text not null, slug text not null default '', uid text not null default '', etag text not null default '', ics text not null default '', component text not null default 'VEVENT', summary text not null default '', start integer not null default 0, finish integer not null default 0, allday integer not null default 0, recurring integer not null default 0, created integer not null default 0, updated integer not null default 0, href text not null default '', remote text not null default '', dirty integer not null default 0, ends integer not null default 0, retry integer not null default 0, stale integer not null default 0 )")
 	mochi.db.execute("create index if not exists events_calendar_start on events( calendar, start )")
 	mochi.db.execute("create index if not exists events_calendar_ends on events( calendar, ends )")
+	mochi.db.execute("create index if not exists events_stale on events( stale ) where stale!=0")
 	mochi.db.execute("create unique index if not exists events_calendar_slug on events( calendar, slug )")
 	mochi.db.execute("create unique index if not exists events_calendar_uid on events( calendar, uid ) where uid != ''")
 	# Every event write, latest per event, for -/events/changes; pruned holds
@@ -236,43 +302,76 @@ def database_create():
 	# One poll at a time per subscription.
 	mochi.db.execute("create table if not exists polls ( calendar text not null primary key, token text not null, expires integer not null default 0 )")
 	# The copies a linked calendar's server still holds of objects that went
-	# from it, deleted at its next sync (linked_discard).
-	mochi.db.execute("create table if not exists deletions ( calendar text not null, href text not null, created integer not null default 0, primary key ( calendar, href ) )")
+	# from it, each with the version it was, deleted at its next sync
+	# (linked_pending).
+	mochi.db.execute("create table if not exists deletions ( calendar text not null, href text not null, created integer not null default 0, remote text not null default '', primary key ( calendar, href ) )")
 
-# database_ends(): step 15: each series' end worked out again, for as long as
-# _UPGRADE_ROUND allows, one row read at a time. A series not reached keeps
-# the -1 step 14 gave it, never hidden, until its next write works it out.
-def database_ends():
-	deadline = mochi.time.now() + _UPGRADE_ROUND
-	for series in mochi.db.rows("select id from events where recurring=1"):
-		if mochi.time.now() >= deadline:
-			return
-		row = mochi.db.row("select id, ics, component, start, finish, allday, recurring from events where id=?", series["id"])
-		if row:
-			mochi.db.execute("update events set ends=? where id=?", event_ends(row["ics"], row), row["id"])
+# span_probe() -> bool: whether core's summary spans every occurrence of an
+# object, an override moved past its event included, where an older one reads
+# the object's first event alone (see _SPAN_PROBE).
+def span_probe():
+	summary = mochi.ical.summary(_SPAN_PROBE)
+	return summary != None and summary.get("finish") == _SPAN_FINISH
 
-# database_spans(): step 16: each object's start and finish read again as the
-# span of every occurrence it holds, where they were its first series' own,
-# and its end with them, for as long as _UPGRADE_ROUND allows, one row read at
-# a time. An end stored before its start, as an older core gave one, is put
-# at the start first, for every row. Only an object the span can move is read
-# again: one holding an override, an extra date, a duration, a to-do or
-# journal entry, or a second event. One not reached keeps what it held until
-# its next write, as does one whose text no longer decodes. On a core that
-# predates the span, start and finish read as they did.
-def database_spans():
-	mochi.db.execute("update events set finish=start where finish!=0 and finish<start")
-	deadline = mochi.time.now() + _UPGRADE_ROUND
-	movable = "ics like '%RECURRENCE-ID%' or ics like '%RDATE%' or ics like '%DURATION%' or ics like '%BEGIN:VTODO%' or ics like '%BEGIN:VJOURNAL%' or length(ics) - length(replace(upper(ics), 'BEGIN:VEVENT', '')) > 12"
-	for candidate in mochi.db.rows("select id from events where " + movable):
-		if mochi.time.now() >= deadline:
+# movable(ics) -> bool: whether a summary that spans every occurrence can give
+# the object other columns than one that reads its first event alone, as
+# _MOVABLE says in SQL.
+def movable(ics):
+	text = ics.upper()
+	for marker in ("RECURRENCE-ID", "RDATE", "DURATION", "BEGIN:VTODO", "BEGIN:VJOURNAL"):
+		if marker in text:
+			return True
+	return text.count("BEGIN:VEVENT") > 1
+
+# events_refresh(): read again, for as long as _REFRESH_ROUND allows and at
+# least one object a request, the columns of stored objects marked out of
+# date (stale): 1, the end of a series step 14 left unknown, worked out from
+# the columns stored; 2, every column the summary gives, with the end, which
+# waits for a core whose summary spans every occurrence (span_probe), since
+# an older one would give the same columns again, and an object written on
+# such a core is marked so too (event_write). Each object is written only
+# while its text is still the one read, so a write meanwhile wins; one whose
+# columns move is logged as changed, for the clients that keep them. Text that
+# no longer decodes keeps its columns, with nothing more to read.
+def events_refresh():
+	if not mochi.db.exists("select 1 from events where stale!=0"):
+		return
+	spanned = span_probe()
+	deadline = mochi.time.now() + _REFRESH_ROUND
+	marked = "stale!=0" if spanned else "stale!=0 and stale&1=1"
+	done = 0
+	# Each object read leaves the marked set: its mark is cleared, or a
+	# write meanwhile set its own.
+	while True:
+		batch = mochi.db.rows("select id from events where " + marked + " order by random() limit 50")
+		if not batch:
 			return
-		row = mochi.db.row("select id, ics from events where id=?", candidate["id"])
-		summary = mochi.ical.summary(row["ics"]) if row else None
-		if not summary or not summary.get("component"):
-			continue
-		start, finish = event_span(summary)
-		mochi.db.execute("update events set start=?, finish=?, ends=? where id=?", start, finish, event_ends(row["ics"], summary), row["id"])
+		for candidate in batch:
+			if done > 0 and mochi.time.now() >= deadline:
+				return
+			row = mochi.db.row("select * from events where id=? and " + marked, candidate["id"])
+			if row:
+				event_refresh(row, spanned)
+			done += 1
+
+# event_refresh(row, spanned): events_refresh for one object. Without a
+# summary to read, from an older core or of text that no longer decodes, the
+# end is worked out from the columns stored, as it was written.
+def event_refresh(row, spanned):
+	summary = mochi.ical.summary(row["ics"]) if spanned else None
+	if not summary or not summary.get("component"):
+		ends = event_ends(row["ics"], row) if row["stale"] & 1 else row["ends"]
+		mochi.db.execute("update events set ends=?, stale=? where id=? and etag=?", ends, 0 if spanned else row["stale"] & 2, row["id"], row["etag"])
+		return
+	start, finish = event_span(summary)
+	columns = {"component": summary["component"], "summary": summary.get("summary", ""), "start": start, "finish": finish,
+		"allday": 1 if summary.get("allday") else 0, "recurring": 1 if summary.get("recurring") else 0}
+	ends = event_ends(row["ics"], summary)
+	if mochi.db.execute("update events set component=?, summary=?, start=?, finish=?, allday=?, recurring=?, ends=?, stale=0 where id=? and etag=?",
+		columns["component"], columns["summary"], start, finish, columns["allday"], columns["recurring"], ends, row["id"], row["etag"]) == 0:
+		return
+	if [row[key] for key in columns] != [columns[key] for key in columns]:
+		calendar_touch(row["calendar"], row["id"])
 
 # database_reschedule(row): steps 5 and 6's scheduling, frozen with them:
 # reminders_schedule as it stood when step 12 laid the reminders' zone, writing
@@ -765,7 +864,7 @@ def zoneless(component):
 			return not (p.get("params") or {}).get("TZID") and not p.get("value", "").endswith("Z")
 	return False
 
-# event_write(identity, calendar, slug, ics, row=None, push=True) -> row or
+# event_write(identity, calendar, slug, ics, row=None, push=True, guard=False) -> row or
 # string: store an object's text, reading its columns from it. Answers an
 # error code when the text is not a calendar object or another object holds
 # its uid. In a linked calendar the write goes on to the other server, unless
@@ -774,8 +873,11 @@ def zoneless(component):
 # calendar's being read-only when the server says its collection is, else as
 # the object's own, a new object it refused going from here too (see
 # linked_refused); and a server that cannot be reached leaves the write marked
-# to push at the next sync.
-def event_write(identity, calendar, slug, ics, row=None, push=True):
+# to push at the next sync. guard, for a version the other server holds
+# written over row, stores it only while the event is still as row was read:
+# one saved here since is left for its own push, and the answer is
+# "changed".
+def event_write(identity, calendar, slug, ics, row=None, push=True, guard=False):
 	if type(ics) != "string" or len(ics) > _ICS_MAXIMUM:
 		return "too_large"
 	summary = mochi.ical.summary(ics)
@@ -791,16 +893,26 @@ def event_write(identity, calendar, slug, ics, row=None, push=True):
 	etag = mochi.crypto.hash.sha256(ics)
 	start, finish = event_span(summary)
 	ends = event_ends(ics, summary)
+	# Read on a core whose summary does not span every occurrence, an object
+	# those can move is marked to be read again on one that does.
+	stale = 2 if movable(ics) and not span_probe() else 0
 	if row:
 		# A new version is pushed at once, whatever an earlier one's refusal
 		# left it to wait for.
-		mochi.db.execute("update events set uid=?, etag=?, ics=?, component=?, summary=?, start=?, finish=?, allday=?, recurring=?, ends=?, retry=0, updated=? where id=?",
-			uid, etag, ics, summary["component"], summary.get("summary", ""), start, finish, 1 if summary.get("allday") else 0, 1 if summary.get("recurring") else 0, ends, now, row["id"])
+		condition = ""
+		held = []
+		if guard:
+			condition = " and etag=? and updated=? and dirty=?"
+			held = [row["etag"], row["updated"], row["dirty"]]
+		written = mochi.db.execute("update events set uid=?, etag=?, ics=?, component=?, summary=?, start=?, finish=?, allday=?, recurring=?, ends=?, stale=?, retry=0, updated=? where id=?" + condition,
+			uid, etag, ics, summary["component"], summary.get("summary", ""), start, finish, 1 if summary.get("allday") else 0, 1 if summary.get("recurring") else 0, ends, stale, now, row["id"], *held)
+		if guard and not written:
+			return "changed"
 		id = row["id"]
 	else:
 		id = mochi.uid()
-		mochi.db.execute("insert into events ( id, calendar, identity, slug, uid, etag, ics, component, summary, start, finish, allday, recurring, ends, created, updated ) values ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )",
-			id, calendar, identity, slug or id, uid, etag, ics, summary["component"], summary.get("summary", ""), start, finish, 1 if summary.get("allday") else 0, 1 if summary.get("recurring") else 0, ends, now, now)
+		mochi.db.execute("insert into events ( id, calendar, identity, slug, uid, etag, ics, component, summary, start, finish, allday, recurring, ends, stale, created, updated ) values ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )",
+			id, calendar, identity, slug or id, uid, etag, ics, summary["component"], summary.get("summary", ""), start, finish, 1 if summary.get("allday") else 0, 1 if summary.get("recurring") else 0, ends, stale, now, now)
 	calendar_touch(calendar, id)
 	after = event_get(identity, id)
 	reminders_schedule(after)
@@ -816,7 +928,9 @@ def event_write(identity, calendar, slug, ics, row=None, push=True):
 # event_delete(identity, row, push=True) -> string: remove an object, and in
 # a linked calendar remove it from the other server first. Answers "" when
 # done, "conflict" when the other server holds a newer version (stored here
-# in place of the deleted one), else why the other server refused.
+# in place of the deleted one), "refused", the event kept, when the server
+# answers 409, whatever precondition it names, or refuses the object (see
+# linked_rejected), else why the other server refused.
 def event_delete(identity, row, push=True):
 	if push and row["href"]:
 		holder = mochi.db.row("select * from calendars where id=?", row["calendar"])
@@ -827,6 +941,8 @@ def event_delete(identity, row, push=True):
 				return "conflict"
 			if linked_forbidden(result):
 				return linked_refused(holder, row, False, linked_refusal(holder))
+			if result.get("error") == "status" and (result.get("status") == 409 or linked_rejected(result)):
+				return "refused"
 			if result.get("error"):
 				return linked_failure(result)
 	reminders_cancel(row["id"])
@@ -835,16 +951,30 @@ def event_delete(identity, row, push=True):
 	changes_prune(identity)
 	return ""
 
-# event_restore(identity, row, target): undo a move into target that could not
-# finish: the event back in its calendar as row held it, its text, its place
-# on that calendar's server and its reminders, and logged as gone from target.
-def event_restore(identity, row, target):
-	mochi.db.execute("update events set calendar=?, slug=?, href=?, remote=?, dirty=?, updated=? where id=? and identity=?", row["calendar"], row["slug"], row["href"], row["remote"], row["dirty"], mochi.time.now(), row["id"], identity)
+# event_restore(identity, row, target, etag) -> bool: undo a move into target
+# that could not finish: the event back in its calendar as row held it, its
+# text and columns, its place on that calendar's server and its reminders, and
+# logged as gone from target. Only while the event is still in target as the
+# move left it, at version etag: an edit made there meanwhile, which its
+# writer was told had taken, is kept where it was made. etag None says the
+# move's own push took the event from target, as a version conflict with an
+# object no longer there does: it is written back whole. Answers whether the
+# event went back.
+def event_restore(identity, row, target, etag):
+	now = mochi.time.now()
+	if etag == None:
+		if mochi.db.execute("insert or ignore into events ( id, calendar, identity, slug, uid, etag, ics, component, summary, start, finish, allday, recurring, created, updated, href, remote, dirty, ends, retry, stale ) values ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )",
+			row["id"], row["calendar"], identity, row["slug"], row["uid"], row["etag"], row["ics"], row["component"], row["summary"], row["start"], row["finish"],
+			row["allday"], row["recurring"], row["created"], now, row["href"], row["remote"], row["dirty"], row["ends"], row["retry"], row["stale"]) == 0:
+			return False
+	elif mochi.db.execute("update events set calendar=?, slug=?, href=?, remote=?, dirty=?, retry=?, uid=?, etag=?, ics=?, component=?, summary=?, start=?, finish=?, allday=?, recurring=?, ends=?, stale=?, updated=? where id=? and identity=? and calendar=? and etag=?",
+		row["calendar"], row["slug"], row["href"], row["remote"], row["dirty"], row["retry"], row["uid"], row["etag"], row["ics"], row["component"], row["summary"],
+		row["start"], row["finish"], row["allday"], row["recurring"], row["ends"], row["stale"], now, row["id"], identity, target["id"], etag) == 0:
+		return False
 	calendar_touch(target["id"], row["id"], 1)
-	restored = event_get(identity, row["id"])
-	if restored:
-		event_write(identity, row["calendar"], row["slug"], row["ics"], restored, push=False)
-		mochi.db.execute("update events set retry=? where id=?", row["retry"], row["id"])
+	calendar_touch(row["calendar"], row["id"])
+	reminders_schedule(event_get(identity, row["id"]))
+	return True
 
 # events_remove(identity, calendar, ids=None): remove a calendar's events in
 # bulk, every one or those named, as event_delete does one at a time: their
@@ -876,6 +1006,17 @@ def events_remove(identity, calendar, ids=None):
 		mochi.db.execute("delete from events where " + where, *args)
 	calendar_touch(calendar)
 	changes_prune(identity)
+
+# events_forget(identity, calendar, id): what an event deleted from the events
+# table leaves: its reminders, cancelled while still the event's (see
+# events_remove), and its changes, in their place one marking it deleted for
+# the clients that sync.
+def events_forget(identity, calendar, id):
+	for reminder in mochi.db.rows("select event, instance, due, schedule from reminders where schedule>0 and event=?", id):
+		reminder_cancel(id, reminder)
+	mochi.db.execute("delete from reminders where event=?", id)
+	mochi.db.execute("delete from changes where event=?", id)
+	mochi.db.execute("insert into changes ( identity, calendar, event, deleted, created ) values ( ?, ?, ?, 1, ? )", identity, calendar, id, mochi.time.now())
 
 # component_clean(component, depth) -> dict or None: a client's component tree
 # in stored form. Names are the format's tokens; every value a string; only
@@ -1042,6 +1183,14 @@ def event_alarms(tree):
 def alarm_due(alarm, occurrence):
 	if "due" in alarm:
 		return alarm["due"]
+	return alarm_offset(alarm, occurrence)
+
+# alarm_offset(alarm, occurrence) -> int: when the alarm falls due for the
+# occurrence as a core that predates the alarm's own due reads it: its offset
+# in seconds from the start or end, each day 86,400 of them. A reminder
+# scheduled then is keyed by it, and is the same reminder as the one core's
+# due names now (reminder_add).
+def alarm_offset(alarm, occurrence):
 	if "at" in alarm:
 		return alarm["at"]
 	if alarm["related"] == "end":
@@ -1058,26 +1207,34 @@ def reminder_zone():
 		zone = mochi.user.preference.get("last_timezone") or ""
 	return zone or "UTC"
 
-# reminder_add(row, occurrence, due, state, fixed=False) -> bool: schedule
-# one reminder unless it is past or already scheduled; whether it is still to
-# come. state holds now, the zone, whether the event is a series and how many
-# reminders it holds within the window; once a series holds its share, a
-# reminder still to come waits for one that fires to make room. A one-off
-# event's are all scheduled, as are a fixed-time alarm's, which a series' next
-# occurrences would always fill: those are bounded where they are read. Two
-# writers can both find a reminder missing and both schedule it: the second's
-# row is left out, and its job goes with it.
-def reminder_add(row, occurrence, due, state, fixed=False):
-	if due < state["now"]:
+# reminder_add(row, occurrence, due, state, fixed=False, offset=None) -> bool:
+# schedule one reminder unless it is past or already scheduled; whether it is
+# still to come. state holds now, the zone, whether the event is a series and
+# how many reminders it holds within the window; once a series holds its
+# share, a reminder still to come waits for one that fires to make room. A
+# one-off object's are bounded where they are read (reminders_add), as are a
+# fixed-time alarm's, which a series' next occurrences would always fill.
+# offset is when the alarm fell due as an older core read it (alarm_offset):
+# a reminder scheduled then is this one, whatever moment its key names. Two
+# writers can both find a reminder missing: the second's row is left out, and
+# it schedules nothing.
+def reminder_add(row, occurrence, due, state, fixed=False, offset=None):
+	# A reminder due now has fired or is firing: the top-up a fired one runs
+	# would otherwise schedule it again, over and over within its second.
+	if due <= state["now"]:
 		return False
 	if not fixed and state["series"] and state["held"] >= _REMINDER_PENDING:
 		return True
-	if mochi.db.exists("select 1 from reminders where event=? and instance=? and due=?", row["id"], occurrence["start"], due):
+	if mochi.db.exists("select 1 from reminders where event=? and instance=? and ( due=? or due=? )", row["id"], occurrence["start"], due, due if offset == None else offset):
+		return True
+	# The row before its job, which the scheduler can run at once: the job
+	# then finds its row to take. A row taken before it names its job, by a
+	# reminder that fired or a writer that cancelled it, leaves the job to go.
+	if mochi.db.execute("insert or ignore into reminders ( event, instance, due, schedule, zone ) values ( ?, ?, ?, 0, ? )", row["id"], occurrence["start"], due, state["zone"]) == 0:
 		return True
 	scheduled = mochi.schedule.at("schedule_reminder", {"event": row["id"], "instance": occurrence["start"], "zone": state["zone"]}, due)
-	if mochi.db.execute("insert or ignore into reminders ( event, instance, due, schedule, zone ) values ( ?, ?, ?, ?, ? )", row["id"], occurrence["start"], due, scheduled.id if scheduled else 0, state["zone"]) == 0:
-		if scheduled:
-			scheduled.cancel()
+	if scheduled and mochi.db.execute("update reminders set schedule=? where event=? and instance=? and due=? and schedule=0", scheduled.id, row["id"], occurrence["start"], due) == 0:
+		scheduled.cancel()
 		return True
 	if due <= state["now"] + _REMINDER_WINDOW:
 		state["held"] += 1
@@ -1135,11 +1292,13 @@ def reminders_text(ics, tree):
 # goes with the occurrence it comes before, when that occurrence has it.
 # Scheduling what is already scheduled does nothing. A series holds its next
 # few reminders and no more, counted alarm by occurrence, and its few earliest
-# fixed ones; a one-off event every one of its own, of the alarms read: an
-# event repeating every minute, or carrying thousands of alarms, cannot fill
-# the scheduler, which refuses everything past its limit.
-# The series is expanded a day ahead first, then a week, then the window, so
-# a dense one is read no further than its next few reminders.
+# fixed ones; an object that does not recur its earliest _REMINDER_SINGLE, of
+# the alarms read, which every reminder of an ordinary event is, and each one
+# that fires makes room for the next (schedule_reminder): an event repeating
+# every minute, one carrying thousands of alarms, or an object holding
+# thousands of events cannot fill the scheduler, which holds whatever it is
+# given. The series is expanded a day ahead first, then a week, then the
+# window, so a dense one is read no further than its next few reminders.
 # A subscription's alarms are its publisher's, who would otherwise decide
 # when, how often and with what title the subscriber is notified, so they are
 # never scheduled; a linked calendar is the user's own. Whether the event has
@@ -1162,9 +1321,22 @@ def reminders_add(row, after):
 	state ={"now": now, "zone": reminder_zone(), "held": held["count"] if held else 0, "series": series}
 	zone = state["zone"]
 	if not series:
+		coming = []
 		for occurrence in mochi.ical.instances(text, alarms=True, timezone=zone):
 			for alarm in occurrence["alarms"]:
-				reminder_add(row, occurrence, alarm_due(alarm, occurrence), state, "at" in alarm)
+				due = alarm_due(alarm, occurrence)
+				if due > now:
+					coming.append((due, occurrence, alarm))
+		count = mochi.db.row("select count(*) as count from reminders where event=?", row["id"])
+		count = count["count"] if count else 0
+		for due, occurrence, alarm in sorted(coming, key=lambda c: c[0]):
+			if count >= _REMINDER_SINGLE:
+				break
+			offset = alarm_offset(alarm, occurrence)
+			if mochi.db.exists("select 1 from reminders where event=? and instance=? and ( due=? or due=? )", row["id"], occurrence["start"], due, offset):
+				continue
+			if reminder_add(row, occurrence, due, state, "at" in alarm, offset):
+				count += 1
 		return
 	pending = False
 	relative = False
@@ -1183,7 +1355,7 @@ def reminders_add(row, after):
 						fixed.append(alarm["at"])
 					continue
 				relative = True
-				if reminder_add(row, occurrence, alarm_due(alarm, occurrence), state):
+				if reminder_add(row, occurrence, alarm_due(alarm, occurrence), state, False, alarm_offset(alarm, occurrence)):
 					pending = True
 			if state["held"] >= _REMINDER_PENDING:
 				break
@@ -1200,7 +1372,7 @@ def reminders_add(row, after):
 					if "at" in alarm:
 						if alarm["at"] not in fixed:
 							fixed.append(alarm["at"])
-					elif reminder_add(row, occurrence, alarm_due(alarm, occurrence), state):
+					elif reminder_add(row, occurrence, alarm_due(alarm, occurrence), state, False, alarm_offset(alarm, occurrence)):
 						found = True
 				if found:
 					break
@@ -1268,9 +1440,9 @@ def schedule_reminder(e):
 	# keys of their own.
 	mochi.service.call("notifications", "send", "reminder", row["id"], title, body, url,
 		mochi.app.label("notifications.topic.reminder"), event=row["id"] + ":" + str(instance) + ":" + str(e.due))
-	# A series schedules its next reminders as each one fires.
-	if row["recurring"] == 1 or recurs(mochi.ical.parse(row["ics"]) or {}):
-		reminders_topup(row)
+	# A series schedules its next reminders as each one fires, as does an
+	# object of more events than it holds reminders for at once.
+	reminders_topup(row)
 
 # reminder_body(occurrence, zone) -> string: when the occurrence starts, as the
 # user reads it in zone: the time if it is today, tomorrow and the time, or its
@@ -1507,9 +1679,11 @@ def group_text(components, timezones):
 
 # subscription_ingest(row, text) -> int or string: replace a subscription's
 # events with those in the fetched text. Answers how many events it wrote or
-# removed, none for a text that changed nothing, or an error code. A text
-# holding objects none of which can be written is one this app cannot read,
-# not an empty calendar: the events stay, and it answers invalid.
+# removed, none for a text that changed nothing, or an error code. An object
+# the feed still lists but that can no longer be written keeps the event it
+# had: it is not gone from the feed. A text holding objects none of which can
+# be written is one this app cannot read, not an empty calendar: the events
+# stay, and it answers invalid.
 def subscription_ingest(row, text):
 	if type(text) != "string" or len(text) > _SUBSCRIPTION_BYTES_MAXIMUM:
 		return "too_large"
@@ -1519,21 +1693,25 @@ def subscription_ingest(row, text):
 	groups, timezones = ics_groups(tree)
 	identity = row["identity"]
 	seen = {}
+	read = False
 	changes = 0
 	for uid, components in groups:
+		slug = mochi.crypto.hash.sha256(uid)[:32]
+		existing = event_by_slug(row["id"], slug)
+		if existing:
+			seen[existing["id"]] = True
 		ics = group_text(components, timezones)
 		if not ics or len(ics) > _ICS_MAXIMUM:
 			continue
-		slug = mochi.crypto.hash.sha256(uid)[:32]
-		existing = event_by_slug(row["id"], slug)
 		if existing and existing["etag"] == mochi.crypto.hash.sha256(ics):
-			seen[existing["id"]] = True
+			read = True
 			continue
 		written = event_write(identity, row["id"], slug, ics, existing)
 		if type(written) == "dict":
 			seen[written["id"]] = True
+			read = True
 			changes += 1
-	if groups and not seen:
+	if groups and not read:
 		return "invalid"
 	gone = [event["id"] for event in mochi.db.rows("select id from events where calendar=?", row["id"]) if event["id"] not in seen]
 	events_remove(identity, row["id"], gone)
@@ -1616,22 +1794,34 @@ def linked_failure(result):
 # event to the other server. "" when it took; "conflict" when the server holds
 # a version this one did not know, which then replaces the event here;
 # "readonly" or "refused" when the server refused it (see linked_refused),
-# created saying the event is one the request made; else why it failed, with
-# the event marked to push later. asked carries what one sync has learnt of
-# the collection (see linked_refusal).
-def linked_push(calendar, event, created=False, asked=None):
+# created saying the event is one the request made; "held" when the server
+# answered that it cannot take it yet (see linked_held), the event kept as it
+# is here to push again after a backoff; else why it failed, with the event
+# marked to push later. asked carries what one sync has learnt of the
+# collection (see linked_refusal). notify, for a sync no one is there to be
+# told by, tells the user of an edit a refusal or a conflict took back
+# (linked_notify).
+def linked_push(calendar, event, created=False, asked=None, notify=False):
 	href = event["href"] or (calendar["collection"] + event["slug"] + ".ics")
 	result = mochi.caldav.put(calendar["account"], href, event["ics"], event["remote"])
 	if not result.get("error"):
 		mochi.db.execute("update events set href=?, remote=?, dirty=0, retry=0 where id=?", href, result.get("etag", ""), event["id"])
+		linked_named(calendar["id"], href)
 		return ""
 	if result["error"] == "conflict":
-		linked_replace(calendar, dict(event, href=href))
+		replaced = linked_replace(calendar, dict(event, href=href))
+		if notify and replaced:
+			linked_notify(event, "changed" if replaced == "replaced" else replaced)
 		return "conflict"
 	if linked_forbidden(result):
-		return linked_refused(calendar, event, created, linked_refusal(calendar, asked))
-	if linked_rejected(result):
-		return linked_refused(calendar, event, created, "refused")
+		return linked_refused(calendar, event, created, linked_refusal(calendar, asked), notify)
+	now = mochi.time.now()
+	if linked_held(result) and now - event["updated"] < _HOLD_MAXIMUM:
+		wait = min(max(_LINK_POLL, now - event["updated"]), _POLL_MAXIMUM)
+		mochi.db.execute("update events set dirty=1, retry=? where id=?", now + wait, event["id"])
+		return "held"
+	if linked_rejected(result) or linked_held(result):
+		return linked_refused(calendar, event, created, "refused", notify)
 	mochi.db.execute("update events set dirty=1 where id=?", event["id"])
 	mochi.db.execute("update calendars set failure=? where id=?", linked_failure(result), calendar["id"])
 	return linked_failure(result)
@@ -1643,20 +1833,39 @@ def linked_forbidden(result):
 
 # linked_rejected(result) -> bool: the other server refused the object itself
 # and will again however often it is sent: a 4xx answer about the object (an
-# event it will not store, a conflict of UIDs, a type or size it does not
-# take), or an object too large to send at all. Not one about the credential
-# (401), the collection (404, 410), a version (412), the moment (408, 429) or
-# what may be stored (403, see linked_forbidden).
+# event it will not store, a type or size it does not take), a 403 or 409
+# naming the precondition the object fails (RFC 4791 5.3.2: a clash of UIDs,
+# data the server does not take), or an object too large to send at all. Not
+# one about the credential (401), the collection (404, 410), a version (412),
+# the moment (408, 429), what may be stored (a bare 403, see
+# linked_forbidden), or one the server may take later (see linked_held). A
+# 403 is asked about the calendar first (linked_forbidden) whatever it names.
 def linked_rejected(result):
 	status = result.get("status", 0)
 	if result.get("error") == "large":
 		return status == 0 or status == 413
-	return status >= 400 and status < 500 and status not in (401, 403, 404, 408, 410, 412, 429)
+	if status in (403, 409) and result.get("precondition"):
+		return True
+	return status >= 400 and status < 500 and status not in (401, 403, 404, 408, 410, 412, 429) and not linked_held(result)
 
-# linked_transient(result) -> bool: the other server could not be reached, or
-# failed of itself: a write it never took goes at the next sync.
+# linked_held(result) -> bool: the other server cannot take the object yet,
+# and may later: it is locked (423), too early (425), waits on another write
+# (424), or in conflict with the collection's state (409). A 409 naming a
+# precondition is the object's refusal (linked_rejected); a bare one may be
+# that too, from a server that names none, or from a core that hands over no
+# answer's body: it is waited out, and taken as the object's refusal once the
+# write has waited _HOLD_MAXIMUM (linked_push).
+def linked_held(result):
+	status = result.get("status", 0)
+	if status == 409 and result.get("precondition"):
+		return False
+	return result.get("error") == "status" and status in (409, 423, 424, 425)
+
+# linked_transient(result) -> bool: the other server could not be reached,
+# failed of itself, or cannot take the object yet (linked_held): a write it
+# never took goes at the next sync.
 def linked_transient(result):
-	return result.get("error") == "transport" or result.get("status", 0) >= 500
+	return result.get("error") == "transport" or result.get("status", 0) >= 500 or linked_held(result)
 
 # linked_readonly(calendar) -> bool or None: the other server's word on
 # whether the account may write the collection, from its privilege set; None
@@ -1678,10 +1887,14 @@ def linked_readonly(calendar):
 # request made goes again; one written here before, whose earlier push never
 # reached the server, stays, to be tried again once it has waited as long
 # again as it has been waiting, from five minutes to a day: a sync no one
-# asked for tries it no sooner (linked_sync). Answers code.
-def linked_refused(calendar, event, created, code):
+# asked for tries it no sooner (linked_sync). With notify, an edit put back
+# so is told to the user (linked_notify): a save someone is waiting on is
+# answered with the refusal instead. Answers code.
+def linked_refused(calendar, event, created, code, notify=False):
 	if event["href"]:
-		linked_replace(calendar, event)
+		replaced = linked_replace(calendar, event)
+		if notify and replaced:
+			linked_notify(event, replaced)
 	elif created:
 		event_delete(calendar["identity"], event, push=False)
 	else:
@@ -1707,41 +1920,100 @@ def linked_refusal(calendar, asked=None):
 		return "readonly"
 	return "refused"
 
-# linked_discard(calendar, href): delete a copy the calendar's server holds
-# that nothing here names, the copy a move made of an event that then stayed
-# where it was: at once, or at the calendar's next sync when the server does
-# not take the delete now. The copy is this server's own, just made, so it is
-# deleted whatever version the server has since given it.
-def linked_discard(calendar, href):
-	if mochi.caldav.delete(calendar["account"], href, "").get("error"):
-		mochi.db.execute("insert or ignore into deletions ( calendar, href, created ) values ( ?, ?, ? )", calendar["id"], href, mochi.time.now())
+# linked_discard(calendar, href, remote): delete a copy the calendar's server
+# holds that nothing here names, the copy a move made of an event that then
+# stayed where it was, at version remote: at once, or at the calendar's next
+# sync when the server does not take the delete now (linked_pending). A copy
+# changed there since is someone's edit, and is let go: the pull brings it in.
+def linked_discard(calendar, href, remote):
+	result = mochi.caldav.delete(calendar["account"], href, remote)
+	if result.get("error") and result["error"] != "conflict":
+		linked_pending(calendar, href, remote)
+
+# linked_pending(calendar, href, remote): queue the copy at href, at version
+# remote, for deletion at the calendar's next sync (linked_deletions). Until
+# then the pull leaves it out, as no event of this calendar's.
+def linked_pending(calendar, href, remote):
+	mochi.db.execute("insert into deletions ( calendar, href, remote, created ) values ( ?, ?, ?, ? ) on conflict ( calendar, href ) do update set remote=excluded.remote, created=excluded.created", calendar["id"], href, remote, mochi.time.now())
+
+# linked_named(calendar, href): an object here names href on the calendar's
+# server again, written there or taken from there, so a copy queued for
+# deletion at it is no copy to delete: a delete now would take the object.
+def linked_named(calendar, href):
+	mochi.db.execute("delete from deletions where calendar=? and href=?", calendar, href)
 
 # linked_deletions(row) -> string: delete from the calendar's server the
-# copies linked_discard left there. A copy the server will not delete, or has
-# changed since, is let go and comes in with the pull, so nothing anyone wrote
-# there is lost. Answers why the server could not be reached, else "".
+# copies linked_pending queued, each only at the version it was queued at. A
+# copy the server will not delete, or that has changed since, is let go and
+# comes in with the pull, so nothing anyone wrote there is lost; so is one the
+# server still cannot delete once it has waited _DELETION_AGE. One the server
+# cannot delete now waits for the next sync, and the sync goes on without it.
+# Answers why the server could not be reached at all or refused the account's
+# credential, as the rest of the sync would find it, else "".
 def linked_deletions(row):
-	for copy in mochi.db.rows("select href from deletions where calendar=?", row["id"]):
-		result = mochi.caldav.delete(row["account"], copy["href"], "")
-		if result.get("error") and (linked_transient(result) or (result["error"] == "unauthorised" and not linked_forbidden(result))):
-			return linked_failure(result)
-		mochi.db.execute("delete from deletions where calendar=? and href=?", row["id"], copy["href"])
+	now = mochi.time.now()
+	for copy in mochi.db.rows("select href, remote, created from deletions where calendar=?", row["id"]):
+		result = mochi.caldav.delete(row["account"], copy["href"], copy["remote"])
+		if result.get("error") and copy["created"] > now - _DELETION_AGE:
+			if result["error"] == "transport" or (result["error"] == "unauthorised" and not linked_forbidden(result)):
+				return linked_failure(result)
+			if linked_transient(result):
+				continue
+		mochi.db.execute("delete from deletions where calendar=? and href=? and created=?", row["id"], copy["href"], copy["created"])
 	return ""
 
-# linked_replace(calendar, event): the other server's version of the object
-# takes the place of the event here, or the event goes when the server no
-# longer holds it.
+# linked_replace(calendar, event) -> string: the other server's version of
+# the object takes the place of the event here, "replaced", or the event goes
+# when the server no longer holds it, "deleted"; "" when the server's version
+# could not be read or stored, or the event was saved here since event was
+# read, the event left as it is. A version past the size cap is the server's
+# still, only too large to read: the event stays, and the calendar's failure
+# says so (linked_sync keeps it).
 def linked_replace(calendar, event):
 	got = mochi.caldav.get(calendar["account"], calendar["collection"], [event["href"]])
 	if got.get("error"):
-		return
+		return ""
 	objects = [o for o in got.get("objects", []) if o.get("ics")]
 	if not objects:
+		if [o for o in got.get("objects", []) if o.get("error") == "large"]:
+			mochi.db.execute("update calendars set failure='too_large' where id=?", calendar["id"])
+			return ""
 		event_delete(calendar["identity"], event, push=False)
-		return
-	written = event_write(calendar["identity"], calendar["id"], event["slug"], objects[0]["ics"], event, push=False)
-	if type(written) == "dict":
-		mochi.db.execute("update events set href=?, remote=?, dirty=0 where id=?", event["href"], objects[0].get("etag", ""), written["id"])
+		return "deleted"
+	written = event_write(calendar["identity"], calendar["id"], event["slug"], objects[0]["ics"], event, push=False, guard=True)
+	if type(written) != "dict":
+		return ""
+	mochi.db.execute("update events set href=?, remote=?, dirty=0 where id=? and etag=?", event["href"], objects[0].get("etag", ""), written["id"], written["etag"])
+	linked_named(calendar["id"], event["href"])
+	return "replaced"
+
+# linked_notify(event, outcome): tell the user that a sync took back an edit
+# of the event made here: the calendar's server refused it and its version
+# is in its place, outcome "replaced" (see linked_refused); the event changed
+# there meanwhile and that version is in its place, "changed" (linked_push,
+# linked_pull); or the event is gone, the server no longer holding it,
+# "deleted". The link opens the calendar at the event, as a reminder's does,
+# or at the day it was on. Keyed by the event and the version taken back, so
+# a retried send, or a later sync that takes back the same edit again, tells
+# it once.
+def linked_notify(event, outcome):
+	row = event_get(event["identity"], event["id"]) if outcome != "deleted" else None
+	shown = row or event
+	zone = reminder_zone()
+	url = "/calendars/"
+	found = mochi.ical.instances(shown["ics"], shown["start"] - _ZONE_OFFSET, shown["start"] + _ZONE_OFFSET + 1, timezone=zone) if shown["start"] else []
+	if found:
+		url = "/calendars/?view=day&date=" + (found[0].get("date") or mochi.time.local(found[0]["start"], "date", timezone=zone))
+		if row:
+			url += "&event=" + row["id"] + "&occurrence=" + str(found[0].get("occurrence", found[0]["start"]))
+	title = event["summary"] or mochi.app.label("notifications.reminder.untitled")
+	body = mochi.app.label("notifications.refusal.body")
+	if outcome == "changed":
+		body = mochi.app.label("notifications.refusal.changed")
+	elif outcome == "deleted":
+		body = mochi.app.label("notifications.refusal.deleted")
+	mochi.service.call("notifications", "send", "refusal", event["id"], title, body, url,
+		mochi.app.label("notifications.topic.refusal"), event=event["id"] + ":" + event["etag"])
 
 # linked_pull(row) -> (bool, bool) or string: bring the collection's objects
 # in: fetch those whose version moved or that are new, drop those gone. The
@@ -1760,7 +2032,10 @@ def linked_pull(row):
 			local[event["href"]] = event
 	# A copy still to be deleted from the server is no event of this one's.
 	discarded = {copy["href"]: True for copy in mochi.db.rows("select href from deletions where calendar=?", row["id"])}
-	wanted = [href for href in remote if href not in discarded and (href not in local or local[href]["remote"] != remote[href] or local[href]["dirty"] == 1)]
+	# An edit the server could not take yet waits for its next push, unless
+	# the server's own version has moved since, which wins.
+	now = mochi.time.now()
+	wanted = [href for href in remote if href not in discarded and (href not in local or local[href]["remote"] != remote[href] or (local[href]["dirty"] == 1 and local[href]["retry"] <= now))]
 	changed = False
 	complete = True
 	for i in range(0, len(wanted), _LINK_BATCH):
@@ -1772,16 +2047,44 @@ def linked_pull(row):
 			return linked_failure(got)
 		for o in got.get("objects", []):
 			if not o.get("ics"):
+				# An object past the size cap is the server's still, only too
+				# large to read: the calendar's failure says so, without the
+				# backoff of a sync that failed (linked_sync).
+				if o.get("error") == "large":
+					mochi.db.execute("update calendars set failure='too_large' where id=?", row["id"])
 				continue
 			existing = local.get(o["href"])
 			slug = existing["slug"] if existing else mochi.crypto.hash.sha256(o["href"])[:32]
-			written = event_write(row["identity"], row["id"], slug, o["ics"], existing, push=False)
+			# Written only over the event as it was read: one saved here since,
+			# while this pull fetched, is left for its own push.
+			written = event_write(row["identity"], row["id"], slug, o["ics"], existing, push=False, guard=True)
 			if type(written) == "dict":
-				mochi.db.execute("update events set href=?, remote=?, dirty=0 where id=?", o["href"], o.get("etag", ""), written["id"])
+				mochi.db.execute("update events set href=?, remote=?, dirty=0 where id=? and etag=?", o["href"], o.get("etag", ""), written["id"], written["etag"])
 				changed = True
-	gone = [local[href]["id"] for href in local if href not in remote]
-	if gone:
-		events_remove(row["identity"], row["id"], gone)
+				# An edit still to push, taken back: the user is told, of the
+				# server's version having moved, or of the refusal whose
+				# version could not be read when it came (linked_refused).
+				if existing and existing["dirty"] == 1:
+					linked_notify(existing, "changed" if existing["remote"] != o.get("etag", "") else "replaced")
+	# An event the server no longer holds goes, unless saved here since it was
+	# read, which is left for its own push: the delete itself tests that the
+	# row is as the pull read it, so no save can land between the test and the
+	# delete. An edit still to push of one that goes is lost with it: the user
+	# is told.
+	removed = False
+	for href in local:
+		if href in remote:
+			continue
+		event = local[href]
+		if not mochi.db.execute("delete from events where id=? and etag=? and updated=? and dirty=?", event["id"], event["etag"], event["updated"], event["dirty"]):
+			continue
+		events_forget(row["identity"], row["id"], event["id"])
+		if event["dirty"] == 1:
+			linked_notify(event, "deleted")
+		removed = True
+	if removed:
+		calendar_touch(row["id"])
+		changes_prune(row["identity"])
 		changed = True
 	return (changed, complete)
 
@@ -1790,8 +2093,11 @@ def linked_pull(row):
 # changed there. The collection's change tag, where the server keeps one,
 # skips the pull when nothing moved; a manual sync never skips it, and tries
 # again at once the objects the server refused before taking them, which
-# other syncs leave to wait out their backoff. Returns whether anything
-# changed here.
+# other syncs leave to wait out their backoff. An edit made here that the
+# server refuses, or still holds past _HOLD_MAXIMUM, or of an event changed
+# or deleted there meanwhile, is put back as the server has it and the user
+# told, no one being there to be answered (linked_notify). Returns whether
+# anything changed here.
 def linked_sync(row, force=False):
 	changed = False
 	# What this sync learns of the collection, asked once (linked_refusal).
@@ -1811,10 +2117,10 @@ def linked_sync(row, force=False):
 		# A refusal is the one object's: the rest still go.
 		if failure:
 			break
-		code = linked_push(row, event, False, asked)
+		code = linked_push(row, event, False, asked, True)
 		if code == "conflict" or code == "readonly" or (code == "refused" and event["href"]):
 			changed = True
-		elif code and code != "refused":
+		elif code and code != "refused" and code != "held":
 			failure = code
 	for event in mochi.db.rows("select * from events where calendar=? and href='' and dirty=0 and ( ?=1 or retry<=? )", row["id"], 1 if force else 0, now):
 		# Written before the calendar was linked, or by a pull that could
@@ -1838,6 +2144,11 @@ def linked_sync(row, force=False):
 					mochi.db.execute("update calendars set etag=? where id=?", status.get("ctag", ""), row["id"])
 	now = mochi.time.now()
 	interval = _LINK_POLL if not failure else min(max(row["interval"], _LINK_POLL) * 2, _POLL_MAXIMUM)
+	# A version this sync found too large to read (linked_replace, linked_pull) is said,
+	# with no backoff: the rest of the calendar synced. poll_begin marked the
+	# calendar before the sync ran, so the mark is this sync's own.
+	if not failure and mochi.db.exists("select 1 from calendars where id=? and failure='too_large'", row["id"]):
+		failure = "too_large"
 	mochi.db.execute("update calendars set interval=?, next=?, fetched=?, failure=? where id=?", interval, now + interval, now, failure, row["id"])
 	return changed
 
@@ -1979,6 +2290,7 @@ def action_calendars(a):
 	identity = a.user.identity.id
 	calendars_ensure(identity)
 	ensure_polls()
+	events_refresh()
 	reminders_ensure(identity)
 	return {"data": {"calendars": [calendar_public(row) for row in calendars_rows(identity)]}}
 
@@ -2355,12 +2667,16 @@ def calendar_selected(calendar, selection):
 	return True
 
 # The occurrences of every shown calendar in a range, recurrences expanded.
+# "truncated" says an event took only its share of them, or the listing
+# stopped at its limit; "full" says the second, which a shorter range can
+# answer whole, where a share cut it however short the range.
 def action_events(a):
 	identity = a.user.identity.id
 	calendars_ensure(identity)
 	span = range_input(a)
 	if not span:
 		return
+	events_refresh()
 	start, finish = span
 	# The zone the client resolved "auto" to, so floating times and day
 	# boundaries agree with what it draws; else the server's own resolution.
@@ -2383,11 +2699,11 @@ def action_events(a):
 		# series with no end, or one ending no sooner than that; and an event
 		# that ends where it starts, at the range's first moment, which counts
 		# as in it. Whatever kind the object's first entry is, the expansion
-		# lists its events and nothing else: a CalDAV client may put a to-do
-		# and events in one object, and to-dos are few, most of them read only
-		# when they fall in the range, and one with no times, ending at 0,
-		# never.
-		for row in mochi.db.rows("select id, ics, uid from events where calendar=? and start<? and ( ends=-1 or ends>=? )", calendar["id"], finish + _ZONE_OFFSET, start - _ZONE_OFFSET):
+		# lists its events and nothing else, so only an object holding an
+		# event is read, as the bounds are: a CalDAV client may put a to-do
+		# and events in one object, and a to-do alone lists nothing however
+		# often it recurs.
+		for row in mochi.db.rows("select id, ics, uid from events where calendar=? and start<? and ( ends=-1 or ends>=? ) and ( component='VEVENT' or ics like '%BEGIN:VEVENT%' )", calendar["id"], finish + _ZONE_OFFSET, start - _ZONE_OFFSET):
 			instances = mochi.ical.instances(row["ics"], start, finish, timezone=timezone)
 			# An event's share: its first occurrences, and the others' after.
 			if len(instances) > _INSTANCES_SHARE:
@@ -2401,8 +2717,8 @@ def action_events(a):
 				instance["readonly"] = readonly
 				out.append(instance)
 				if len(out) >= _INSTANCES_MAXIMUM:
-					return {"data": {"instances": instances_sorted(out), "truncated": True}}
-	return {"data": {"instances": instances_sorted(out), "truncated": truncated}}
+					return {"data": {"instances": instances_sorted(out), "truncated": True, "full": True}}
+	return {"data": {"instances": instances_sorted(out), "truncated": truncated, "full": False}}
 
 # Occurrences in time order, whatever calendar or event they came from.
 def instances_sorted(instances):
@@ -2415,6 +2731,7 @@ def instances_sorted(instances):
 def action_events_bounds(a):
 	identity = a.user.identity.id
 	calendars_ensure(identity)
+	events_refresh()
 	selection = calendars_selection(a)
 	# Unset until something is found: a moment before 1970 is below zero,
 	# so 0 cannot stand for "none" while the bounds are gathered.
@@ -2435,13 +2752,14 @@ def action_events_bounds(a):
 		# The objects holding an event, whatever their first entry: a
 		# recurring to-do alone would make the list endless. A start of 0 is
 		# an object with no times, never a first moment; one before 1970 is.
-		# An end of -1 is endless and 0 is an object with no occurrence.
-		row = mochi.db.row("select min(case when start!=0 then start end) as first, max(case when ends!=-1 and ends!=0 then ends end) as last, min(ends) as least from events where calendar=? and ( component='VEVENT' or ics like '%BEGIN:VEVENT%' )", calendar["id"])
+		# An end of -1 is endless and 0 is an object with no occurrence; one
+		# below -1 is a bounded event before 1970.
+		row = mochi.db.row("select min(case when start!=0 then start end) as first, max(case when ends!=-1 and ends!=0 then ends end) as last, max(case when ends=-1 then 1 else 0 end) as endless from events where calendar=? and ( component='VEVENT' or ics like '%BEGIN:VEVENT%' )", calendar["id"])
 		if row and row["first"] != None and (first == None or row["first"] < first):
 			first = row["first"]
 		if row and row["last"] != None and (last == None or row["last"] > last):
 			last = row["last"]
-		if row and row["least"] == -1:
+		if row and row["endless"] == 1:
 			endless = True
 	return {"data": {"first": first if first != None else 0, "last": last if last != None else 0, "endless": endless}}
 
@@ -2580,6 +2898,7 @@ def action_event_update(a):
 				return
 			if not result.get("error"):
 				pushed = {"href": href, "remote": result.get("etag", "")}
+				linked_named(target["id"], href)
 		# Stored in its new calendar before the server it leaves deletes its
 		# copy: a request that stops between the two leaves the event in both
 		# places, never in neither.
@@ -2591,15 +2910,29 @@ def action_event_update(a):
 			result = mochi.caldav.delete(calendar["account"], row["href"], row["remote"])
 			if linked_forbidden(result):
 				code = linked_refusal(calendar)
+			elif linked_transient(result):
+				# The server may have deleted it and lost the answer, as a
+				# gateway's 5xx can mean, or cannot delete it yet: the move
+				# stands, and the copy is deleted at that calendar's next
+				# sync, at the version it was, unless changed there since.
+				linked_pending(calendar, row["href"], row["remote"])
 			elif result.get("error") and result["error"] != "missing":
 				code = result["error"]
 		if code:
 			# The move is undone: the event goes back where it was, as it
-			# was, and any copy the server it was going to took goes.
+			# was, unless edited where it went meanwhile, and the copy the
+			# server it was going to took goes: one this request put there,
+			# or one of the event's own found at its address, never another
+			# object a push found there.
 			moved = event_get(identity, row["id"])
-			if target["kind"] == "linked" and moved and moved["calendar"] == target["id"] and moved["href"]:
-				linked_discard(target, moved["href"])
-			event_restore(identity, row, target)
+			if not moved:
+				# Taken by the move's own push, which found a conflict and
+				# nothing there; one deleted meanwhile by its owner stays gone.
+				if type(written) == "string":
+					event_restore(identity, row, target, None)
+			elif event_restore(identity, row, target, written["etag"] if type(written) == "dict" else moved["etag"]):
+				if target["kind"] == "linked" and moved["calendar"] == target["id"] and moved["href"] and (pushed or moved["uid"] == row["uid"]):
+					linked_discard(target, moved["href"], moved["remote"])
 			event_error(a, code)
 			return
 	else:
@@ -3182,6 +3515,7 @@ def function_dav_collections(context, identity, collection=None):
 	if not dav_caller(context) or not identity:
 		return []
 	calendars_ensure(identity)
+	events_refresh()
 	if collection != None:
 		row = calendar_by_slug(identity, collection)
 		rows = [row] if row else []
@@ -3237,6 +3571,7 @@ def function_dav_objects(context, identity, collection, names=None, start=None, 
 	calendar = calendar_by_slug(identity, collection) if identity else None
 	if not calendar:
 		return {"error": "not_found"}
+	events_refresh()
 	if calendar["kind"] == "birthdays":
 		objects = [o for o in [birthday_object(contact) for contact in birthdays_contacts(identity)] if o]
 		if names != None:
