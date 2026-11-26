@@ -33,6 +33,7 @@ msgstr "(iš {0})"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(Be pavadinimo)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {Importuotas {imported} įvykis} few {Importuoti {import
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped} įvykis jau yra kalendoriuje} few {{skipped} įvykiai jau yra kalendoriuje} many {{skipped} įvykio jau yra kalendoriuje} other {{skipped} įvykių jau yra kalendoriuje}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# kopija} few {# kopijos} many {# kopijos} other {# kopijų}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, nuo {from} iki {to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "nuo {from} iki {to}"
 
@@ -376,10 +374,6 @@ msgstr "Leisti prieigą prie kalendoriaus"
 msgid "Allow sort by"
 msgstr "Leisti rūšiuoti pagal"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "Taip pat skelbti į"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "Įvyko klaida"
@@ -529,6 +523,7 @@ msgstr "Dvejetainis failas nerodomas"
 msgid "Block {name}"
 msgstr "Blokuoti {name}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -539,6 +534,7 @@ msgstr "Užblokuota dėl"
 msgid "Blocked navigation to untrusted link"
 msgstr "Užblokuota navigacija į nepatikimą nuorodą"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Blokai"
@@ -710,6 +706,10 @@ msgstr "Pakeista"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} pakeista"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Klasė pakeista"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -935,14 +935,10 @@ msgid "Copied"
 msgstr "Nukopijuota"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Nukopijuota į iškarpinę"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Ten paskelbtų kopijų: {0}. Jos liks, nebent jas ištrinsite."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -964,22 +960,18 @@ msgstr "Kopijuoti"
 msgid "Copy calendar address"
 msgstr "Kopijuoti kalendoriaus adresą"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Kopijuoti nuorodą"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "Kopijuoti šį įvykį"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "Nepavyko ištrinti kopijų"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Nepavyko įkelti šio dokumento. Pabandykite dar kartą vėliau."
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "Nepavyko išsaugoti paskyrų"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1138,10 +1130,6 @@ msgstr "Ištrinti stulpelį"
 msgid "Delete comment"
 msgstr "Ištrinti komentarą"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "Ištrinti kopijas"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "Ištrinti įrenginį"
@@ -1174,11 +1162,6 @@ msgstr "Ištrinti parinktį"
 msgid "Delete option {0}"
 msgstr "Ištrinti parinktį {0}"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Ištrinti kopijas iš {0}?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "Ištrinti šį įvykį"
@@ -1194,11 +1177,6 @@ msgstr "Ištrinkite paskyrą senajame serveryje"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Ištrinta"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "Ištrinta kopijų: {0}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1293,6 +1271,7 @@ msgstr "Atsisiųsti"
 msgid "Download failed"
 msgstr "Atsisiųsti nepavyko"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Dublikatai"
@@ -1468,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "Nepavyko prijungti paskyros"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1482,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "Nepavyko sukurti kalendoriaus"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Nepavyko sukurti nuorodos"
 
@@ -1824,10 +1805,6 @@ msgstr "Jo įvykiai lieka pradiniame kalendoriuje."
 msgid "Just now"
 msgstr "Ką tik"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "Palikti"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Klaviatūros sparčiosios klavišų kombinacijos"
@@ -1863,10 +1840,6 @@ msgstr "Tik raidės, skaičiai, tarpai, brūkšneliai ir pasvirieji brūkšniai"
 msgid "Light"
 msgstr "Šviesi"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Nuoroda"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
 msgid "Link"
@@ -1876,6 +1849,7 @@ msgstr "Susieti"
 msgid "Linked"
 msgstr "Susietas"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Nuorodos"
@@ -2014,10 +1988,6 @@ msgstr "Perkelti šį įvykį"
 msgid "Moved"
 msgstr "Perkelta"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} perkelta"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2114,6 +2084,10 @@ msgstr "Kitas mėnuo"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Kiti metai"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Ne"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2420,6 +2394,10 @@ msgstr "Palaukite šiek tiek ir bandykite dar kartą."
 msgid "Poll now"
 msgstr "Tikrinti dabar"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Paskelbti sraute"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Įrašai"
@@ -2471,16 +2449,6 @@ msgstr "Užklausa išsaugota"
 msgid "Properties"
 msgstr "Savybės"
 
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "Skelbti į"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "Skelbti į {0}"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
 msgstr "Paskelbto kalendoriaus adresas (tik skaityti)"
@@ -2526,6 +2494,7 @@ msgstr "Peradresuojama į prisijungimą."
 msgid "Reduce interest"
 msgstr "Sumažinti susidomėjimą"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Susiję"
@@ -2657,6 +2626,7 @@ msgstr "Kartojimas"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "Kartojasi"
 
@@ -2881,6 +2851,10 @@ msgstr "Siųsti dar kartą"
 msgid "Send email"
 msgstr "Siųsti el. laišką"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Siųsti pokalbyje"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2916,12 +2890,14 @@ msgstr "Nustatyti pradžią ir paskirties vietą"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "Nustatymai"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "Bendrinti"
 
@@ -3261,6 +3237,10 @@ msgstr "Per daug užklausų"
 msgid "Top"
 msgstr "Geriausia"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Aukščiausias lygis"
+
 #: src/features/calendar/components/location-button.tsx
 msgid "Track flight"
 msgstr "Sekti skrydį"
@@ -3331,6 +3311,11 @@ msgid "United States"
 msgstr "Jungtinės Valstijos"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3501,6 +3486,10 @@ msgstr "Metai"
 #: src/features/calendar/editor.tsx
 msgid "Yearly"
 msgstr "Kasmet"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Taip"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

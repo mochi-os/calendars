@@ -33,6 +33,7 @@ msgstr "({0} manta)"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(Mana sutinchayniyuq)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {{imported} evento importasqa} other {{imported} evento 
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped} evento calendariopi kachkanña} other {{skipped} evento calendariopi kachkanña}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# copia} other {# copiakuna}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} {to} kama"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "{from} {to} kama"
 
@@ -376,10 +374,6 @@ msgstr "Calendarioman yaykuyta saqiy"
 msgid "Allow sort by"
 msgstr "Ordenayta saqiy"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "Kaykunapipas churana"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "Huk pantay rikurirqan"
@@ -529,6 +523,7 @@ msgstr "Archivo binario mana rikuchisqachu"
 msgid "Block {name}"
 msgstr "{name}-ta hark'ay"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -539,6 +534,7 @@ msgstr "Hark'aq"
 msgid "Blocked navigation to untrusted link"
 msgstr "Mana iñikuq t'inkiman yaykuy hark'asqa"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Hark'aykuna"
@@ -710,6 +706,10 @@ msgstr "Hukchasqa"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} hukchasqa"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Clase t'ikrasqa"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -935,14 +935,10 @@ msgid "Copied"
 msgstr "Copiasqa"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Clipboard-man copiasqa"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Chaypi churasqa copiakuna: {0}. Mana wischunki chayqa, chaypi qhepanqa."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -964,22 +960,18 @@ msgstr "Copiay"
 msgid "Copy calendar address"
 msgstr "Calendario dirección copiay"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "T'inkita copiay"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "Kay eventota copiay"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "Mana copiakunata wischuyta atinchu"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Kay documentota mana cargayta atikurqanchu. Qhipaman kutimanta ruway."
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "Mana cuentakunata waqaychayta atinchu"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1138,10 +1130,6 @@ msgstr "Columna wischuy"
 msgid "Delete comment"
 msgstr "Comentario wischuy"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "Copiakunata wischuy"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "Dispositivota wischuy"
@@ -1174,11 +1162,6 @@ msgstr "Akllana wischuy"
 msgid "Delete option {0}"
 msgstr "{0} akllana wischuy"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "¿{0}-pi copiakunata wischunkichu?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "Kay eventota wischuy"
@@ -1194,11 +1177,6 @@ msgstr "Ñawpaq servidorpi cuentaykita wischuy"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Wischusqa"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} copiakuna wischusqa"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1293,6 +1271,7 @@ msgstr "Uraykachiy"
 msgid "Download failed"
 msgstr "Uraykachiy mana atikurqanchu"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Iskaychasqakuna"
@@ -1468,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "Cuentata t'inkichiyta mana atirqachu"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1482,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "Mana calendariota kamariyta atinchu"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Mana t'inkita kamariyta atinchu"
 
@@ -1824,10 +1805,6 @@ msgstr "Eventokunanqa ñawpaq calendariopim qhipanku."
 msgid "Just now"
 msgstr "Kunanlla"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "Waqaychay"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Teclado pisi ñankuna"
@@ -1863,10 +1840,6 @@ msgstr "Letrakuna, yupaykuna, ch'usaqkuna, guionkuna hinaspa barrakunalla"
 msgid "Light"
 msgstr "Sut'i"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "T'inki"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
 msgid "Link"
@@ -1876,6 +1849,7 @@ msgstr "T'inkiy"
 msgid "Linked"
 msgstr "T'inkisqa"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "T'inkikuna"
@@ -2014,10 +1988,6 @@ msgstr "Kay eventota astay"
 msgid "Moved"
 msgstr "Astasqa"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} astasqa"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2114,6 +2084,10 @@ msgstr "Qatiq killa"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Qatiq wata"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Manan"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2420,6 +2394,10 @@ msgstr "Ama hina kaspa, huk ratulla suyaykuy, hinaspa watiqmanta ruwaykuy."
 msgid "Poll now"
 msgstr "Kunan consultay"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Huk feed-man qillqay"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Qillqakuna"
@@ -2471,16 +2449,6 @@ msgstr "Prompt waqaychasqa"
 msgid "Properties"
 msgstr "Kayninkuna"
 
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "Maypi churana"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "{0}-pi churay"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
 msgstr "Publicasqa calendario dirección (ñawinchanallapaq)"
@@ -2526,6 +2494,7 @@ msgstr "Yaykunaman pusachkan."
 msgid "Reduce interest"
 msgstr "Munayta pisichiy"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "T'inkisqa"
@@ -2657,6 +2626,7 @@ msgstr "Kutipay"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "Kutipakun"
 
@@ -2881,6 +2851,10 @@ msgstr "Watiqmanta apachiy"
 msgid "Send email"
 msgstr "Email apachiy"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Huk rimanakuypi kachay"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2916,12 +2890,14 @@ msgstr "Origenta destinotawan churay"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "Wakichiykuna"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "Rakiy"
 
@@ -3261,6 +3237,10 @@ msgstr "Nishu achka mañakuykuna"
 msgid "Top"
 msgstr "Aswan allin"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Hanaq nivel"
+
 #: src/features/calendar/components/location-button.tsx
 msgid "Track flight"
 msgstr "Phawayta qatipay"
@@ -3331,6 +3311,11 @@ msgid "United States"
 msgstr "Hukllachasqa Suyukuna"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3501,6 +3486,10 @@ msgstr "Wata"
 #: src/features/calendar/editor.tsx
 msgid "Yearly"
 msgstr "Sapa wata"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Arí"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

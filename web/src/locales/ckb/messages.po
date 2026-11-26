@@ -33,6 +33,7 @@ msgstr "(لە {0}ەوە)"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(بێ ناونیشان)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {{imported} ڕووداو هاوردە کرا} other {{im
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped} ڕووداو پێشتر لە ڕۆژژمێرەکەدا هەیە} other {{skipped} ڕووداو پێشتر لە ڕۆژژمێرەکەدا هەیە}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# کۆپی} other {# کۆپی}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}، لە {from} بۆ {to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "لە {from} بۆ {to}"
 
@@ -376,10 +374,6 @@ msgstr "ڕێگەدان بە دەستڕاگەیشتنی ڕۆژژمێر"
 msgid "Allow sort by"
 msgstr "ڕێگە بدە بە ڕیزکردن بەپێی"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "هەروەها بڵاوبکەرەوە بۆ"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "هەڵەیەک ڕوویدا"
@@ -529,6 +523,7 @@ msgstr "فایلی دووانەیی پیشان نەدراوە"
 msgid "Block {name}"
 msgstr "بلۆککردنی {name}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -539,6 +534,7 @@ msgstr "بلۆککرا لەلایەن"
 msgid "Blocked navigation to untrusted link"
 msgstr "ڕێگەنەدرا بە چوون بۆ بەستەری نامتمانە"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "بلۆکەکان"
@@ -710,6 +706,10 @@ msgstr "گۆڕدرا"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} گۆڕدرا"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "پۆل گۆڕدرا"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -935,14 +935,10 @@ msgid "Copied"
 msgstr "کۆپی کرا"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "کۆپی کرا بۆ کلیپبۆرد"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "کۆپییە بڵاوکراوەکان لەوێ: {0}. دەمێننەوە مەگەر بیانسڕیتەوە."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -964,22 +960,18 @@ msgstr "کۆپیکردن"
 msgid "Copy calendar address"
 msgstr "کۆپیکردنی ناونیشانی ڕۆژژمێر"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "کۆپیکردنی بەستەر"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "کۆپیکردنی ئەم ڕووداوە"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "نەتوانرا کۆپییەکان بسڕدرێنەوە"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "ئەم دۆکومێنتە نەخوێنرایەوە. تکایە دواتر هەوڵ بدە."
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "نەتوانرا هەژمارەکان پاشەکەوت بکرێن"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1138,10 +1130,6 @@ msgstr "سڕینەوەی ستوون"
 msgid "Delete comment"
 msgstr "سڕینەوەی لێدوان"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "سڕینەوەی کۆپییەکان"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "سڕینەوەی ئامێر"
@@ -1174,11 +1162,6 @@ msgstr "سڕینەوەی هەڵبژاردە"
 msgid "Delete option {0}"
 msgstr "سڕینەوەی هەڵبژاردەی {0}"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "کۆپییەکانی سەر {0} بسڕدرێنەوە؟"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "سڕینەوەی ئەم ڕووداوە"
@@ -1194,11 +1177,6 @@ msgstr "هەژمارەکەت لە سێرڤەری کۆنەکەوە بسڕەوە"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "سڕایەوە"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} کۆپی سڕانەوە"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1293,6 +1271,7 @@ msgstr "داگرتن"
 msgid "Download failed"
 msgstr "داگرتن سەرکەوتوو نەبوو"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "دووبارەکان"
@@ -1468,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "پەیوەندیکردنی هەژمار سەرکەوتوو نەبوو"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1482,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "دروستکردنی ڕۆژژمێر سەرکەوتوو نەبوو"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "دروستکردنی بەستەر سەرکەوتوو نەبوو"
 
@@ -1824,10 +1805,6 @@ msgstr "ڕووداوەکانی لە ڕۆژژمێرە ڕەسەنەکەدا دەم
 msgid "Just now"
 msgstr "هەر ئێستا"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "هێشتنەوە"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "کورتە کلیلەکان"
@@ -1863,10 +1840,6 @@ msgstr "تەنها پیت، ژمارە، بۆشایی، هێڵی بچووک و �
 msgid "Light"
 msgstr "ڕووناک"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "بەستەر"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
 msgid "Link"
@@ -1876,6 +1849,7 @@ msgstr "بەستنەوە"
 msgid "Linked"
 msgstr "بەستراوە"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "بەستەرەکان"
@@ -2014,10 +1988,6 @@ msgstr "گواستنەوەی ئەم ڕووداوە"
 msgid "Moved"
 msgstr "گواسترایەوە"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} گواسترایەوە"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2114,6 +2084,10 @@ msgstr "مانگی داهاتوو"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "ساڵی داهاتوو"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "نەخێر"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2420,6 +2394,10 @@ msgstr "تکایە کەمێک چاوەڕوان بە و دووبارە هەوڵ �
 msgid "Poll now"
 msgstr "ئێستا بپشکنە"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "لە فیدێکدا بڵاوی بکەرەوە"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "پۆستەکان"
@@ -2471,16 +2449,6 @@ msgstr "پرۆمپت پاشەکەوت کرا"
 msgid "Properties"
 msgstr "تایبەتمەندییەکان"
 
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "بڵاوکردنەوە بۆ"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "بڵاوکردنەوە بۆ {0}"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
 msgstr "ناونیشانی ڕۆژژمێری بڵاوکراوە (تەنها خوێندنەوە)"
@@ -2526,6 +2494,7 @@ msgstr "ڕەوانەکردنەوە بۆ چونەژوورەوە."
 msgid "Reduce interest"
 msgstr "کەمکردنەوەی بەرژەوەندی"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "پەیوەندیدارە"
@@ -2657,6 +2626,7 @@ msgstr "دووبارەکردنەوە"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "دووبارە دەبێتەوە"
 
@@ -2881,6 +2851,10 @@ msgstr "دیسان بنێرە"
 msgid "Send email"
 msgstr "ئیمەیڵ بنێرە"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "لە گفتوگۆیەکدا بینێرە"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2916,12 +2890,14 @@ msgstr "سەرچاوە و مەبەست دیاریبکە"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "ڕێکخستنەکان"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "هاوبەش بکە"
 
@@ -3261,6 +3237,10 @@ msgstr "داواکاری زۆر زیاد"
 msgid "Top"
 msgstr "باشترین"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "ئاستی سەرەوە"
+
 #: src/features/calendar/components/location-button.tsx
 msgid "Track flight"
 msgstr "بەدواداچوونی گەشتی ئاسمانی"
@@ -3331,6 +3311,11 @@ msgid "United States"
 msgstr "ویلایەتە یەکگرتووەکان"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3501,6 +3486,10 @@ msgstr "ساڵ"
 #: src/features/calendar/editor.tsx
 msgid "Yearly"
 msgstr "ساڵانە"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "بەڵێ"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

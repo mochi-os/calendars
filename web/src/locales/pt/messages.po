@@ -33,6 +33,7 @@ msgstr "(de {0})"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(Sem título)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {{imported} evento importado} other {{imported} eventos 
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped} evento já está no calendário} other {{skipped} eventos já estão no calendário}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# cópia} other {# cópias}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, das {from} às {to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "{from} a {to}"
 
@@ -376,10 +374,6 @@ msgstr "Permitir o acesso ao calendário"
 msgid "Allow sort by"
 msgstr "Permitir ordenar por"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "Publicar também em"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "Ocorreu um erro"
@@ -529,6 +523,7 @@ msgstr "Ficheiro binário não mostrado"
 msgid "Block {name}"
 msgstr "Bloquear {name}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -539,6 +534,7 @@ msgstr "Bloqueado por"
 msgid "Blocked navigation to untrusted link"
 msgstr "Navegação bloqueada para ligação não fidedigna"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Bloqueia"
@@ -710,6 +706,10 @@ msgstr "Alterado"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "Alterado {field}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Classe alterada"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -935,14 +935,10 @@ msgid "Copied"
 msgstr "Copiado"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Copiado para a área de transferência"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Cópias publicadas lá: {0}. Mantêm-se, a menos que as elimine."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -964,22 +960,18 @@ msgstr "Copiar"
 msgid "Copy calendar address"
 msgstr "Copiar endereço do calendário"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Copiar ligação"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "Copiar este evento"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "Não foi possível eliminar as cópias"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Não foi possível carregar este documento. Tente novamente mais tarde."
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "Não foi possível guardar as contas"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1138,10 +1130,6 @@ msgstr "Eliminar coluna"
 msgid "Delete comment"
 msgstr "Eliminar comentário"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "Eliminar cópias"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "Eliminar dispositivo"
@@ -1174,11 +1162,6 @@ msgstr "Eliminar opção"
 msgid "Delete option {0}"
 msgstr "Eliminar opção {0}"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Eliminar as cópias em {0}?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "Eliminar este evento"
@@ -1194,11 +1177,6 @@ msgstr "Elimine a sua conta no servidor antigo"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Eliminado"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} cópias eliminadas"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1293,6 +1271,7 @@ msgstr "Transferir"
 msgid "Download failed"
 msgstr "Falha no download"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Duplica"
@@ -1468,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "Não foi possível ligar a conta"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1482,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "Falha ao criar calendário"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Falha ao criar ligação"
 
@@ -1824,10 +1805,6 @@ msgstr "Os seus eventos permanecem no calendário original."
 msgid "Just now"
 msgstr "Agora mesmo"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "Manter"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Atalhos de teclado"
@@ -1863,10 +1840,6 @@ msgstr "Apenas letras, números, espaços, hífenes e barras"
 msgid "Light"
 msgstr "Claro"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Ligação"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
 msgid "Link"
@@ -1876,6 +1849,7 @@ msgstr "Associar"
 msgid "Linked"
 msgstr "Associado"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Ligações"
@@ -2014,10 +1988,6 @@ msgstr "Mover este evento"
 msgid "Moved"
 msgstr "Movido"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "Movido {field}"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2114,6 +2084,10 @@ msgstr "Mês seguinte"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Ano seguinte"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Não"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2420,6 +2394,10 @@ msgstr "Aguarde um momento e tente novamente."
 msgid "Poll now"
 msgstr "Verificar agora"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Publicar num feed"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Publicações"
@@ -2471,16 +2449,6 @@ msgstr "Prompt guardado"
 msgid "Properties"
 msgstr "Propriedades"
 
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "Publicar em"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "Publicar em {0}"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
 msgstr "Endereço de calendário publicado (apenas leitura)"
@@ -2526,6 +2494,7 @@ msgstr "A redirecionar para o início de sessão."
 msgid "Reduce interest"
 msgstr "Reduzir interesse"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Relaciona-se"
@@ -2657,6 +2626,7 @@ msgstr "Repetição"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "Repete-se"
 
@@ -2881,6 +2851,10 @@ msgstr "Enviar novamente"
 msgid "Send email"
 msgstr "Enviar email"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Enviar numa conversa"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2916,12 +2890,14 @@ msgstr "Definir origem e destino"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "Definições"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "Partilhar"
 
@@ -3261,6 +3237,10 @@ msgstr "Demasiados pedidos"
 msgid "Top"
 msgstr "Melhores"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Nível superior"
+
 #: src/features/calendar/components/location-button.tsx
 msgid "Track flight"
 msgstr "Seguir o voo"
@@ -3331,6 +3311,11 @@ msgid "United States"
 msgstr "Estados Unidos"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3501,6 +3486,10 @@ msgstr "Ano"
 #: src/features/calendar/editor.tsx
 msgid "Yearly"
 msgstr "Anual"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Sim"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

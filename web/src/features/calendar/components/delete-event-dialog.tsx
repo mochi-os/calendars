@@ -18,7 +18,10 @@ import { ScopeDialog } from '@/features/calendar/components/scope-dialog'
 interface Props {
   /** The stored event to delete, or null when nothing is being deleted. */
   event: string | null
-  /** The occurrence that was clicked, in unix seconds. */
+  /**
+   * The occurrence of its series that was opened, in unix seconds, as the
+   * listing gives a start: an override's is the one it replaces.
+   */
   start: number
   onClose: () => void
   onDeleted?: () => void

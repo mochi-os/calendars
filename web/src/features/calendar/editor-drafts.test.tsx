@@ -593,6 +593,48 @@ describe('EventEditor saving a series', () => {
     expect(title()).toHaveValue('Standup')
   })
 
+  // The second week's occurrence, moved to the next day at 14:00; a core
+  // that does not name the occurrence lists it only there.
+  it('opens a moved occurrence on its own override, and "This event" replaces it', async () => {
+    const event = await stored(true)
+    const zoned = (value: string) => ({
+      params: { TZID: ['UTC'] },
+      value,
+    })
+    event.components.push({
+      name: 'VEVENT',
+      properties: [
+        { name: 'SUMMARY', params: {}, value: 'Late' },
+        { name: 'RECURRENCE-ID', ...zoned('20261002T120000') },
+        { name: 'DTSTART', ...zoned('20261003T140000') },
+        { name: 'DTEND', ...zoned('20261003T150000') },
+      ],
+      components: [],
+    })
+    state.editing = {
+      mode: 'edit',
+      event: 'e1',
+      start: Date.UTC(2026, 9, 3, 14) / 1000,
+    }
+    show()
+    await waitFor(() => expect(title()).toHaveValue('Late'))
+    fireEvent.change(title(), { target: { value: 'Later' } })
+    leave(title())
+    fireEvent.click(await screen.findByRole('button', { name: 'This event' }))
+    await waitFor(() => expect(state.update).toHaveBeenCalledTimes(1))
+    const request = state.update.mock.calls[0][0] as {
+      components: Component[]
+    }
+    const overrides = request.components.filter((item) =>
+      item.properties.some((p) => p.name === 'RECURRENCE-ID')
+    )
+    expect(overrides).toHaveLength(1)
+    expect(titleOf(overrides)).toBe('Later')
+    expect(
+      overrides[0].properties.find((p) => p.name === 'RECURRENCE-ID')?.value
+    ).toBe('20261002T120000')
+  })
+
   it('goes on as the new series a change to this and the following occurrences makes', async () => {
     await stored(true)
     // The second occurrence: the first has nothing before it to keep.
@@ -609,6 +651,7 @@ describe('EventEditor saving a series', () => {
         mode: 'edit',
         event: 'e7',
         start: week,
+        occurrence: week,
       })
     )
     expect(state.split).toHaveBeenCalledTimes(1)

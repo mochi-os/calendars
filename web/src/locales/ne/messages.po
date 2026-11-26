@@ -33,6 +33,7 @@ msgstr "({0} बाट)"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(शीर्षक छैन)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {{imported} कार्यक्रम आयात ग
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped} कार्यक्रम पहिले नै क्यालेन्डरमा छ} other {{skipped} कार्यक्रम पहिले नै क्यालेन्डरमा छन्}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# प्रतिलिपि} other {# प्रतिलिपिहरू}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} देखि {to} सम्म"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "{from} देखि {to} सम्म"
 
@@ -376,10 +374,6 @@ msgstr "क्यालेन्डर पहुँच अनुमति दि
 msgid "Allow sort by"
 msgstr "क्रमबद्धताको आधारमा अनुमति दिनुहोस्"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "यहाँ पनि प्रकाशित गर्नुहोस्"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "त्रुटि भयो"
@@ -529,6 +523,7 @@ msgstr "बाइनरी फाइल देखाइएको छैन"
 msgid "Block {name}"
 msgstr "{name} लाई ब्लक गर्नुहोस्"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -539,6 +534,7 @@ msgstr "द्वारा रोकिएको"
 msgid "Blocked navigation to untrusted link"
 msgstr "अविश्वसित लिङ्कमा नेभिगेसन रोकियो"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "रोक्छ"
@@ -710,6 +706,10 @@ msgstr "परिवर्तन गरियो"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} परिवर्तन गरियो"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "वर्ग परिवर्तन गरियो"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -935,14 +935,10 @@ msgid "Copied"
 msgstr "कपी गरियो"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "क्लिपबोर्डमा प्रतिलिपि गरियो"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "त्यहाँ प्रकाशित प्रतिलिपिहरू: {0}। तपाईंले नमेटाएसम्म ती रहिरहन्छन्।"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -964,22 +960,18 @@ msgstr "प्रतिलिपि"
 msgid "Copy calendar address"
 msgstr "क्यालेन्डरको ठेगाना प्रतिलिपि गर्नुहोस्"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "लिङ्क प्रतिलिपि गर्नुहोस्"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "यो कार्यक्रम प्रतिलिपि गर्नुहोस्"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "प्रतिलिपिहरू मेटाउन सकिएन"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "यो कागजात लोड गर्न सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "खाताहरू सुरक्षित गर्न सकिएन"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1138,10 +1130,6 @@ msgstr "स्तम्भ मेटाउनुहोस्"
 msgid "Delete comment"
 msgstr "टिप्पणी मेटाउनुहोस्"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "प्रतिलिपिहरू मेटाउनुहोस्"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "उपकरण मेटाउनुहोस्"
@@ -1174,11 +1162,6 @@ msgstr "विकल्प मेटाउनुहोस्"
 msgid "Delete option {0}"
 msgstr "विकल्प {0} मेटाउनुहोस्"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "{0} मा भएका प्रतिलिपिहरू मेटाउने?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "यो कार्यक्रम मेटाउनुहोस्"
@@ -1194,11 +1177,6 @@ msgstr "पुरानो सर्भरमा आफ्नो खाता �
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "मेटाइयो"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} प्रतिलिपिहरू मेटाइए"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1293,6 +1271,7 @@ msgstr "डाउनलोड गर्नुहोस्"
 msgid "Download failed"
 msgstr "डाउनलोड असफल भयो"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "नक्कली"
@@ -1468,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "खाता जडान गर्न असफल"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1482,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "क्यालेन्डर सिर्जना गर्न असफल"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "लिङ्क सिर्जना गर्न असफल"
 
@@ -1824,10 +1805,6 @@ msgstr "यसका कार्यक्रमहरू मूल क्या
 msgid "Just now"
 msgstr "भर्खरै"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "राख्नुहोस्"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "किबोर्ड सर्टकटहरू"
@@ -1863,10 +1840,6 @@ msgstr "अक्षर, अङ्क, खाली ठाउँ, योजक �
 msgid "Light"
 msgstr "उज्यालो"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "लिङ्क"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
 msgid "Link"
@@ -1876,6 +1849,7 @@ msgstr "लिङ्क गर्नुहोस्"
 msgid "Linked"
 msgstr "लिङ्क गरिएको"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "लिङ्कहरू"
@@ -2014,10 +1988,6 @@ msgstr "यो कार्यक्रम सार्नुहोस्"
 msgid "Moved"
 msgstr "सारियो"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} सारियो"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2114,6 +2084,10 @@ msgstr "अर्को महिना"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "अर्को वर्ष"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "होइन"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2420,6 +2394,10 @@ msgstr "कृपया केही बेर पर्खनुहोस् �
 msgid "Poll now"
 msgstr "अहिले जाँच्नुहोस्"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "फिडमा पोस्ट गर्नुहोस्"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "पोस्टहरू"
@@ -2471,16 +2449,6 @@ msgstr "प्रोम्प्ट बचत गरियो"
 msgid "Properties"
 msgstr "गुणहरू"
 
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "यहाँ प्रकाशित गर्नुहोस्"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "{0} मा प्रकाशित गर्नुहोस्"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
 msgstr "प्रकाशित क्यालेन्डर ठेगाना (पढ्ने मात्र)"
@@ -2526,6 +2494,7 @@ msgstr "लग इनमा रिडाइरेक्ट गर्दै।"
 msgid "Reduce interest"
 msgstr "रुचि घटाउनुहोस्"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "सम्बन्धित"
@@ -2657,6 +2626,7 @@ msgstr "दोहोर्‍याउने"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "दोहोरिन्छ"
 
@@ -2881,6 +2851,10 @@ msgstr "फेरि पठाउनुहोस्"
 msgid "Send email"
 msgstr "इमेल पठाउनुहोस्"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "च्याटमा पठाउनुहोस्"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2916,12 +2890,14 @@ msgstr "उत्पत्ति र गन्तव्य सेट गर्�
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "सेटिङहरू"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "साझा गर्नुहोस्"
 
@@ -3261,6 +3237,10 @@ msgstr "अत्यधिक अनुरोधहरू"
 msgid "Top"
 msgstr "शीर्ष"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "माथिल्लो तह"
+
 #: src/features/calendar/components/location-button.tsx
 msgid "Track flight"
 msgstr "उडान ट्र्याक गर्नुहोस्"
@@ -3331,6 +3311,11 @@ msgid "United States"
 msgstr "संयुक्त राज्य अमेरिका"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3501,6 +3486,10 @@ msgstr "वर्ष"
 #: src/features/calendar/editor.tsx
 msgid "Yearly"
 msgstr "वार्षिक"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "हो"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

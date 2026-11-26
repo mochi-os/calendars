@@ -142,8 +142,23 @@ describe('a click on an occurrence', () => {
       mode: 'edit',
       event: 'e1',
       start,
+      occurrence: start,
     })
     expect(screen.queryByTestId('summary')).toBeNull()
+  })
+
+  it('opens a moved occurrence at the one its override replaces, where the listing names it', () => {
+    listed.instance = occurrence({
+      exception: true,
+      occurrence: start - 86_400,
+    })
+    show()
+    expect(setEditing).toHaveBeenCalledWith({
+      mode: 'edit',
+      event: 'e1',
+      start,
+      occurrence: start - 86_400,
+    })
   })
 
   it('opens a read-only occurrence in its read-only panel, offering only a copy', () => {

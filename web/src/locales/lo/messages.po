@@ -33,6 +33,7 @@ msgstr "(ຈາກ {0})"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(ບໍ່ມີຊື່)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, other {ນຳເຂົ້າ {imported} ເຫດການ�
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, other {{skipped} ເຫດການມີຢູ່ໃນປະຕິທິນແລ້ວ}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# ສຳເນົາ} other {# ສຳເນົາ}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day} {from} ຫາ {to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "{from} ຫາ {to}"
 
@@ -376,10 +374,6 @@ msgstr "ອະນຸຍາດການເຂົ້າເຖິງປະຕິທ
 msgid "Allow sort by"
 msgstr "ອະນຸຍາດການຈັດລຽງຕາມ"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "ເຜີຍແຜ່ໄປທີ່ດ້ວຍ"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "ເກີດຂໍ້ຜິດພາດ"
@@ -529,6 +523,7 @@ msgstr "ບໍ່ສະແດງໄຟລ໌ຖານສອງ"
 msgid "Block {name}"
 msgstr "ບລັອກ {name}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -539,6 +534,7 @@ msgstr "ຖືກບລັອກໂດຍ"
 msgid "Blocked navigation to untrusted link"
 msgstr "ບລັອກການນຳທາງໄປຫາລິ້ງທີ່ບໍ່ເຊື່ອຖື"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "ບລັອກ"
@@ -710,6 +706,10 @@ msgstr "ປ່ຽນແລ້ວ"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "ປ່ຽນ {field} ແລ້ວ"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "ປ່ຽນຄລາສແລ້ວ"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -935,14 +935,10 @@ msgid "Copied"
 msgstr "ສຳເນົາແລ້ວ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "ສຳເນົາໄປຄລິບບອດແລ້ວ"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "ສຳເນົາທີ່ເຜີຍແຜ່ຢູ່ທີ່ນັ້ນ: {0}. ພວກມັນຈະຍັງຢູ່ ເວັ້ນເສຍແຕ່ທ່ານຈະລົບອອກ."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -964,22 +960,18 @@ msgstr "ສຳເນົາ"
 msgid "Copy calendar address"
 msgstr "ສຳເນົາທີ່ຢູ່ປະຕິທິນ"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "ສຳເນົາລິ້ງ"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "ສຳເນົາເຫດການນີ້"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "ບໍ່ສາມາດລົບສຳເນົາໄດ້"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "ບໍ່ສາມາດໂຫລດເອກະສານນີ້ໄດ້. ກະລຸນາລອງອີກຄັ້ງໃນພາຍຫຼັງ."
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "ບໍ່ສາມາດບັນທຶກບັນຊີໄດ້"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1138,10 +1130,6 @@ msgstr "ລົບຖັນ"
 msgid "Delete comment"
 msgstr "ລົບຄຳເຫັນ"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "ລົບສຳເນົາ"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "ລຶບອຸປະກອນ"
@@ -1174,11 +1162,6 @@ msgstr "ລົບຕົວເລືອກ"
 msgid "Delete option {0}"
 msgstr "ລົບຕົວເລືອກ {0}"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "ລົບສຳເນົາໃນ {0} ບໍ?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "ລຶບເຫດການນີ້"
@@ -1194,11 +1177,6 @@ msgstr "ລຶບບັນຊີຂອງທ່ານໃນເຊີຟເວີ
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "ລຶບແລ້ວ"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "ລົບ {0} ສຳເນົາແລ້ວ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1293,6 +1271,7 @@ msgstr "ດາວໂຫຼດ"
 msgid "Download failed"
 msgstr "ດາວໂຫຼດບໍ່ສຳເລັດ"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "ຊ້ຳກັນ"
@@ -1468,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "ເຊື່ອມຕໍ່ບັນຊີລົ້ມເຫຼວ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1482,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "ສ້າງປະຕິທິນລົ້ມເຫຼວ"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "ສ້າງລິ້ງລົ້ມເຫຼວ"
 
@@ -1824,10 +1805,6 @@ msgstr "ເຫດການຂອງປະຕິທິນນີ້ຍັງຄົ
 msgid "Just now"
 msgstr "ຫາກໍ່ດຽວນີ້"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "ເກັບໄວ້"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "ປຸ່ມລັດແປ້ນພິມ"
@@ -1863,10 +1840,6 @@ msgstr "ໃຊ້ໄດ້ສະເພາະຕົວອັກສອນ ຕົ�
 msgid "Light"
 msgstr "ສະຫວ່າງ"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "ລິ້ງ"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
 msgid "Link"
@@ -1876,6 +1849,7 @@ msgstr "ເຊື່ອມຕໍ່"
 msgid "Linked"
 msgstr "ເຊື່ອມຕໍ່ແລ້ວ"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "ລິ້ງ"
@@ -2014,10 +1988,6 @@ msgstr "ຍ້າຍເຫດການນີ້"
 msgid "Moved"
 msgstr "ຍ້າຍແລ້ວ"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "ຍ້າຍ {field} ແລ້ວ"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2114,6 +2084,10 @@ msgstr "ເດືອນໜ້າ"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "ປີໜ້າ"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "ບໍ່"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2420,6 +2394,10 @@ msgstr "ກະລຸນາລໍຖ້າຈັກໜ້ອຍ ແລ້ວລ�
 msgid "Poll now"
 msgstr "ດຶງຂໍ້ມູນດຽວນີ້"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "ໂພສໄປທີ່ຟີດ"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "ໂພສ"
@@ -2471,16 +2449,6 @@ msgstr "ບັນທຶກພຣອມທ໌ແລ້ວ"
 msgid "Properties"
 msgstr "ຄຸນສົມບັດ"
 
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "ເຜີຍແຜ່ໄປທີ່"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "ເຜີຍແຜ່ໄປທີ່ {0}"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
 msgstr "ທີ່ຢູ່ປະຕິທິນທີ່ເຜີຍແຜ່ (ອ່ານຢ່າງດຽວ)"
@@ -2526,6 +2494,7 @@ msgstr "ກຳລັງປ່ຽນເສັ້ນທາງໄປຫາການ
 msgid "Reduce interest"
 msgstr "ຫຼຸດຄວາມສົນໃຈ"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "ກ່ຽວຂ້ອງ"
@@ -2657,6 +2626,7 @@ msgstr "ການເຮັດຊ້ຳ"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "ເຮັດຊ້ຳ"
 
@@ -2881,6 +2851,10 @@ msgstr "ສົ່ງອີກຄັ້ງ"
 msgid "Send email"
 msgstr "ສົ່ງອີເມວ"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "ສົ່ງໃນການສົນທະນາ"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2916,12 +2890,14 @@ msgstr "ຕັ້ງຕົ້ນທາງແລະປາຍທາງ"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "ການຕັ້ງຄ່າ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "ແບ່ງປັນ"
 
@@ -3261,6 +3237,10 @@ msgstr "ມີຄຳຮ້ອງຂໍຫຼາຍເກີນໄປ"
 msgid "Top"
 msgstr "ຍອດນິຍົມ"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "ລະດັບເທິງສຸດ"
+
 #: src/features/calendar/components/location-button.tsx
 msgid "Track flight"
 msgstr "ຕິດຕາມຖ້ຽວບິນ"
@@ -3331,6 +3311,11 @@ msgid "United States"
 msgstr "ສະຫະລັດອາເມລິກາ"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3501,6 +3486,10 @@ msgstr "ປີ"
 #: src/features/calendar/editor.tsx
 msgid "Yearly"
 msgstr "ລາຍປີ"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "ແມ່ນ"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

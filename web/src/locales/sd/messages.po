@@ -33,6 +33,7 @@ msgstr "({0} کان)"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(بي عنوان)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {{imported} واقعو درآمد ٿيو} other {{import
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped} واقعو اڳ ۾ ئي ڪئلينڊر ۾ آهي} other {{skipped} واقعا اڳ ۾ ئي ڪئلينڊر ۾ آهن}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# ڪاپي} other {# ڪاپيون}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}، {from} کان {to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "{from} کان {to}"
 
@@ -376,10 +374,6 @@ msgstr "ڪئلينڊر رسائي جي اجازت ڏيو"
 msgid "Allow sort by"
 msgstr "ترتيب جي اجازت ڏيو"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "هتي به شايع ڪريو"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "هڪ خرابي پيش آئي"
@@ -529,6 +523,7 @@ msgstr "بائنري فائل نه ڏيکاري وئي"
 msgid "Block {name}"
 msgstr "{name} کي بلاڪ ڪريو"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -539,6 +534,7 @@ msgstr "بلاڪ ڪندڙ"
 msgid "Blocked navigation to untrusted link"
 msgstr "غير قابل اعتماد لنڪ ڏانهن ناقابل اعتماد ناقابل تشريح روڪي"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "بلاڪ"
@@ -710,6 +706,10 @@ msgstr "تبديل ٿيو"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} تبديل ٿيو"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "ڪلاس تبديل ٿيو"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -935,14 +935,10 @@ msgid "Copied"
 msgstr "ڪاپي ٿيو"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "ڪلپ بورڊ تي ڪاپي ٿيو"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "اتي شايع ٿيل ڪاپيون: {0}. اهي تيستائين رهنديون جيستائين اوهان انهن کي ختم نه ڪريو."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -964,22 +960,18 @@ msgstr "ڪاپي ڪريو"
 msgid "Copy calendar address"
 msgstr "ڪئلينڊر جو پتو ڪاپي ڪريو"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "لنڪ ڪاپي ڪريو"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "هي واقعو ڪاپي ڪريو"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "ڪاپيون ختم نه ٿي سگهيون"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "هي دستاويز لوڊ نه ٿي سگهيو. مهرباني ڪري بعد ۾ ٻيهر ڪوشش ڪريو."
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "اڪائونٽس محفوظ نه ٿي سگهيا"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1138,10 +1130,6 @@ msgstr "ڪالم ختم ڪريو"
 msgid "Delete comment"
 msgstr "تبصرو ختم ڪريو"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "ڪاپيون ختم ڪريو"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "ڊوائيس ختم ڪريو"
@@ -1174,11 +1162,6 @@ msgstr "اختيار ختم ڪريو"
 msgid "Delete option {0}"
 msgstr "اختيار {0} ختم ڪريو"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "{0} تي ڪاپيون ختم ڪريو؟"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "هي واقعو ختم ڪريو"
@@ -1194,11 +1177,6 @@ msgstr "پراڻي سرور تي پنهنجو اڪائونٽ ختم ڪريو"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "ختم ڪيو ويو"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} ڪاپيون ختم ڪيون ويون"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1293,6 +1271,7 @@ msgstr "ڊائون لوڊ"
 msgid "Download failed"
 msgstr "ڊائون لوڊ ناڪام ٿيو"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "ڊپليڪيٽ"
@@ -1468,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "اڪائونٽ ڳنڍڻ ۾ ناڪام"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1482,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "ڪئلينڊر ٺاهڻ ۾ ناڪام"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "لنڪ ٺاهڻ ۾ ناڪام"
 
@@ -1824,10 +1805,6 @@ msgstr "ان جا واقعا اصل ڪئلينڊر ۾ رهندا."
 msgid "Just now"
 msgstr "هينئر ئي"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "رکو"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "ڪيبورڊ شارٽ ڪٽَ"
@@ -1863,10 +1840,6 @@ msgstr "رڳو اکر، انگ، خالي جايون، ڊيش ۽ ترڇيون ل
 msgid "Light"
 msgstr "روشن"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "لنڪ"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
 msgid "Link"
@@ -1876,6 +1849,7 @@ msgstr "ڳنڍيو"
 msgid "Linked"
 msgstr "ڳنڍيل"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "لنڪس"
@@ -2014,10 +1988,6 @@ msgstr "هي واقعو منتقل ڪريو"
 msgid "Moved"
 msgstr "منتقل ٿيو"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} منتقل ٿيو"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2114,6 +2084,10 @@ msgstr "ايندڙ مهينو"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "ايندڙ سال"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "نه"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2420,6 +2394,10 @@ msgstr "مهرباني ڪري ٿورو انتظار ڪريو ۽ ٻيهر ڪوش�
 msgid "Poll now"
 msgstr "هينئر جانچيو"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "فيڊ تي پوسٽ ڪريو"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "پوسٽون"
@@ -2471,16 +2449,6 @@ msgstr "پرامپٽ محفوظ ٿيو"
 msgid "Properties"
 msgstr "خاصيتون"
 
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "شايع ڪرڻ جا هنڌ"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "{0} تي شايع ڪريو"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
 msgstr "شايع ٿيل ڪئلينڊر پتو (صرف پڙهڻ)"
@@ -2526,6 +2494,7 @@ msgstr "لاگ ان ڏانهن ريڊائريڪٽ ٿي رهيو آهي."
 msgid "Reduce interest"
 msgstr "دلچسپي گهٽايو"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "تعلق رکي ٿو"
@@ -2657,6 +2626,7 @@ msgstr "ورجاءُ"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "ورجائي ٿو"
 
@@ -2881,6 +2851,10 @@ msgstr "ٻيهر موڪليو"
 msgid "Send email"
 msgstr "اي ميل موڪليو"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "چيٽ ۾ موڪليو"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2916,12 +2890,14 @@ msgstr "اصل ۽ منزل مقرر ڪريو"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "سيٽنگون"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "شيئر ڪريو"
 
@@ -3261,6 +3237,10 @@ msgstr "تمام گهڻيون درخواستون"
 msgid "Top"
 msgstr "بهترين"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "مٿين سطح"
+
 #: src/features/calendar/components/location-button.tsx
 msgid "Track flight"
 msgstr "اڏام کي ٽريڪ ڪريو"
@@ -3331,6 +3311,11 @@ msgid "United States"
 msgstr "آمريڪا"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3501,6 +3486,10 @@ msgstr "سال"
 #: src/features/calendar/editor.tsx
 msgid "Yearly"
 msgstr "ساليانو"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "ها"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

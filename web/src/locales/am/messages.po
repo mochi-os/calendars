@@ -33,6 +33,7 @@ msgstr "(ከ{0})"
 
 #: ../../../lib/web/src/components/calendar/event-title.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
+#: src/lib/event-words.ts
 msgid "(No title)"
 msgstr "(ርዕስ የለም)"
 
@@ -66,11 +67,6 @@ msgstr "{0, plural, one {{imported} ክስተት ገብቷል} other {{imported}
 #: src/features/calendar/dialogs/import-dialog.tsx
 msgid "{0, plural, one {{skipped} event already in the calendar} other {{skipped} events already in the calendar}}"
 msgstr "{0, plural, one {{skipped} ክስተት አስቀድሞ በቀን መቁጠሪያው ውስጥ አለ} other {{skipped} ክስተቶች አስቀድመው በቀን መቁጠሪያው ውስጥ አሉ}}"
-
-#. placeholder {0}: data.copies[account.id]
-#: src/features/calendar/components/publishing.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# ቅጂ} other {# ቅጂዎች}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -124,6 +120,7 @@ msgstr "{date} {weekday}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, ከ{from} እስከ {to}"
 
@@ -147,6 +144,7 @@ msgstr "{from} – {to}"
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 #: src/features/calendar/components/event-summary.tsx
+#: src/lib/event-words.ts
 msgid "{from} to {to}"
 msgstr "ከ{from} እስከ {to}"
 
@@ -376,10 +374,6 @@ msgstr "የቀን መቁጠሪያ መዳረሻ ይፍቀዱ"
 msgid "Allow sort by"
 msgstr "ደርድር በ ፍቀድ"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Also post to"
-msgstr "በተጨማሪ የሚታተምበት"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "ስህተት ተከስቷል"
@@ -529,6 +523,7 @@ msgstr "ሁለትዮሽ ፋይል አይታይም"
 msgid "Block {name}"
 msgstr "{name}ን አግድ"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -539,6 +534,7 @@ msgstr "የታገደው በ"
 msgid "Blocked navigation to untrusted link"
 msgstr "ወደማይታመን አገናኝ ማሰስ ተከልክሏል"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "ይገድባል"
@@ -710,6 +706,10 @@ msgstr "ተቀይሯል"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} ተቀይሯል"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "ክፍል ተቀይሯል"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -935,14 +935,10 @@ msgid "Copied"
 msgstr "ተቀድቷል"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "ወደ ቅንጥብ ሰሌዳ ተቀድቷል"
-
-#. placeholder {0}: kept.count
-#: src/features/calendar/components/publishing.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "በዚያ የታተሙ ቅጂዎች፦ {0}። ካልሰረዟቸው በስተቀር ይቆያሉ።"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -964,22 +960,18 @@ msgstr "ቅዳ"
 msgid "Copy calendar address"
 msgstr "የቀን መቁጠሪያ አድራሻ ቅዳ"
 
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "አገናኝ ቅዳ"
+
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/index.tsx
 msgid "Copy this event"
 msgstr "ይህን ክስተት ቅዳ"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not delete the copies"
-msgstr "ቅጂዎቹን መሰረዝ አልተቻለም"
-
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "ይህን ሰነድ መጫን አልተቻለም። እባክዎ በኋላ እንደገና ይሞክሩ።"
-
-#: src/features/calendar/components/publishing.tsx
-msgid "Could not save the accounts"
-msgstr "መለያዎቹን ማስቀመጥ አልተቻለም"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1138,10 +1130,6 @@ msgstr "ዓምድ ሰርዝ"
 msgid "Delete comment"
 msgstr "አስተያየት ሰርዝ"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete copies"
-msgstr "ቅጂዎችን ሰርዝ"
-
 #: src/features/calendar/dialogs/connect-dialog.tsx
 msgid "Delete device"
 msgstr "መሳሪያ ሰርዝ"
@@ -1174,11 +1162,6 @@ msgstr "አማራጭ ሰርዝ"
 msgid "Delete option {0}"
 msgstr "አማራጭ {0} ሰርዝ"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Delete the copies on {0}?"
-msgstr "በ{0} ላይ ያሉት ቅጂዎች ይሰረዙ?"
-
 #: src/features/calendar/components/delete-event-dialog.tsx
 msgid "Delete this event"
 msgstr "ይህን ክስተት ሰርዝ"
@@ -1194,11 +1177,6 @@ msgstr "በድሮ ሰርቨር ላይ ያለ መለያህን ሰርዝ"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "ተሰርዟል"
-
-#. placeholder {0}: answer.deleted
-#: src/features/calendar/components/publishing.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} ቅጂዎች ተሰርዘዋል"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1293,6 +1271,7 @@ msgstr "አውርድ"
 msgid "Download failed"
 msgstr "ማውረድ አልተሳካም"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "ይባዛል"
@@ -1468,6 +1447,7 @@ msgid "Failed to connect the account"
 msgstr "መለያውን ማገናኘት አልተሳካም"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 msgid "Failed to copy"
@@ -1482,7 +1462,8 @@ msgid "Failed to create calendar"
 msgstr "የቀን መቁጠሪያ መፍጠር አልተሳካም"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "አገናኝ መፍጠር አልተሳካም"
 
@@ -1824,10 +1805,6 @@ msgstr "ክስተቶቹ በመጀመሪያው የቀን መቁጠሪያ ውስ�
 msgid "Just now"
 msgstr "አሁን"
 
-#: src/features/calendar/components/publishing.tsx
-msgid "Keep"
-msgstr "አቆይ"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "የቁልፍ ሰሌዳ አቋራጮች"
@@ -1863,10 +1840,6 @@ msgstr "ፊደላት፣ ቁጥሮች፣ ክፍተቶች፣ ሰረዞች እና �
 msgid "Light"
 msgstr "ብርሃን"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "አገናኝ"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgctxt "verb"
 msgid "Link"
@@ -1876,6 +1849,7 @@ msgstr "ያገናኙ"
 msgid "Linked"
 msgstr "ተገናኝቷል"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "አገናኞች"
@@ -2014,10 +1988,6 @@ msgstr "ይህን ክስተት አንቀሳቅስ"
 msgid "Moved"
 msgstr "ተንቀሳቅሷል"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} ተንቀሳቅሷል"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2114,6 +2084,10 @@ msgstr "ቀጣይ ወር"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "ቀጣይ ዓመት"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "አይ"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2420,6 +2394,10 @@ msgstr "እባክዎ ትንሽ ይጠብቁና እንደገና ይሞክሩ።"
 msgid "Poll now"
 msgstr "አሁን ፈትሽ"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "ወደ ፊድ ለጥፍ"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "ልጥፎች"
@@ -2471,16 +2449,6 @@ msgstr "ጥያቄ ተቀምጧል"
 msgid "Properties"
 msgstr "ባህሪያት"
 
-#: src/features/calendar/components/publishing.tsx
-#: src/features/calendar/settings.tsx
-msgid "Publish to"
-msgstr "የሚታተምበት"
-
-#. placeholder {0}: account.identifier
-#: src/features/calendar/components/publishing.tsx
-msgid "Publish to {0}"
-msgstr "ወደ {0} አትም"
-
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Published calendar address (read-only)"
 msgstr "የታተመ የቀን መቁጠሪያ አድራሻ (ለማንበብ ብቻ)"
@@ -2526,6 +2494,7 @@ msgstr "ወደ መግቢያ በማዘዋወር ላይ።"
 msgid "Reduce interest"
 msgstr "ፍላጎትን ቀንስ"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "ይዛመዳል"
@@ -2657,6 +2626,7 @@ msgstr "ድግግሞሽ"
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: src/features/calendar/components/agenda.tsx
+#: src/lib/event-words.ts
 msgid "Repeats"
 msgstr "ይደገማል"
 
@@ -2881,6 +2851,10 @@ msgstr "እንደገና ላክ"
 msgid "Send email"
 msgstr "ኢሜይል ላክ"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "በውይይት ውስጥ ላክ"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -2916,12 +2890,14 @@ msgstr "መነሻ እና መድረሻ ያዘጋጁ"
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/components/layout/calendars-layout.tsx
-#: src/features/calendar/settings.tsx
 msgid "Settings"
 msgstr "ቅንብሮች"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: src/features/calendar/components/share-event.tsx
+#: src/features/calendar/components/share-event.tsx
 msgid "Share"
 msgstr "አጋራ"
 
@@ -3261,6 +3237,10 @@ msgstr "በጣም ብዙ ጥያቄዎች"
 msgid "Top"
 msgstr "ምርጥ"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "ላይኛው ደረጃ"
+
 #: src/features/calendar/components/location-button.tsx
 msgid "Track flight"
 msgstr "በረራን ተከታተል"
@@ -3331,6 +3311,11 @@ msgid "United States"
 msgstr "ዩናይትድ ስቴትስ"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3501,6 +3486,10 @@ msgstr "ዓመት"
 #: src/features/calendar/editor.tsx
 msgid "Yearly"
 msgstr "ዓመታዊ"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "አዎ"
 
 #: ../../../lib/web/src/features/errors/general-error.tsx
 msgid "You do not have access to this section."

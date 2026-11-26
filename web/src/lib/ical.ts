@@ -57,6 +57,12 @@ export interface EventDraft {
    * 13:00 America/New_York; most events have the same zone at both ends.
    */
   zone: { start: string; finish: string }
+  /**
+   * The zone a floating event, one whose times name no zone, was read in: an
+   * end still in it is written floating again, and one moved to another zone
+   * is pinned there. Left out for any other event.
+   */
+  floating?: string
   location: string
   /** Optional event-specific colour; blank uses the calendar colour. */
   colour?: string
@@ -172,6 +178,26 @@ function dateTimeValue(day: string, minutes: number): string {
   return `${dateValue(day)}T${pad(hour)}${pad(minutes % 60)}00`
 }
 
+/**
+ * A floating DATE-TIME value, as the clock reads at `seconds` in `timezone`:
+ * 20260916T095959. Offsets from UTC are whole minutes, so the seconds need no
+ * zone.
+ */
+function floatingValue(seconds: number, timezone: string): string {
+  const date = new Date(seconds * 1000)
+  const minutes = zonedMinutes(date, timezone)
+  return `${dateValue(zonedDay(date, timezone))}T${pad(Math.floor(minutes / 60))}${pad(minutes % 60)}${pad(((seconds % 60) + 60) % 60)}`
+}
+
+/** Whether a property is a floating DATE-TIME: no zone, not in UTC and not a whole day. */
+function isFloating(item: Property | undefined): boolean {
+  if (!item || !item.value) return false
+  const value = item.value.trim()
+  return (
+    !item.params?.TZID?.[0] && !/^\d{8}$/.test(value) && !value.endsWith('Z')
+  )
+}
+
 /** A UTC DATE-TIME value: 20260916T080000Z. */
 export function utcValue(seconds: number): string {
   const date = new Date(seconds * 1000)
@@ -265,14 +291,16 @@ export function expressible(rule: string): boolean {
 
 /**
  * An RRULE value from the editor's repeat settings: the rule as it was read
- * while the settings are untouched, else one built from them.
+ * while the settings are untouched, else one built from them. A `floating`
+ * series ends floating, as its start is.
  */
 export function repeatRule(
   repeat: Repeat,
   timezone: string,
-  allday = false
+  allday = false,
+  floating = false
 ): string {
-  if (repeat.rule) return keptRule(repeat, timezone, allday)
+  if (repeat.rule) return keptRule(repeat, timezone, allday, floating)
   if (repeat.frequency === 'never') return ''
   const parts = [`FREQ=${repeat.frequency.toUpperCase()}`]
   if (repeat.interval > 1) parts.push(`INTERVAL=${repeat.interval}`)
@@ -283,7 +311,7 @@ export function repeatRule(
     parts.push(`BYDAY=${days.join(',')}`)
   }
   if (repeat.ending === 'until' && repeat.until) {
-    parts.push(`UNTIL=${untilValue(repeat.until, timezone, allday)}`)
+    parts.push(`UNTIL=${untilValue(repeat.until, timezone, allday, floating)}`)
   } else if (repeat.ending === 'count') {
     parts.push(`COUNT=${Math.max(1, repeat.count)}`)
   }
@@ -293,12 +321,18 @@ export function repeatRule(
 /**
  * An end on `day`, which takes in the whole of it, in the form the series'
  * start takes, as UNTIL must: the date itself for a whole-day series, else
- * the last second of the day in `timezone`, in UTC.
+ * the last second of the day in `timezone`, in UTC, or as the clock reads
+ * then for a floating series.
  */
-function untilValue(day: string, timezone: string, allday: boolean): string {
-  return allday
-    ? dateValue(day)
-    : utcValue(timestampAt(day, 1440, timezone) - 1)
+function untilValue(
+  day: string,
+  timezone: string,
+  allday: boolean,
+  floating = false
+): string {
+  if (allday) return dateValue(day)
+  if (floating) return `${dateValue(day)}T235959`
+  return utcValue(timestampAt(day, 1440, timezone) - 1)
 }
 
 /**
@@ -306,13 +340,18 @@ function untilValue(day: string, timezone: string, allday: boolean): string {
  * the series has turned all day or back, so a date never ends a timed series
  * nor a time a whole-day one.
  */
-function keptRule(repeat: Repeat, timezone: string, allday: boolean): string {
+function keptRule(
+  repeat: Repeat,
+  timezone: string,
+  allday: boolean,
+  floating: boolean
+): string {
   const until = /(^|;)UNTIL=([^;]*)/i.exec(repeat.rule)
   if (!until || !repeat.until) return repeat.rule
   if (/^\d{8}$/.test(until[2].trim()) === allday) return repeat.rule
   return repeat.rule.replace(
     until[0],
-    `${until[1]}UNTIL=${untilValue(repeat.until, timezone, allday)}`
+    `${until[1]}UNTIL=${untilValue(repeat.until, timezone, allday, floating)}`
   )
 }
 
@@ -483,6 +522,11 @@ export function draftInstants(draft: EventDraft): {
 
 // --- Draft to components ---
 
+/** Whether an end still in `zone` floats: the draft's times were read floating there. */
+function floats(draft: EventDraft, zone: string): boolean {
+  return Boolean(draft.floating) && draft.floating === zone
+}
+
 function startProperty(draft: EventDraft): Property {
   if (draft.allday) {
     return {
@@ -493,7 +537,7 @@ function startProperty(draft: EventDraft): Property {
   }
   return {
     name: 'DTSTART',
-    params: { TZID: [draft.zone.start] },
+    params: floats(draft, draft.zone.start) ? {} : { TZID: [draft.zone.start] },
     value: dateTimeValue(draft.start, draft.startTime),
   }
 }
@@ -509,15 +553,20 @@ function finishProperty(draft: EventDraft): Property {
   }
   return {
     name: 'DTEND',
-    params: { TZID: [draft.zone.finish] },
+    params: floats(draft, draft.zone.finish)
+      ? {}
+      : { TZID: [draft.zone.finish] },
     value: dateTimeValue(draft.finish, draft.finishTime),
   }
 }
 
 /**
  * The VEVENT an editor draft describes. Properties the editor does not own are
- * carried over from `previous`, as are that component's own sub-components
- * other than the alarms the reminder setting can say, which it replaces.
+ * carried over from `previous`, as are that component's own sub-components.
+ * Its alarms are paired with the draft's reminders: one the reminder setting
+ * cannot say is kept, and so is each one it can whose reminder the draft
+ * still has, action, description and all; a reminder no alarm holds is a new
+ * one.
  */
 export function draftComponent(
   draft: EventDraft,
@@ -559,22 +608,59 @@ export function draftComponent(
   if (description) {
     properties.push({ name: 'DESCRIPTION', params: {}, value: description })
   }
-  const rule = repeatRule(draft.repeat, draft.zone.start, draft.allday)
+  const rule = repeatRule(
+    draft.repeat,
+    draft.zone.start,
+    draft.allday,
+    floats(draft, draft.zone.start)
+  )
   if (rule) properties.push({ name: 'RRULE', params: {}, value: rule })
 
-  const components = (previous?.components ?? []).filter(
-    (item) =>
-      item.name !== 'VALARM' ||
-      (property(item, 'TRIGGER') !== undefined && alarmMinutes(item) === null)
-  )
-  for (const minutes of new Set(draft.reminders)) {
-    components.push(alarm(minutes, draft.title))
-  }
+  const components = [
+    ...(previous?.components ?? []).filter((item) => item.name !== 'VALARM'),
+    ...pairedAlarms(
+      (previous?.components ?? []).filter((item) => item.name === 'VALARM'),
+      draft.reminders,
+      draft.title
+    ),
+  ]
   return {
     name: 'VEVENT',
     properties: [...properties, ...kept],
     components,
   }
+}
+
+/**
+ * The alarms an event holds once its reminders are `reminders`, over the
+ * `held` alarms it had. One with no trigger goes; one the reminder setting
+ * cannot say is kept as it is. Each one it can is kept whole while the
+ * reminders still hold its minutes, or dropped; the form shows alarms at the
+ * same minutes as one reminder, so a reminder kept keeps each of them. A
+ * reminder no alarm holds becomes a new one, described by `summary`.
+ */
+function pairedAlarms(
+  held: Component[],
+  reminders: number[],
+  summary: string
+): Component[] {
+  const wanted = new Set(reminders)
+  const out: Component[] = []
+  const covered = new Set<number>()
+  for (const item of held) {
+    if (!property(item, 'TRIGGER')) continue
+    const minutes = alarmMinutes(item)
+    if (minutes === null) {
+      out.push(item)
+    } else if (wanted.has(minutes)) {
+      out.push(item)
+      covered.add(minutes)
+    }
+  }
+  for (const minutes of wanted) {
+    if (!covered.has(minutes)) out.push(alarm(minutes, summary))
+  }
+  return out
 }
 
 /**
@@ -643,6 +729,12 @@ export function componentDraft(
     ),
   ]
 
+  // A floating event's times are read in the user's zone, and are written
+  // back floating while they stay in it.
+  const floating = isFloating(property(component, 'DTSTART'))
+    ? { floating: timezone }
+    : {}
+
   return {
     title: propertyValue(component, 'SUMMARY'),
     calendar,
@@ -652,6 +744,7 @@ export function componentDraft(
     finish: zonedDay(new Date(finishSeconds * 1000), finishZone),
     finishTime: zonedMinutes(new Date(finishSeconds * 1000), finishZone),
     zone: { start: zone, finish: finishZone },
+    ...floating,
     location: propertyValue(component, 'LOCATION'),
     colour: propertyValue(component, 'COLOR'),
     url: propertyValue(component, 'URL'),
@@ -699,8 +792,36 @@ export function overrideComponent(
 }
 
 /**
+ * The occurrence of its series a listed instance is, as the listing gives a
+ * start: an override is listed at its own start, which "This event" may have
+ * moved, and names the occurrence it replaces in `occurrence`. A core that
+ * predates the field lists an override only where it now falls: the override
+ * starting there names it by its RECURRENCE-ID.
+ */
+export function occurrenceStart(
+  components: Component[],
+  instance: { start: number; exception?: boolean; occurrence?: number },
+  timezone: string
+): number {
+  if (instance.occurrence !== undefined) return instance.occurrence
+  if (!instance.exception) return instance.start
+  const moved = components.find(
+    (item) =>
+      item.name === 'VEVENT' &&
+      property(item, 'RECURRENCE-ID') &&
+      propertyInstant(property(item, 'DTSTART'), timezone)?.seconds ===
+        instance.start
+  )
+  const id = moved
+    ? propertyInstant(property(moved, 'RECURRENCE-ID'), timezone)
+    : null
+  return id?.seconds ?? instance.start
+}
+
+/**
  * A RECURRENCE-ID naming the occurrence that starts at `start`, in the form
- * the master's own DTSTART uses so the two describe the same instant.
+ * the master's own DTSTART uses so the two describe the same instant: a
+ * floating series' as the clock reads in `timezone`, which it is read in.
  */
 function recurrenceIdentifier(
   master: Component,
@@ -714,6 +835,13 @@ function recurrenceIdentifier(
       name: 'RECURRENCE-ID',
       params: { VALUE: ['DATE'] },
       value: dateValue(zonedDay(new Date(start * 1000), zone || timezone)),
+    }
+  }
+  if (isFloating(dtstart)) {
+    return {
+      name: 'RECURRENCE-ID',
+      params: {},
+      value: floatingValue(start, timezone),
     }
   }
   if (zone) {
@@ -1080,10 +1208,13 @@ export function truncatedSeries(
   const dtstart = property(master, 'DTSTART')!
   const zone = dtstart.params?.TZID?.[0] ?? ''
   // UNTIL is inclusive, and takes the form of DTSTART: the day before for
-  // a whole-day series, otherwise the second before, in UTC.
+  // a whole-day series, otherwise the second before, in UTC, or as the
+  // clock reads for a floating series, whose UNTIL must float too.
   const until = /^\d{8}$/.test(dtstart.value)
     ? dateValue(addDays(zonedDay(new Date(start * 1000), zone || timezone), -1))
-    : utcValue(start - 1)
+    : isFloating(dtstart)
+      ? floatingValue(start - 1, timezone)
+      : utcValue(start - 1)
   const parts = rule.split(';').filter((part) => !/^(UNTIL|COUNT)=/i.test(part))
   parts.push(`UNTIL=${until}`)
   const { before } = cutDates(master.properties, start, 0, timezone)

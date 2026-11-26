@@ -41,11 +41,15 @@ const VIEWS: CalendarView[] = ['day', 'week', 'multiweek', 'month', 'list']
 /**
  * What the editor was opened on. A new event's `base` is what closing
  * measures a change against when the draft opens already holding one: a
- * copy carrying a change the original had not saved.
+ * copy carrying a change the original had not saved. An edit's `start` is
+ * where the occurrence opened is listed, and `occurrence` the occurrence of
+ * its series it is, as the listing gives a start: an override's is the one it
+ * replaces. A core that does not name an override's leaves it out, for the
+ * editor to read from the event.
  */
 type Editing =
   | { mode: 'create'; draft: EventDraft; base?: EventDraft }
-  | { mode: 'edit'; event: string; start: number }
+  | { mode: 'edit'; event: string; start: number; occurrence?: number }
 
 interface CalendarContextValue {
   calendars: Calendar[]

@@ -25,6 +25,7 @@ import {
   emptyRepeat,
   masterComponent,
   occurrenceDraft,
+  occurrenceStart,
   overrideComponent,
   splitSeries,
   type EventDraft,
@@ -175,7 +176,10 @@ export function useEventMove({
       const master = masterComponent(event.components)
       if (!master) return
       const zone = format.timezone
-      const override = overrideComponent(event.components, instance.start, zone)
+      // The occurrence dragged, as its series names it: an override's is the
+      // one it replaces, wherever it was moved to.
+      const start = occurrenceStart(event.components, instance, zone)
+      const override = overrideComponent(event.components, start, zone)
       const own = override ?? master
       const target = options.calendar ?? event.calendar
       // The calendar written to shows again, so the event does not vanish
@@ -197,15 +201,13 @@ export function useEventMove({
       // This occurrence and the ones after it: the series is cut there. The
       // first occurrence has nothing before it, so that is the whole series.
       if (scope === 'following' && event.recurring) {
-        const draft = change(
-          occurrenceDraft(master, instance.start, target, zone)
-        )
-        const split = splitSeries(event.components, draft, instance.start, zone)
+        const draft = change(occurrenceDraft(master, start, target, zone))
+        const split = splitSeries(event.components, draft, start, zone)
         if (split) {
           const { event: kept, following } = await splitMutation.mutateAsync({
             event: event.id,
             etag: event.etag,
-            start: instance.start,
+            start,
             components: split.before,
             following: split.after,
             calendar: target,
@@ -233,20 +235,14 @@ export function useEventMove({
           ? componentDraft(master, target, zone)
           : override
             ? componentDraft(override, target, zone)
-            : occurrenceDraft(master, instance.start, target, zone)
+            : occurrenceDraft(master, start, target, zone)
       const draft = change(base)
 
       if (options.copy) {
         // A copy of this occurrence alone, or of the whole series.
         const components =
           scope === 'all' && event.recurring
-            ? editedComponents(
-                event.components,
-                draft,
-                'all',
-                instance.start,
-                zone
-              )
+            ? editedComponents(event.components, draft, 'all', start, zone)
             : [single(draft, own)]
         const { event: created } = await createMutation.mutateAsync({
           calendar: target,
@@ -261,7 +257,7 @@ export function useEventMove({
       if (leavesSeries(event.recurring, scope, event.calendar, options.calendar)) {
         const { created, written } = await moveOccurrence(
           event,
-          instance.start,
+          start,
           draft,
           target,
           zone
@@ -274,7 +270,7 @@ export function useEventMove({
       }
 
       const components = event.recurring
-        ? editedComponents(event.components, draft, scope, instance.start, zone)
+        ? editedComponents(event.components, draft, scope, start, zone)
         : [draftComponent(draft, own)]
       const { event: written } = await updateMutation.mutateAsync({
         event: event.id,

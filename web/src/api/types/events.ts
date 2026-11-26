@@ -57,6 +57,11 @@ export interface Instance {
   recurring: boolean
   /** True when this occurrence is a RECURRENCE-ID override of its series. */
   exception?: boolean
+  /**
+   * On an override, the start of the occurrence it replaces, given as `start`
+   * is; a core that predates the field leaves it out.
+   */
+  occurrence?: number
   /** The occurrence carries a reminder of its own. */
   alarm?: boolean
   /**

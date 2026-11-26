@@ -70,6 +70,7 @@ import {
   emptyRepeat,
   masterComponent,
   nextReminder,
+  occurrenceStart,
   openedDraft,
   savedComponents,
   savedSplit,
@@ -93,8 +94,8 @@ import { useRuleSummary } from '@/hooks/use-rule-summary'
 import { CountInput } from '@/features/calendar/components/count-input'
 import { DeleteEventDialog } from '@/features/calendar/components/delete-event-dialog'
 import { LocationButton } from '@/features/calendar/components/location-button'
-import { PublishSwitches } from '@/features/calendar/components/publishing'
 import { ScopeDialog } from '@/features/calendar/components/scope-dialog'
+import { ShareEvent } from '@/features/calendar/components/share-event'
 
 const WEEKDAY_ANCHOR = '2024-01-07'
 
@@ -131,6 +132,20 @@ export function EventEditor() {
     useEventQuery(editingEvent)
   const event = data?.event
 
+  // The occurrence open, as its series names it: an override's is the one it
+  // replaces, read from the event where the listing did not name it.
+  const occurrence =
+    editing?.mode !== 'edit'
+      ? 0
+      : (editing.occurrence ??
+        (event && event.id === editing.event
+          ? occurrenceStart(
+              event.components,
+              { start: editing.start, exception: true },
+              format.timezone
+            )
+          : editing.start))
+
   const [draft, setDraft] = useState<EventDraft | null>(null)
   const [custom, setCustom] = useState(false)
   // The scope a series' save waits on: for a save, or for the save closing
@@ -142,13 +157,6 @@ export function EventEditor() {
   // Closing with a change that cannot be saved: no title, or an end before
   // the start.
   const [discarding, setDiscarding] = useState(false)
-  // The accounts on other networks a new event goes to, once the writer has
-  // changed them from its calendar's list, with the calendar they were chosen
-  // for: another calendar starts again from its own list.
-  const [publishing, setPublishing] = useState<{
-    calendar: string
-    accounts: string[]
-  } | null>(null)
 
   const createMutation = useCreateEventMutation()
   const updateMutation = useUpdateEventMutation()
@@ -225,7 +233,6 @@ export function EventEditor() {
       stored.current = null
       base.current = null
       setUntitled(false)
-      setPublishing(null)
       setDraft(editing.draft)
       setCustom(customised(editing.draft.repeat))
       return
@@ -240,7 +247,7 @@ export function EventEditor() {
     }
     const opened = openedDraft(
       event.components,
-      editing.start,
+      occurrence,
       event.calendar,
       format.timezone,
       event.recurring
@@ -256,14 +263,15 @@ export function EventEditor() {
     setUntitled(false)
     setDraft(read)
     setCustom(customised(read.repeat))
-  }, [editing, event, format.timezone, timed, dirty])
+  }, [editing, event, occurrence, format.timezone, timed, dirty])
 
   const close = () => setEditing(null)
 
   // The panel goes on as the event a save made or moved, at the occurrence's
-  // new start. Another event is read afresh; the same one keeps the form.
-  const follow = (id: string, start: number) =>
-    setEditing({ mode: 'edit', event: id, start })
+  // new start. Another event is read afresh; the same one keeps the form. An
+  // occurrence "This event" moved goes on as the one its override replaces.
+  const follow = (id: string, start: number, opened = start) =>
+    setEditing({ mode: 'edit', event: id, start, occurrence: opened })
 
   const recurring = Boolean(event?.recurring) && editing?.mode === 'edit'
 
@@ -277,7 +285,7 @@ export function EventEditor() {
     const current = latest.current
     const event = stored.current
     if (!current || !event || editing?.mode !== 'edit') return false
-    const start = editing.start
+    const start = occurrence
     const moved = draftInstants(current).start
     try {
       const master = masterComponent(event.components)
@@ -340,7 +348,13 @@ export function EventEditor() {
       stored.current = result.event
       base.current = JSON.stringify(current)
       reveal(current.calendar)
-      if (moved !== start) follow(event.id, moved)
+      if (moved !== editing.start) {
+        follow(
+          event.id,
+          moved,
+          event.recurring && scope === 'one' ? start : moved
+        )
+      }
       return true
     } catch (error) {
       if ((error as { status?: number })?.status === 412) {
@@ -445,10 +459,6 @@ export function EventEditor() {
       await createMutation.mutateAsync({
         calendar: current.calendar,
         components: [draftComponent(current)],
-        accounts:
-          publishing?.calendar === current.calendar
-            ? publishing.accounts
-            : undefined,
       })
       remember(current)
       reveal(current.calendar)
@@ -471,7 +481,7 @@ export function EventEditor() {
     if (!current || !event || editing?.mode !== 'edit') return
     const plain = copyDraft(
       event.components,
-      editing.start,
+      occurrence,
       current.calendar,
       format.timezone,
       scope
@@ -480,7 +490,7 @@ export function EventEditor() {
       ? formCopy(
           current,
           event.components,
-          editing.start,
+          occurrence,
           format.timezone,
           scope,
           event.recurring
@@ -575,25 +585,6 @@ export function EventEditor() {
             name: calendar.name,
           }))}
         />
-        {editing?.mode === 'create' &&
-          writable.some(
-            (calendar) =>
-              calendar.id === draft.calendar && calendar.kind === 'own'
-          ) && (
-            <div className='mt-4 px-1'>
-              <PublishSwitches
-                calendar={draft.calendar}
-                chosen={
-                  publishing?.calendar === draft.calendar
-                    ? publishing.accounts
-                    : null
-                }
-                onChange={(accounts) =>
-                  setPublishing({ calendar: draft.calendar, accounts })
-                }
-              />
-            </div>
-          )}
       </div>
     ) : null
 
@@ -620,9 +611,17 @@ export function EventEditor() {
     </Tooltip>
   )
 
+  // An event of one of the user's own calendars may be shared.
+  const shareable =
+    !!event &&
+    writable.some(
+      (calendar) => calendar.id === event.calendar && calendar.kind === 'own'
+    )
+
   const actions =
     editing?.mode === 'edit' ? (
       <>
+        {shareable && <ShareEvent draft={() => draft} />}
         {action(
           t`Copy`,
           <CopyIcon className='size-4' />,
@@ -731,7 +730,7 @@ export function EventEditor() {
 
       <DeleteEventDialog
         event={confirming && editing?.mode === 'edit' ? editing.event : null}
-        start={editing?.mode === 'edit' ? editing.start : 0}
+        start={occurrence}
         onClose={() => setConfirming(false)}
         onDeleted={close}
       />
@@ -768,7 +767,7 @@ function EditorFields({
   // shown as custom and written back as it was.
   const kept = !expressible(draft.repeat.rule)
   const summarise = useRuleSummary()
-  const summary = kept ? summarise(draft.repeat.rule) : null
+  const summary = kept ? summarise(draft.repeat) : null
 
   // The fields only render with a draft in hand, so an update never has to
   // answer for the null the editor starts in.

@@ -31,9 +31,6 @@ const endpoints = {
     link: action('calendars/link'),
     import: action('calendars/import'),
     export: action('calendars/export'),
-    publish: action('calendars/publish'),
-    publishSet: action('calendars/publish/set'),
-    publishForget: action('calendars/publish/forget'),
   },
   events: {
     list: action('events'),

@@ -27,6 +27,7 @@ import {
   newDraft,
   shiftedStart,
   occurrenceDraft,
+  occurrenceStart,
   openedDraft,
   property,
   propertyInstant,
@@ -2012,5 +2013,222 @@ describe('moving the start in the editor', () => {
     )
     expect(moved.finish).toBe('2026-09-18')
     expect(moved.finishTime).toBe(10 * 60)
+  })
+})
+
+describe('an occurrence "This event" moved', () => {
+  const series = draftComponent(
+    draft({ repeat: { ...emptyRepeat(), frequency: 'daily' } })
+  )
+  // The 17th's occurrence, 09:00 London, moved to the 18th at 14:00.
+  const late: Component = {
+    name: 'VEVENT',
+    properties: [
+      { name: 'SUMMARY', params: {}, value: 'Late' },
+      {
+        name: 'RECURRENCE-ID',
+        params: { TZID: [ZONE] },
+        value: '20260917T090000',
+      },
+      { name: 'DTSTART', params: { TZID: [ZONE] }, value: '20260918T140000' },
+      { name: 'DTEND', params: { TZID: [ZONE] }, value: '20260918T150000' },
+    ],
+    components: [],
+  }
+  const tree = [series, late]
+  const instant = (value: string) =>
+    propertyInstant({ name: 'DTSTART', params: { TZID: [ZONE] }, value }, ZONE)!
+      .seconds
+  const replaced = instant('20260917T090000')
+  const listed = instant('20260918T140000')
+
+  it('is the occurrence its override replaces, which the listing names', () => {
+    expect(
+      occurrenceStart(
+        tree,
+        { start: listed, exception: true, occurrence: replaced },
+        ZONE
+      )
+    ).toBe(replaced)
+    // A core that does not name it lists the override where it now falls.
+    expect(
+      occurrenceStart(tree, { start: listed, exception: true }, ZONE)
+    ).toBe(replaced)
+    expect(occurrenceStart(tree, { start: listed }, ZONE)).toBe(listed)
+  })
+
+  it('opens on its override, and "This event" replaces it rather than adding one', () => {
+    const start = occurrenceStart(
+      tree,
+      { start: listed, exception: true },
+      ZONE
+    )
+    expect(openedDraft(tree, start, 'cal1', ZONE, true)?.title).toBe('Late')
+    const components = editedComponents(
+      tree,
+      draft({
+        title: 'Later',
+        start: '2026-09-18',
+        startTime: 15 * 60,
+        finish: '2026-09-18',
+        finishTime: 16 * 60,
+      }),
+      'one',
+      start,
+      ZONE
+    )
+    expect(components).toHaveLength(2)
+    expect(propertyValue(components[1], 'SUMMARY')).toBe('Later')
+    expect(propertyValue(components[1], 'RECURRENCE-ID')).toBe(
+      '20260917T090000'
+    )
+    const deleted = deletedOccurrence(tree, start, ZONE)!
+    expect(deleted).toHaveLength(1)
+    expect(propertyValue(deleted[0], 'EXDATE')).toBe('20260917T090000')
+  })
+})
+
+describe('a floating event, whose times name no zone', () => {
+  const YORK = 'America/New_York'
+  const floating = (rule?: string): Component => ({
+    name: 'VEVENT',
+    properties: [
+      { name: 'SUMMARY', params: {}, value: 'Yoga' },
+      { name: 'DTSTART', params: {}, value: '20260922T100000' },
+      { name: 'DTEND', params: {}, value: '20260922T110000' },
+      ...(rule ? [{ name: 'RRULE', params: {}, value: rule }] : []),
+    ],
+    components: [],
+  })
+  // 10:00 on the 29th in New York.
+  const next = propertyInstant(
+    { name: 'DTSTART', params: {}, value: '20260929T100000' },
+    YORK
+  )!.seconds
+
+  it('stays floating through a save that kept its zone', () => {
+    const read = componentDraft(floating(), 'cal1', YORK)
+    expect(read.floating).toBe(YORK)
+    expect(read.startTime).toBe(10 * 60)
+    const written = draftComponent(
+      { ...read, title: 'Yoga, upstairs' },
+      floating()
+    )
+    expect(property(written, 'DTSTART')).toEqual({
+      name: 'DTSTART',
+      params: {},
+      value: '20260922T100000',
+    })
+    expect(property(written, 'DTEND')?.params).toEqual({})
+  })
+
+  it('is pinned to a zone the user picks', () => {
+    const read = componentDraft(floating(), 'cal1', YORK)
+    const written = draftComponent(
+      { ...read, zone: { start: ZONE, finish: ZONE } },
+      floating()
+    )
+    expect(property(written, 'DTSTART')?.params).toEqual({ TZID: [ZONE] })
+  })
+
+  it('names its occurrences floating, and a cut ends it floating', () => {
+    const series = floating('FREQ=WEEKLY')
+    const read = openedDraft([series], next, 'cal1', YORK, true)!
+    const components = editedComponents(
+      [series],
+      { ...read, title: 'Just this one' },
+      'one',
+      next,
+      YORK
+    )
+    expect(property(components[1], 'RECURRENCE-ID')).toEqual({
+      name: 'RECURRENCE-ID',
+      params: {},
+      value: '20260929T100000',
+    })
+    expect(property(components[1], 'DTSTART')?.params).toEqual({})
+    const deleted = deletedOccurrence([series], next, YORK)!
+    expect(property(deleted[0], 'EXDATE')).toEqual({
+      name: 'EXDATE',
+      params: {},
+      value: '20260929T100000',
+    })
+    const cut = truncatedSeries([series], next, YORK)!
+    expect(propertyValue(cut[0], 'RRULE')).toBe(
+      'FREQ=WEEKLY;UNTIL=20260929T095959'
+    )
+  })
+
+  it('ends on a day as the clock reads, as its start does', () => {
+    expect(
+      repeatRule(
+        {
+          ...emptyRepeat(),
+          frequency: 'weekly',
+          ending: 'until',
+          until: '2026-10-20',
+        },
+        YORK,
+        false,
+        true
+      )
+    ).toBe('FREQ=WEEKLY;UNTIL=20261020T235959')
+  })
+})
+
+describe('the alarms an edit keeps', () => {
+  const alarm = (trigger: string, action: string): Component => ({
+    name: 'VALARM',
+    properties: [
+      { name: 'ACTION', params: {}, value: action },
+      { name: 'DESCRIPTION', params: {}, value: 'Leave now' },
+      { name: 'TRIGGER', params: {}, value: trigger },
+      { name: 'ACKNOWLEDGED', params: {}, value: '20260915T090000Z' },
+    ],
+    components: [],
+  })
+
+  it('keeps an alarm whose reminder the draft still has as the event holds it', () => {
+    const previous: Component = {
+      name: 'VEVENT',
+      properties: [],
+      components: [
+        alarm('-PT15M', 'EMAIL'),
+        alarm('-PT15M', 'DISPLAY'),
+        alarm('-PT30M', 'AUDIO'),
+      ],
+    }
+    const component = draftComponent(draft({ reminders: [15, 60] }), previous)
+    expect(component.components.slice(0, 2)).toEqual([
+      alarm('-PT15M', 'EMAIL'),
+      alarm('-PT15M', 'DISPLAY'),
+    ])
+    expect(
+      component.components
+        .slice(2)
+        .map((item) => propertyValue(item, 'TRIGGER'))
+    ).toEqual(['-PT1H'])
+    expect(component.components).toHaveLength(3)
+  })
+
+  it("gives a new override the series' alarms the draft showed", () => {
+    const series: Component = {
+      ...draftComponent(
+        draft({ repeat: { ...emptyRepeat(), frequency: 'daily' } })
+      ),
+      components: [alarm('-PT15M', 'EMAIL')],
+    }
+    const occurrence = propertyInstant(
+      { name: 'DTSTART', params: { TZID: [ZONE] }, value: '20260917T090000' },
+      ZONE
+    )!.seconds
+    const components = editedComponents(
+      [series],
+      draft({ title: 'Just once', start: '2026-09-17', finish: '2026-09-17' }),
+      'one',
+      occurrence,
+      ZONE
+    )
+    expect(components[1].components).toEqual([alarm('-PT15M', 'EMAIL')])
   })
 })
