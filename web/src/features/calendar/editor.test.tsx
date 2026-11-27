@@ -222,26 +222,27 @@ describe('EventEditor', () => {
     expect(screen.queryByText(/BYSETPOS/)).toBeNull()
   })
 
-  it('puts the description straight below the title, two lines high', async () => {
+  it('puts the description straight below the URL, two lines high', async () => {
     show()
-    const title = await screen.findByLabelText('Title')
+    await screen.findByLabelText('Title')
+    const url = screen.getByLabelText('URL')
     const description = screen.getByLabelText('Description')
     const fields = [...document.querySelectorAll('input, textarea, button')]
-    expect(fields.indexOf(description)).toBe(fields.indexOf(title) + 1)
+    expect(fields.indexOf(description)).toBe(fields.indexOf(url) + 1)
     expect(description).toHaveAttribute('rows', '2')
     // The shared box's minimum height would hold it above two lines.
     expect(description.className).toContain('min-h-0')
   })
 
-  it('orders the fields: calendar, title, description, location, URL, then the rest, colour last', async () => {
+  it('orders the fields: calendar, title, location, URL, description, then the rest, colour last', async () => {
     show()
     await screen.findByLabelText('Title')
     const order = [
       'event-calendar',
       'event-title',
-      'event-description',
       'event-location',
       'event-url',
+      'event-description',
       'event-allday',
       'event-tentative',
       'event-repeat',
@@ -344,12 +345,87 @@ describe('EventEditor', () => {
       const time = document.querySelector(`[aria-label="${end} time"]`)!
       const zone = screen.getByRole('combobox', { name: `${end} time zone` })
       // The zone sits in the time's own row.
-      expect(zone.parentElement!.contains(time)).toBe(true)
+      expect(zone.closest('.flex-wrap')!.contains(time)).toBe(true)
       expect(
         time.compareDocumentPosition(zone) & Node.DOCUMENT_POSITION_FOLLOWING
       ).toBeTruthy()
     }
     expect(screen.queryByRole('button', { name: 'Time zone' })).toBeNull()
+  })
+
+  it('tabs through both dates, then both times, then both zones', async () => {
+    show()
+    await screen.findByLabelText('Title')
+    const date = (id: string) => document.getElementById(id)!
+    const button = (field: Element, name: string) =>
+      field.parentElement!.querySelector(`[aria-label="${name}"]`)!
+    const time = (name: string) =>
+      document.querySelector<HTMLElement>(`[aria-label="${name}"]`)!
+    const zone = (name: string) => screen.getByRole('combobox', { name })
+    const start = date('event-start')
+    const finish = date('event-finish')
+    const begins = time('Start time')
+    const ends = time('End time')
+    // Each field's stops in the order Tab takes them: a picker's text, then
+    // its button; a zone is one stop.
+    const order: HTMLElement[][] = [
+      [start, button(start, 'Choose a date')],
+      [finish, button(finish, 'Choose a date')],
+      [begins, button(begins, 'Choose a time')],
+      [ends, button(ends, 'Choose a time')],
+      [zone('Start time zone')],
+      [zone('End time zone')],
+    ] as HTMLElement[][]
+    // Tab from each field's last stop lands on the next field's first, and
+    // Shift-Tab from a field's first on the previous field's last.
+    for (let at = 0; at + 1 < order.length; at++) {
+      const last = order[at][order[at].length - 1]
+      last.focus()
+      fireEvent.keyDown(last, { key: 'Tab' })
+      expect(document.activeElement).toBe(order[at + 1][0])
+      const first = order[at + 1][0]
+      first.focus()
+      fireEvent.keyDown(first, { key: 'Tab', shiftKey: true })
+      expect(document.activeElement).toBe(last)
+    }
+    // Within a field, and out of the six, Tab is the browser's own.
+    start.focus()
+    expect(fireEvent.keyDown(start, { key: 'Tab' })).toBe(true)
+    const zoned = zone('End time zone')
+    zoned.focus()
+    expect(fireEvent.keyDown(zoned, { key: 'Tab' })).toBe(true)
+    expect(document.activeElement).toBe(zoned)
+  })
+
+  it('tabs from the start date straight to the end date when all day is on', async () => {
+    // A one-off event: moving a series' start asks which occurrences it
+    // moves, and that question would take the focus.
+    const single = stored('Standup')
+    state.query = {
+      ...state.query,
+      data: {
+        event: {
+          ...single,
+          recurring: false,
+          components: single.components.map((component) => ({
+            ...component,
+            properties: component.properties.filter(
+              (property) => property.name !== 'RRULE'
+            ),
+          })),
+        },
+      },
+    }
+    show()
+    await screen.findByLabelText('Title')
+    fireEvent.click(screen.getByLabelText('All day'))
+    const start = document.getElementById('event-start')!
+    const picker = start.parentElement!.querySelector<HTMLElement>(
+      '[aria-label="Choose a date"]'
+    )!
+    picker.focus()
+    fireEvent.keyDown(picker, { key: 'Tab' })
+    expect(document.activeElement).toBe(document.getElementById('event-finish'))
   })
 
   it('shows no zones for an all-day event, which has no times', async () => {
