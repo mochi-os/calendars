@@ -66,8 +66,10 @@
 		"-/token/delete": {"function": "action_token_delete"},
 		// CalDAV, served by core's DAV engine over the dav/* functions below:
 		// public because the engine authenticates every request itself, with a
-		// token the token actions mint.
-		"caldav/*path": {"feature": "caldav", "public": true},
+		// token the token actions mint. Paged: dav/objects applies a query's
+		// start and finish when it lists names alone, so the engine reads a
+		// time range's content a page of names at a time.
+		"caldav/*path": {"feature": "caldav", "public": true, "paged": true},
 
 		// The ICS link others subscribe to: a plain path, as the git clone URL is,
 		// so the token is bound to this key and the SPA catch-all never sees it.
