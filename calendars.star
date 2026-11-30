@@ -932,7 +932,9 @@ def zoneless(component):
 # saved here since is left for its own push, and the answer is "changed".
 # match, the version a writer's precondition named, stores it only while the
 # event is still at that version, else answers "changed", as is an event gone
-# since row was read, and a new one whose name another writer took meanwhile.
+# or moved to another calendar since row was read, whose write here would go
+# to the server of the calendar it left, and a new one whose name another
+# writer took meanwhile.
 def event_write(identity, calendar, slug, ics, row=None, push=True, guard=False, match=""):
 	if type(ics) != "string" or len(ics) > _ICS_MAXIMUM:
 		return "too_large"
@@ -960,14 +962,14 @@ def event_write(identity, calendar, slug, ics, row=None, push=True, guard=False,
 		# A new version is pushed at once, whatever an earlier one's refusal
 		# left it to wait for, and held, should the server answer so, from
 		# its own first such answer.
-		condition = ""
-		held = []
+		condition = " and calendar=?"
+		held = [calendar]
 		if guard:
-			condition = " and calendar=? and etag=? and updated=? and dirty=?"
-			held = [calendar, row["etag"], row["updated"], row["dirty"]]
+			condition += " and etag=? and updated=? and dirty=?"
+			held += [row["etag"], row["updated"], row["dirty"]]
 		elif match:
-			condition = " and etag=?"
-			held = [match]
+			condition += " and etag=?"
+			held += [match]
 		written = mochi.db.execute("update events set uid=?, etag=?, ics=?, component=?, summary=?, start=?, finish=?, allday=?, recurring=?, ends=?, stale=?, retry=0, held=0, updated=?" + (", dirty=1" if linked else "") + " where id=?" + condition,
 			uid, etag, ics, summary["component"], summary.get("summary", ""), start, finish, 1 if summary.get("allday") else 0, 1 if summary.get("recurring") else 0, ends, stale, now, row["id"], *held)
 		if not written:
@@ -1001,33 +1003,60 @@ def event_write(identity, calendar, slug, ics, row=None, push=True, guard=False,
 # answers 409, whatever precondition it names, or refuses the object (see
 # linked_rejected), else why the other server refused. A version the server
 # holds that is this calendar's own, a push whose answer was lost having
-# taken (linked_ours), is no one else's change, and the delete goes over it.
-# match, the version a writer's precondition named, deletes the event only
-# while it is still at that version, else answers "conflict".
+# taken (linked_ours), is no one else's change, and the delete goes over it;
+# so does one of an event whose create was sent and its answer lost, at the
+# address it was sent to. match, the version a writer's precondition named,
+# deletes the event only while it is still at that version, else answers
+# "conflict": one saved here since the server carried out the delete is then
+# left to go to the server as an object of its own.
 def event_delete(identity, row, push=True, match=""):
-	if push and row["href"]:
-		holder = mochi.db.row("select * from calendars where id=?", row["calendar"])
-		if holder and holder["kind"] == "linked":
+	holder = mochi.db.row("select * from calendars where id=?", row["calendar"]) if push else None
+	linked = holder != None and holder["kind"] == "linked"
+	gone = False
+	if linked and row["href"]:
+		result = mochi.caldav.delete(holder["account"], row["href"], row["remote"])
+		if result.get("error") == "conflict":
+			replaced = linked_replace(holder, row, row["ics"])
+			# The server no longer holds it, and the event went with it
+			# there being nothing of it to keep: the delete is done.
+			if replaced == "deleted":
+				return ""
+			current = event_get(identity, row["id"]) if replaced == "taken" or replaced == "landed" else None
+			# Still the version the delete was asked for, in this calendar at
+			# this address: the event as read, or, its text taken there, that
+			# text as the server holds it in its place (linked_taken), unless
+			# saved here since. One moved meanwhile is its new calendar's.
+			if not current or current["calendar"] != row["calendar"] or current["href"] != row["href"]:
+				return "conflict"
+			if current["etag"] != row["etag"] and (replaced != "taken" or current["dirty"] != 0 or linked_fingerprint(current["ics"]) != linked_fingerprint(row["ics"])):
+				return "conflict"
+			if match:
+				match = current["etag"]
+			row = current
 			result = mochi.caldav.delete(holder["account"], row["href"], row["remote"])
 			if result.get("error") == "conflict":
-				replaced = linked_replace(holder, row, row["ics"])
-				current = event_get(identity, row["id"]) if replaced == "taken" or replaced == "landed" else None
-				if not current or current["etag"] != row["etag"]:
-					return "conflict"
-				row = current
-				result = mochi.caldav.delete(holder["account"], row["href"], row["remote"])
-				if result.get("error") == "conflict":
-					linked_replace(holder, row)
-					return "conflict"
-			if linked_forbidden(result):
-				return linked_refused(holder, row, False, linked_refusal(holder))
-			if result.get("error") == "status" and (result.get("status") == 409 or linked_rejected(result)):
-				return "refused"
-			if result.get("error"):
-				return linked_failure(result)
+				return "" if linked_replace(holder, row) == "deleted" else "conflict"
+		if linked_forbidden(result):
+			return linked_refused(holder, row, False, linked_refusal(holder))
+		if result.get("error") == "status" and (result.get("status") == 409 or linked_rejected(result)):
+			return "refused"
+		if result.get("error"):
+			return linked_failure(result)
+		gone = True
+	elif linked and row["dirty"] == 1 and row["pushed"]:
+		# A create whose answer never came back may have taken: its copy goes
+		# too, at the address the create was sent to, whatever its version.
+		linked_discard(holder, holder["collection"] + row["slug"] + ".ics", "")
+	# Deleted here only in the calendar it was read in: one moved to another
+	# meanwhile is that calendar's now, as its copy on that one's server is.
 	condition = " and etag=?" if match else ""
-	if not mochi.db.execute("delete from events where id=? and identity=?" + condition, row["id"], identity, *([match] if match else [])):
-		return "conflict" if match else ""
+	if not mochi.db.execute("delete from events where id=? and identity=? and calendar=?" + condition, row["id"], identity, row["calendar"], *([match] if match else [])):
+		if gone:
+			# The server carried out the delete, but the event was saved here
+			# since: that save goes as a new object, the server holding none.
+			mochi.db.execute("update events set href='', remote='', dirty=1, retry=0, held=0, pushed='' where id=? and calendar=? and href=?", row["id"], row["calendar"], row["href"])
+		# One deleted meanwhile is done; one saved or moved since is not.
+		return "conflict" if match or event_get(identity, row["id"]) else ""
 	reminders_cancel(row["id"])
 	mochi.db.execute("delete from fired where event=?", row["id"])
 	calendar_touch(row["calendar"], row["id"], 1)
@@ -1673,11 +1702,16 @@ def reminders_ensure(identity):
 # The people service refuses the call without contacts/read, and that refusal
 # would fail the whole listing every view asks for, so a server that has not
 # granted it gets an empty birthdays calendar rather than no calendar at all.
-def birthdays_contacts(identity):
+# birthdays_contacts(identity, contacts=None) -> list: the identity's contacts
+# with a birthday, from the people app; given contacts, a list of contact ids,
+# those alone, which the people app then reads alone.
+def birthdays_contacts(identity, contacts=None):
 	if not identity or not mochi.service.exists("contacts"):
 		return []
 	if not mochi.permission.check("contacts/read"):
 		return []
+	if contacts != None:
+		return mochi.service.call("contacts", "contacts/birthdays", identity, contacts=list(contacts)) or []
 	return mochi.service.call("contacts", "contacts/birthdays", identity) or []
 
 # birthdays_version(identity) -> string: the birthdays calendar's change tag,
@@ -1956,7 +1990,10 @@ def linked_failure(result):
 # linked_push(calendar, event, created=False, asked=None) -> string: write the
 # event to the other server. "" when it took, or when the server already
 # holds this version, a push of it having taken and its answer been lost
-# (linked_ours); "conflict" when the server holds a version this one did not
+# (linked_ours), or when the server holds no object at the address the
+# event named and the event, still this version, names none now, a delete
+# having taken it, which then goes as one of its own; "conflict" when the
+# server holds a version this one did not
 # know, which then replaces the event here, or, when that version cannot be
 # read or stored, leaves the event marked to push again (see linked_replace);
 # "large" when that version is too large to read, the event kept here, marked
@@ -1982,7 +2019,7 @@ def linked_push(calendar, event, created=False, asked=None, notify=False):
 			return ""
 		if result["error"] != "conflict":
 			break
-		replaced = linked_replace(calendar, dict(event, href=href), event["ics"])
+		replaced = linked_replace(calendar, event, event["ics"], href)
 		if replaced == "taken":
 			return ""
 		if replaced == "landed":
@@ -1994,6 +2031,21 @@ def linked_push(calendar, event, created=False, asked=None, notify=False):
 				return ""
 			event = current
 			href = event["href"] or href
+			continue
+		if replaced == "anew":
+			# Still this version and naming no object there, a delete having
+			# taken the one it named since this push read it: kept here, it
+			# goes as an object of its own, at once while this push may try
+			# again, else after a backoff, and its writer is answered as
+			# saved. A create meeting a conflict that then leaves nothing
+			# there went with it (linked_replace).
+			current = event_get(calendar["identity"], event["id"])
+			if attempt > 0 or not current or current["calendar"] != calendar["id"] or current["etag"] != event["etag"] or current["href"]:
+				linked_kept(event)
+				linked_wait(event)
+				return ""
+			event = current
+			href = calendar["collection"] + event["slug"] + ".ics"
 			continue
 		if replaced == "large":
 			linked_kept(event)
@@ -2023,9 +2075,12 @@ def linked_push(calendar, event, created=False, asked=None, notify=False):
 # event's earlier pushes whose answers are not known, its latest
 # _PUSHED_MAXIMUM: a push whose answer never comes back, lost on the way or
 # its request ended first, may still have been taken, and the version the
-# server then holds is the calendar's own (linked_ours). Each statement that
-# names the server's version of the event anew lets the record go: a push
-# sent over the version it named before can no longer be taken.
+# server then holds is the calendar's own (linked_ours). The record goes once
+# the server is known to hold the event's own version (linked_pushed,
+# linked_taken) or the server's version takes its place. One that names the
+# version an earlier push left there keeps it: another push sent over the
+# version before, refused once that is named, knows the version there as the
+# calendar's own by it.
 def linked_sending(calendar, event):
 	mark = linked_fingerprint(event["ics"]) + " "
 	mochi.db.execute("update events set pushed=( case when length(pushed)>=? then substr(pushed, ?) else pushed end ) || ? where id=? and calendar=? and pushed not like ?",
@@ -2035,10 +2090,15 @@ def linked_sending(calendar, event):
 # server naming its version etag. The event is marked pushed only while it is
 # still the version the push sent, in this calendar: one saved here since
 # keeps its mark for its own push, which then goes over the version this push
-# left there, named while the event still names the one this push went over.
+# left there, named while the event still names the one this push went over,
+# and keeps the record of pushes (linked_sending): its own push, sent over
+# that version and refused, knows this push's version there by it.
 def linked_pushed(calendar, event, href, etag):
 	if not mochi.db.execute("update events set href=?, remote=?, dirty=0, retry=0, held=0, pushed='' where id=? and calendar=? and etag=?", href, etag, event["id"], calendar["id"], event["etag"]):
-		mochi.db.execute("update events set href=?, remote=?, pushed='' where id=? and calendar=? and href=? and remote=?", href, etag, event["id"], calendar["id"], event["href"], event["remote"])
+		# Nothing here names href when the event has left the calendar since:
+		# a deletion a move queued there stands.
+		if not mochi.db.execute("update events set href=?, remote=? where id=? and calendar=? and href=? and remote=?", href, etag, event["id"], calendar["id"], event["href"], event["remote"]):
+			return
 	linked_named(calendar["id"], href)
 
 # linked_fingerprint(ics) -> string: what a version of an object on a linked
@@ -2068,19 +2128,38 @@ def fingerprint_component(component):
 	children = [fingerprint_component(c) for c in component.get("components", []) if type(c) == "dict"]
 	return json.encode([component.get("name", ""), sorted(properties), sorted(children)])
 
-# linked_ours(event, ics, text) -> string: whether ics, the server's version of
-# the event, is the calendar's own (linked_fingerprint): "taken" when it is
-# text, the event's version here; "landed" when it is the text of an earlier
-# push of the event whose answer never came back (linked_sending), which a
-# later version here is to be pushed over; else "", another's.
-def linked_ours(event, ics, text):
+# linked_ours(event, ics, text, pushed=None) -> string: whether ics, the
+# server's version of the event, is the calendar's own (linked_fingerprint):
+# "taken" when it is text, the event's version here; "landed" when it is the
+# text of an earlier push of the event whose answer never came back
+# (linked_sending), which a later version here is to be pushed over; else "",
+# another's. pushed is the record of those pushes to read, the event's as it
+# stands now when None.
+def linked_ours(event, ics, text, pushed=None):
 	theirs = linked_fingerprint(ics)
 	if theirs == linked_fingerprint(text):
 		return "taken"
-	row = mochi.db.row("select pushed from events where id=?", event["id"])
-	if row and theirs in row["pushed"].split(" "):
+	if pushed == None:
+		row = mochi.db.row("select pushed from events where id=?", event["id"])
+		pushed = row["pushed"] if row else ""
+	if theirs in pushed.split(" "):
 		return "landed"
 	return ""
+
+# linked_version(calendar, event) -> string or None: the version the
+# calendar's server holds of the event at its address when that is the
+# calendar's own (linked_ours), a push of the event having taken and its
+# answer been lost; None when it is another's, or cannot be read. Judged by
+# the event as it was read, its record of pushes included, so it holds for an
+# event that has left the calendar since.
+def linked_version(calendar, event):
+	got = mochi.caldav.get(calendar["account"], calendar["collection"], [event["href"]])
+	for o in got.get("objects", []):
+		if o.get("href") == event["href"]:
+			if o.get("ics") and linked_ours(event, o["ics"], event["ics"], event["pushed"]):
+				return o.get("etag", "")
+			return None
+	return None
 
 # linked_forbidden(result) -> bool: the other server refused the write as
 # forbidden, the account's credential being good.
@@ -2152,7 +2231,7 @@ def linked_readonly(calendar):
 def linked_refused(calendar, event, created, code, notify=False, pushed=False):
 	if event["href"]:
 		replaced = linked_replace(calendar, event)
-		if replaced == "large":
+		if replaced == "large" or replaced == "anew":
 			replaced = ""
 		if notify and replaced:
 			linked_notify(event, replaced)
@@ -2208,9 +2287,12 @@ def linked_refusal(calendar, asked=None):
 
 # linked_discard(calendar, href, remote): delete a copy the calendar's server
 # holds that nothing here names, the copy a move made of an event that then
-# stayed where it was, at version remote: at once, or at the calendar's next
-# sync when the server does not take the delete now (linked_pending). A copy
-# changed there since is someone's edit, and is let go: the pull brings it in.
+# stayed where it was, at version remote, or, remote empty, the copy a create
+# whose answer was lost may have left of an event deleted or moved out since,
+# whatever its version: at once, or at the calendar's next sync when the
+# server does not take the delete now (linked_pending). A copy changed there
+# since the version named is someone's edit, and is let go: the pull brings
+# it in.
 def linked_discard(calendar, href, remote):
 	result = mochi.caldav.delete(calendar["account"], href, remote)
 	if result.get("error") and result["error"] != "conflict":
@@ -2248,60 +2330,109 @@ def linked_deletions(row):
 		mochi.db.execute("delete from deletions where calendar=? and href=? and created=?", row["id"], copy["href"], copy["created"])
 	return ""
 
-# linked_replace(calendar, event, sent="") -> string: the other server's
-# version of the object takes the place of the event here, "replaced", or the
-# event goes when the server no longer holds it, "deleted"; "" when the
-# server's version could not be read or stored, or the event was saved here
-# since event was read, the event left as it is. sent is the text a push or a
-# delete was refused as a conflict for, the event's here: a server version
-# that is the calendar's own (linked_ours) is no one else's change. That
-# very text, a push of it having taken and its answer been lost, leaves the
-# event as it is, named at that version, "taken"; the text an earlier push of
-# the event sent, its answer lost, names the event at that version and keeps
-# it marked to push over it, "landed". A version the server holds but does
-# not hand over is the server's still: the event stays, "large" when it is
-# too large to read, which the calendar says (linked_large), else "". A
-# version that cannot be read or stored here would meet every push of the
-# event again, so the event waits as a refused one does (linked_wait).
-def linked_replace(calendar, event, sent=""):
-	got = mochi.caldav.get(calendar["account"], calendar["collection"], [event["href"]])
+# linked_replace(calendar, event, sent="", href="") -> string: the other
+# server's version of the object at href, the event's own address when
+# empty, takes the place of the event here, "replaced", or the event goes when
+# the server no longer holds it, "deleted", as a new one whose create met a
+# conflict that then left nothing there does; unless, still at that version,
+# the event has lost since it was read the address it named, "anew", to go as
+# an object of its own. "" when the server's version could not be read or
+# stored, or the event was saved here since event was read, the event left as
+# it is. sent is the text a push or a delete was refused as a conflict for,
+# the event's here: a server version that is the calendar's own (linked_ours)
+# is no one else's change. That
+# very text, a push of it having taken and its answer been lost, names the
+# event at that version with the server's text in its place (linked_taken),
+# "taken"; the text an earlier push of the event sent, its answer lost, names
+# the event at that version and keeps it marked to push over it, "landed". A
+# version the server holds but does not hand over is the server's still: the
+# event stays, "large" when it is too large to read, which the calendar says
+# (linked_large), else "". So does one the answer leaves out while the
+# server still lists it: a core that predates telling an object unreadable
+# leaves out one the server answers with a status of its own. A version that
+# cannot be read or stored here would meet every push of the event again, so
+# the event waits as a refused one does (linked_wait). Only the server's
+# answer for the object asked for is read: one for any other is no version
+# of the event's.
+def linked_replace(calendar, event, sent="", href=""):
+	address = href or event["href"]
+	got = mochi.caldav.get(calendar["account"], calendar["collection"], [address])
 	if got.get("error"):
 		return ""
-	objects = got.get("objects", [])
-	if not objects:
-		# Deleted only while the event is as it was read, in this calendar,
-		# as the pull deletes one: one saved here since, or moved, is left.
-		if not mochi.db.execute("delete from events where id=? and calendar=? and etag=? and updated=? and dirty=?", event["id"], calendar["id"], event["etag"], event["updated"], event["dirty"]):
+	found = None
+	for o in got.get("objects", []):
+		if o.get("href") == address:
+			found = o
+			break
+	if not found:
+		listing = mochi.caldav.list(calendar["account"], calendar["collection"])
+		if listing.get("error"):
+			return ""
+		for o in listing.get("objects", []):
+			if o.get("href") == address:
+				linked_wait(event)
+				return ""
+		# Deleted only while the event is as it was read, in this calendar and
+		# naming the address it named then, none for a new one, as the pull
+		# deletes one: one saved here since, moved, or that has lost its
+		# address, is left. One still at this version that has lost it, a
+		# delete having taken the object it named (event_delete), goes as an
+		# object of its own, "anew".
+		if not mochi.db.execute("delete from events where id=? and calendar=? and href=? and etag=? and updated=? and dirty=?", event["id"], calendar["id"], event["href"], event["etag"], event["updated"], event["dirty"]):
+			current = mochi.db.row("select href, etag from events where id=? and calendar=?", event["id"], calendar["id"])
+			if event["href"] and current and not current["href"] and current["etag"] == event["etag"]:
+				return "anew"
 			return ""
 		events_forget(calendar["identity"], calendar["id"], event["id"])
 		calendar_touch(calendar["id"])
 		changes_prune(calendar["identity"])
 		return "deleted"
-	found = objects[0]
 	if not found.get("ics"):
 		linked_wait(event)
 		if found.get("error") == "large":
 			linked_large(calendar["id"])
 			return "large"
 		return ""
+	# Each statement naming the address applies only while the event is
+	# here, and only then is a deletion queued there let go (linked_named).
 	if sent:
 		ours = linked_ours(event, found["ics"], sent)
 		if ours == "taken":
-			mochi.db.execute("update events set href=?, remote=?, dirty=0, retry=0, held=0, pushed='' where id=? and calendar=? and etag=?", event["href"], found.get("etag", ""), event["id"], calendar["id"], event["etag"])
-			linked_named(calendar["id"], event["href"])
+			linked_taken(calendar, dict(event, href=address), found)
 			return "taken"
 		if ours == "landed":
-			mochi.db.execute("update events set href=?, remote=?, dirty=1, pushed='' where id=? and calendar=? and remote=?", event["href"], found.get("etag", ""), event["id"], calendar["id"], event["remote"])
-			linked_named(calendar["id"], event["href"])
+			if mochi.db.execute("update events set href=?, remote=?, dirty=1 where id=? and calendar=? and remote=?", address, found.get("etag", ""), event["id"], calendar["id"], event["remote"]):
+				linked_named(calendar["id"], address)
 			return "landed"
 	written = event_write(calendar["identity"], calendar["id"], event["slug"], found["ics"], event, push=False, guard=True)
 	if type(written) != "dict":
 		if written != "changed":
 			linked_wait(event)
 		return ""
-	mochi.db.execute("update events set href=?, remote=?, dirty=0, pushed='' where id=? and calendar=? and etag=?", event["href"], found.get("etag", ""), written["id"], calendar["id"], written["etag"])
-	linked_named(calendar["id"], event["href"])
+	if mochi.db.execute("update events set href=?, remote=?, dirty=0, pushed='' where id=? and calendar=? and etag=?", address, found.get("etag", ""), written["id"], calendar["id"], written["etag"]):
+		linked_named(calendar["id"], address)
 	return "replaced"
+
+# linked_taken(calendar, event, found) -> bool: found, the server's version of
+# the event, is the event's own text, a push of it having taken (linked_ours
+# "taken"): the event is named at that version with nothing left to push, and
+# holds the server's text in place of its own, so what another client changed
+# there that a fingerprint leaves out, its X- properties or stamps, goes with
+# the next push rather than being written over by it. The text is stored only
+# while the event is as it was read, in this calendar, and one saved since is
+# left to its own push; one the server's text cannot be stored for keeps its
+# own. Answers whether the event's text here changed.
+def linked_taken(calendar, event, found):
+	etag = event["etag"]
+	if mochi.crypto.hash.sha256(found["ics"]) != etag:
+		written = event_write(calendar["identity"], calendar["id"], event["slug"], found["ics"], event, push=False, guard=True)
+		if type(written) == "dict":
+			etag = written["etag"]
+	# Named only while the event is here: one moved out meanwhile leaves a
+	# deletion its move queued of the copy standing (linked_named).
+	if mochi.db.execute("update events set href=?, remote=?, dirty=0, retry=0, held=0, pushed='' where id=? and calendar=? and etag=?", event["href"], found.get("etag", ""), event["id"], calendar["id"], etag):
+		linked_named(calendar["id"], event["href"])
+	return etag != event["etag"]
 
 # linked_notify(event, outcome): tell the user that a sync took back an edit
 # of the event made here: the calendar's server refused it and its version
@@ -2370,10 +2501,17 @@ def linked_pull(row, pushed=None):
 		if i >= _LINK_BATCH * _LINK_BATCHES:
 			complete = False
 			break
-		got = mochi.caldav.get(row["account"], row["collection"], wanted[i:i + _LINK_BATCH])
+		batch = wanted[i:i + _LINK_BATCH]
+		got = mochi.caldav.get(row["account"], row["collection"], batch)
 		if got.get("error"):
 			return linked_failure(got)
+		# Only the objects asked for, each once: an answer naming others, or
+		# one again, makes no work here, so a batch costs what it asked for.
+		asked = {href: True for href in batch}
 		for o in got.get("objects", []):
+			if not asked.get(o.get("href")):
+				continue
+			asked[o["href"]] = False
 			existing = local.get(o["href"])
 			if not o.get("ics"):
 				# An object the server holds but does not hand over is the
@@ -2385,14 +2523,16 @@ def linked_pull(row, pushed=None):
 				continue
 			# An edit still to push whose server version is the calendar's
 			# own (linked_ours) is no one else's change: named at that
-			# version, and left to its push.
+			# version, its own text taken with what the server holds of it
+			# (linked_taken), and a later one left to its push.
 			if existing and existing["dirty"] == 1:
 				ours = linked_ours(existing, o["ics"], existing["ics"])
 				if ours == "taken":
-					mochi.db.execute("update events set remote=?, dirty=0, retry=0, held=0, pushed='' where id=? and calendar=? and etag=?", o.get("etag", ""), existing["id"], row["id"], existing["etag"])
+					if linked_taken(row, existing, o):
+						changed = True
 					continue
 				if ours == "landed":
-					mochi.db.execute("update events set remote=?, pushed='' where id=? and calendar=? and remote=?", o.get("etag", ""), existing["id"], row["id"], existing["remote"])
+					mochi.db.execute("update events set remote=? where id=? and calendar=? and remote=?", o.get("etag", ""), existing["id"], row["id"], existing["remote"])
 					continue
 			slug = existing["slug"] if existing else mochi.crypto.hash.sha256(o["href"])[:32]
 			# Written only over the event as it was read: one saved here since,
@@ -2408,15 +2548,15 @@ def linked_pull(row, pushed=None):
 					linked_notify(existing, "changed" if existing["remote"] != o.get("etag", "") else "replaced")
 	# An event the server no longer holds goes, unless saved here since it was
 	# read, which is left for its own push: the delete itself tests that the
-	# row is as the pull read it, in this calendar, so no save or move can
-	# land between the test and the delete. An edit still to push of one that
-	# goes is lost with it: the user is told.
+	# row is as the pull read it, in this calendar and at that address, so no
+	# save, move or new address can land between the test and the delete. An
+	# edit still to push of one that goes is lost with it: the user is told.
 	removed = False
 	for href in local:
 		if href in remote:
 			continue
 		event = local[href]
-		if not mochi.db.execute("delete from events where id=? and calendar=? and etag=? and updated=? and dirty=?", event["id"], row["id"], event["etag"], event["updated"], event["dirty"]):
+		if not mochi.db.execute("delete from events where id=? and calendar=? and href=? and etag=? and updated=? and dirty=?", event["id"], row["id"], href, event["etag"], event["updated"], event["dirty"]):
 			continue
 		events_forget(row["identity"], row["id"], event["id"])
 		if event["dirty"] == 1:
@@ -3254,7 +3394,17 @@ def action_event_update(a):
 		written = event_write(identity, target["id"], slug, ics, event_get(identity, row["id"]), push=pushed == None)
 		code = written if type(written) == "string" else ""
 		if not code and calendar["kind"] == "linked" and row["href"]:
-			result = mochi.caldav.delete(calendar["account"], row["href"], row["remote"])
+			remote = row["remote"]
+			result = mochi.caldav.delete(calendar["account"], row["href"], remote)
+			if result.get("error") == "conflict":
+				# A version there that is the calendar's own, a push of the
+				# event whose answer was lost (linked_version), is no one
+				# else's change: the copy goes at that version, as a delete's
+				# does (event_delete).
+				landed = linked_version(calendar, row)
+				if landed != None:
+					remote = landed
+					result = mochi.caldav.delete(calendar["account"], row["href"], remote)
 			if linked_forbidden(result):
 				code = linked_refusal(calendar)
 			elif linked_transient(result):
@@ -3262,9 +3412,14 @@ def action_event_update(a):
 				# gateway's 5xx can mean, or cannot delete it yet: the move
 				# stands, and the copy is deleted at that calendar's next
 				# sync, at the version it was, unless changed there since.
-				linked_pending(calendar, row["href"], row["remote"])
+				linked_pending(calendar, row["href"], remote)
 			elif result.get("error") and result["error"] != "missing":
 				code = result["error"]
+		elif not code and calendar["kind"] == "linked" and row["dirty"] == 1 and row["pushed"]:
+			# A create whose answer never came back may have taken: its copy
+			# goes, at the address the create was sent to, whatever its
+			# version.
+			linked_discard(calendar, calendar["collection"] + row["slug"] + ".ics", "")
 		if code:
 			# The move is undone: the event goes back where it was, as it
 			# was, unless edited where it went meanwhile, and the copy the
@@ -3409,6 +3564,23 @@ def action_event_split(a):
 		return {"data": {"event": event_full(row), "following": event_full(created)}}
 	written = event_write(identity, row["calendar"], row["slug"], before, row, match=expected)
 	if type(written) == "string":
+		current = event_get(identity, row["id"])
+		etag = mochi.crypto.hash.sha256(before)
+		cut = current and current["calendar"] == row["calendar"] and current["etag"] == etag and row["etag"] != etag
+		# The cut stands when the event holds it here, kept to push though
+		# its push met a version there that could not be put in its place
+		# (linked_kept): the new half stays with it.
+		if cut and written == "conflict":
+			return {"data": {"event": event_full(current), "following": event_full(created)}}
+		# One the server refused, its version there unreadable, would be
+		# refused at every push and never reach it: the series goes back as
+		# it was, while it is still the cut, and is answered as a refused save
+		# is. One that did not stand, or is undone, takes the new half with it.
+		if cut and mochi.db.execute("update events set uid=?, etag=?, ics=?, component=?, summary=?, start=?, finish=?, allday=?, recurring=?, ends=?, stale=?, dirty=?, retry=?, held=?, pushed=?, updated=? where id=? and calendar=? and etag=?",
+			row["uid"], row["etag"], row["ics"], row["component"], row["summary"], row["start"], row["finish"], row["allday"], row["recurring"], row["ends"], row["stale"],
+			row["dirty"], row["retry"], row["held"], row["pushed"], mochi.time.now(), row["id"], row["calendar"], etag):
+			calendar_touch(row["calendar"], row["id"])
+			reminders_schedule(event_get(identity, row["id"]))
 		event_delete(identity, created)
 		event_error(a, written)
 		return
@@ -3921,10 +4093,13 @@ def function_dav_objects(context, identity, collection, names=None, start=None, 
 		return {"error": "not_found"}
 	events_refresh()
 	if calendar["kind"] == "birthdays":
-		objects = [o for o in [birthday_object(contact) for contact in birthdays_contacts(identity)] if o]
+		# Only the birthdays named are read and written: core reads the
+		# calendar by pages of names, and each page costs only its own.
+		contacts = birthdays_contacts(identity, names)
 		if names != None:
 			wanted = {n: True for n in names}
-			objects = [o for o in objects if o["name"] in wanted]
+			contacts = [c for c in contacts if c["id"] in wanted]
+		objects = [o for o in [birthday_object(contact) for contact in contacts] if o]
 		# A page of them, as a page of a calendar's own is answered below.
 		if offset != None:
 			objects = objects[offset:offset + (limit or 100)]
@@ -3993,6 +4168,12 @@ def function_dav_put(context, identity, collection, name, ics, match="", absent=
 	# If-Match named, as it was when checked above: of two writes over the
 	# same version at once, the second is refused, not written over the first.
 	written = event_write(identity, calendar["id"], name, ics, row, match=match if match != "*" else "")
+	if written == "changed" and not absent and not match:
+		# A write with no precondition meeting another at its name since the
+		# look above, a create there or a delete of the object there, goes
+		# over what that left, once, the last writer winning, as it would
+		# have had it come second.
+		written = event_write(identity, calendar["id"], name, ics, event_by_slug(calendar["id"], name))
 	if type(written) == "string":
 		# The linked calendar's server refused the object: the client is
 		# refused it as the collection would refuse it; one changed or gone
