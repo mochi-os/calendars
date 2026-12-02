@@ -23,6 +23,11 @@ interface Props {
    * listing gives a start: an override's is the one it replaces.
    */
   start: number
+  /**
+   * What the listing gives the occurrence: the reading its zone skips, or
+   * an all-day one's date, which names it (Instance.reading, Instance.date).
+   */
+  given?: string
   onClose: () => void
   onDeleted?: () => void
 }
@@ -32,7 +37,13 @@ interface Props {
  * meant. Removing one occurrence is an edit of the series: the master gains an
  * exception for it.
  */
-export function DeleteEventDialog({ event, start, onClose, onDeleted }: Props) {
+export function DeleteEventDialog({
+  event,
+  start,
+  given,
+  onClose,
+  onDeleted,
+}: Props) {
   const { t } = useLingui()
   const format = useFormat()
   const { data, isError, error, refetch } = useEventQuery(event)
@@ -69,7 +80,7 @@ export function DeleteEventDialog({ event, start, onClose, onDeleted }: Props) {
       // this is its first, which makes the deletion one of the whole series.
       const shortened =
         scope === 'following' && stored.recurring
-          ? truncatedSeries(stored.components, start, format.timezone)
+          ? truncatedSeries(stored.components, start, format.timezone, given)
           : null
       if (
         scope === 'all' ||
@@ -89,7 +100,7 @@ export function DeleteEventDialog({ event, start, onClose, onDeleted }: Props) {
       } else {
         const components =
           shortened ??
-          deletedOccurrence(stored.components, start, format.timezone)
+          deletedOccurrence(stored.components, start, format.timezone, given)
         if (!components) return
         const { event: changed } = await updateMutation.mutateAsync({
           event: stored.id,

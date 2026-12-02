@@ -246,8 +246,11 @@ export function CalendarPage() {
         event: instance.event,
         start: instance.start,
         occurrence: instance.exception ? instance.occurrence : instance.start,
-        // An override's reading is its own start's, not its occurrence's.
-        reading: instance.exception ? undefined : instance.reading,
+        // An override's reading and date are its own start's, not its
+        // occurrence's.
+        reading: instance.exception
+          ? undefined
+          : (instance.reading ?? instance.date),
       })
     }
   }
@@ -428,7 +431,15 @@ export function CalendarPage() {
           setEditing({ mode: 'create', draft: compose(from, to) })
         }
         onCreateRange={createOnDays}
-        onMove={({ key, start: from, finish: to, allday, copy, calendar }) => {
+        onMove={({
+          key,
+          start: from,
+          finish: to,
+          allday,
+          copy,
+          calendar,
+          reading,
+        }) => {
           const instance = byKey.get(key)
           if (!instance || instance.readonly) return
           const options = { copy }
@@ -440,7 +451,7 @@ export function CalendarPage() {
                   format.zonedDay(new Date(from * 1000)),
                   options
                 )
-              : mover.toTime(instance, from, to, options)
+              : mover.toTime(instance, from, to, options, reading)
           requestMove(instance, run, copy)
         }}
         onDay={(day) => {

@@ -44,8 +44,7 @@ const VIEWS: CalendarView[] = ['day', 'week', 'multiweek', 'month', 'list']
  * copy carrying a change the original had not saved. An edit's `start` is
  * where the occurrence opened is listed, and `occurrence` the occurrence of
  * its series it is, as the listing gives a start: an override's is the one it
- * replaces. A core that does not name an override's leaves it out, for the
- * editor to read from the event.
+ * replaces (Instance.occurrence). Left out, it is the one at `start`.
  */
 type Editing =
   | { mode: 'create'; draft: EventDraft; base?: EventDraft }
@@ -54,7 +53,10 @@ type Editing =
       event: string
       start: number
       occurrence?: number
-      /** The reading the listing gives the occurrence (Instance.reading). */
+      /**
+       * The reading the listing gives the occurrence (Instance.reading), or
+       * for an all-day one its date (Instance.date).
+       */
       reading?: string
     }
 

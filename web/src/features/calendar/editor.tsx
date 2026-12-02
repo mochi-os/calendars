@@ -61,6 +61,7 @@ import {
 } from 'lucide-react'
 import type { Component, Event } from '@/api/types/events'
 import {
+  componentDraft,
   copyDraft,
   formCopy,
   draftComponent,
@@ -71,11 +72,14 @@ import {
   emptyRepeat,
   masterComponent,
   nextReminder,
-  occurrenceStart,
   openedDraft,
   savedComponents,
+  savedDraft,
   savedSplit,
+  savedStart,
   underneath,
+  Unmovable,
+  zonedDraft,
   type EventDraft,
   type Frequency,
   type Repeat,
@@ -102,6 +106,25 @@ const WEEKDAY_ANCHOR = '2024-01-07'
 
 // How long typing in a one-time event rests before it is saved.
 const PAUSE = 1000
+
+/**
+ * `draft`, the form now, with each field still as it was in `sent`, the form
+ * a save wrote, as `next` has it: a field typed into while the save was made
+ * keeps what was typed.
+ */
+function kept(
+  draft: EventDraft,
+  sent: EventDraft,
+  next: EventDraft
+): EventDraft {
+  const out: Record<string, unknown> = { ...draft }
+  for (const key of Object.keys({ ...sent, ...next }) as (keyof EventDraft)[]) {
+    if (draft[key] !== sent[key]) continue
+    if (next[key] === undefined) delete out[key]
+    else out[key] = next[key]
+  }
+  return out as unknown as EventDraft
+}
 
 /**
  * Whether a repeat needs the custom panel to show all of it: an interval,
@@ -134,21 +157,13 @@ export function EventEditor() {
   const event = data?.event
 
   // The occurrence open, as its series names it: an override's is the one it
-  // replaces, read from the event where the listing did not name it.
+  // replaces.
   const occurrence =
-    editing?.mode !== 'edit'
-      ? 0
-      : (editing.occurrence ??
-        (event && event.id === editing.event
-          ? occurrenceStart(
-              event.components,
-              { start: editing.start, exception: true },
-              format.timezone
-            )
-          : editing.start))
+    editing?.mode !== 'edit' ? 0 : (editing.occurrence ?? editing.start)
   // The reading the listing gives the occurrence where its zone skips the
   // one its start reads (Instance.reading), which it opens and is measured
-  // from; the series is read for it without one.
+  // from, or an all-day one's date (Instance.date), which names it; the
+  // series is read for it without one.
   const given = editing?.mode === 'edit' ? editing.reading : undefined
 
   const [draft, setDraft] = useState<EventDraft | null>(null)
@@ -287,13 +302,21 @@ export function EventEditor() {
     ? draftInstants(draft).finish >= draftInstants(draft).start
     : true
 
-  const write = async (scope: Scope): Promise<boolean> => {
+  // Whether the save was made, or refused as a move the series' rule cannot
+  // carry.
+  const write = async (scope: Scope): Promise<boolean | 'refused'> => {
     const current = latest.current
     const event = stored.current
     if (!current || !event || editing?.mode !== 'edit') return false
     const start = occurrence
-    const moved = draftInstants(current).start
     try {
+      // The form as "All events" leaves the occurrence it is open on, which
+      // the write may put elsewhere than the form did (savedDraft).
+      const saved =
+        event.recurring && scope === 'all'
+          ? savedDraft(event.components, current, start, format.timezone, given)
+          : current
+      const moved = savedStart(saved, event.recurring ? scope : 'all')
       const master = masterComponent(event.components)
       // This occurrence and the ones after it become a series of their own,
       // starting where this one now falls. The first occurrence has nothing
@@ -331,7 +354,8 @@ export function EventEditor() {
           start,
           current,
           current.calendar,
-          format.timezone
+          format.timezone,
+          given
         )
         reveal(current.calendar)
         follow(created.id, moved)
@@ -355,6 +379,27 @@ export function EventEditor() {
       })
       stored.current = result.event
       base.current = JSON.stringify(current)
+      // The form goes on as reading the event again would give it: with the
+      // rule "All events" wrote, which moves its weekdays with its start, at
+      // the occurrence where the written series has it, or as the one event
+      // a series made not to repeat becomes. A field changed meanwhile keeps
+      // what was typed.
+      const head = masterComponent(components)
+      if (event.recurring && scope === 'all' && head) {
+        const repeat = componentDraft(
+          head,
+          current.calendar,
+          format.timezone
+        ).repeat
+        const changed = current.repeat.rule
+          ? repeat.rule !== current.repeat.rule
+          : repeat.weekdays.join() !== current.repeat.weekdays.join()
+        const next = changed ? { ...saved, repeat } : saved
+        if (next !== current) {
+          base.current = JSON.stringify(next)
+          setDraft((draft) => draft && kept(draft, current, next))
+        }
+      }
       reveal(current.calendar)
       if (moved !== editing.start) {
         follow(
@@ -365,6 +410,14 @@ export function EventEditor() {
       }
       return true
     } catch (error) {
+      // A move the series' rule cannot carry writes nothing; the form stays
+      // open with it, for its repeat to be changed, or the move discarded.
+      if (error instanceof Unmovable) {
+        toast.error(
+          t`This series can't be moved that way. Change its repeat in the editor.`
+        )
+        return 'refused'
+      }
       if ((error as { status?: number })?.status === 412) {
         refused.current = true
         toast.error(t`This event changed somewhere else.`, {
@@ -420,7 +473,7 @@ export function EventEditor() {
     }
     const run = write('all')
       .then((ok) => {
-        if (ok && closing) close()
+        if (ok === true && closing) close()
       })
       .finally(() => {
         running.current = null
@@ -495,17 +548,28 @@ export function EventEditor() {
       scope,
       given
     )
-    const copied = dirty()
-      ? formCopy(
-          current,
-          event.components,
-          occurrence,
-          format.timezone,
-          scope,
-          event.recurring,
-          given
-        )
-      : plain
+    let copied: EventDraft | null
+    try {
+      copied = dirty()
+        ? formCopy(
+            current,
+            event.components,
+            occurrence,
+            format.timezone,
+            scope,
+            event.recurring,
+            given
+          )
+        : plain
+    } catch (error) {
+      // A copy of the series moved where its rule cannot carry it is not
+      // made, as a save of it is not.
+      if (!(error instanceof Unmovable)) throw error
+      toast.error(
+        t`This series can't be moved that way. Change its repeat in the editor.`
+      )
+      return
+    }
     if (!copied) return
     setEditing({
       mode: 'create',
@@ -699,8 +763,10 @@ export function EventEditor() {
         onChoose={(scope) => {
           const closing = asking === 'close'
           setAsking(null)
+          // A move refused on the way out leaves the choice to discard it.
           void write(scope).then((ok) => {
-            if (ok && closing) close()
+            if (ok === true && closing) close()
+            if (ok === 'refused' && closing) setDiscarding(true)
           })
         }}
       />
@@ -741,6 +807,7 @@ export function EventEditor() {
       <DeleteEventDialog
         event={confirming && editing?.mode === 'edit' ? editing.event : null}
         start={occurrence}
+        given={given}
         onClose={() => setConfirming(false)}
         onDeleted={close}
       />
@@ -985,10 +1052,9 @@ function EditorFields({
                 value={draft.zone.start}
                 onChange={(zone) =>
                   edit((current) =>
-                    endAfterStart({
-                      ...current,
-                      zone: startZone(current.zone, zone),
-                    })
+                    endAfterStart(
+                      zonedDraft(current, startZone(current.zone, zone))
+                    )
                   )
                 }
               />
@@ -1040,10 +1106,9 @@ function EditorFields({
                 value={draft.zone.finish}
                 onChange={(zone) =>
                   edit((current) =>
-                    endAfterStart({
-                      ...current,
-                      zone: { ...current.zone, finish: zone },
-                    })
+                    endAfterStart(
+                      zonedDraft(current, { ...current.zone, finish: zone })
+                    )
                   )
                 }
               />

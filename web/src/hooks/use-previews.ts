@@ -17,8 +17,11 @@ import type { Instance, InstancesResponse } from '@/api/types/events'
 export interface Preview {
   /** Whether a listed occurrence is one the move takes. */
   covers: (occurrence: Instance) => boolean
-  /** An occurrence the move takes, as the move leaves it. */
-  place: (occurrence: Instance) => Instance
+  /**
+   * An occurrence the move takes, as the move leaves it, or null where the
+   * move leaves none of it.
+   */
+  place: (occurrence: Instance) => Instance | null
   /**
    * The occurrences it takes, as they were listed when it was dropped. A
    * listing draws the move from the ones it lists itself, and from these only
@@ -118,13 +121,11 @@ function store(client: QueryClient): Store {
  */
 export function hold(client: QueryClient, preview: Preview): Held {
   const held = store(client)
-  let placed = new WeakMap<Instance, Instance>()
+  let placed = new WeakMap<Instance, Instance | null>()
   const place = (occurrence: Instance) => {
-    let moved = placed.get(occurrence)
-    if (!moved) {
-      moved = preview.place(occurrence)
-      placed.set(occurrence, moved)
-    }
+    if (placed.has(occurrence)) return placed.get(occurrence) ?? null
+    const moved = preview.place(occurrence)
+    placed.set(occurrence, moved)
     return moved
   }
   let current: Preview = { ...preview, place }
@@ -188,9 +189,10 @@ export function identity(instance: Instance): string {
  * turn: each takes away what it covers, unless it is a copy, and adds each
  * occurrence it takes, listed there or among its sources from outside the
  * listing's range, where it puts it within that range, unless the listing
- * hides its calendar. A preview whose write was answered before the
- * listing's fetch began is not drawn: the listing holds the move, and would
- * show a series moved twice. The same `data` when none changes it.
+ * hides its calendar or the move leaves none of it. A preview whose write
+ * was answered before the listing's fetch began is not drawn: the listing
+ * holds the move, and would show a series moved twice. The same `data` when
+ * none changes it.
  */
 export function overlay(
   data: InstancesResponse,
@@ -208,7 +210,8 @@ export function overlay(
     const seen = new Set<string>()
     const shown = [...taken, ...outside]
       .map((occurrence) => preview.place(occurrence))
-      .filter((occurrence) => {
+      .filter((occurrence): occurrence is Instance => {
+        if (occurrence === null) return false
         const key = identity(occurrence)
         if (seen.has(key)) return false
         seen.add(key)
