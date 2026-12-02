@@ -788,8 +788,12 @@ def changes_prune(identity):
 	mochi.db.execute("insert into pruned ( identity, change ) values ( ?, ? ) on conflict( identity ) do update set change=max( change, excluded.change )", identity, old["id"])
 
 # Deleting a linked calendar unlinks it: the events go here and stay on the
-# other server.
+# other server. It stops being linked before its events go: a create whose
+# push answers while they go then finds no linked calendar here, and its copy
+# stays there with the rest (linked_unclaimed). Its row goes last, so one cut
+# off part way leaves a calendar to delete again, not events of none.
 def calendar_delete(identity, row):
+	mochi.db.execute("update calendars set kind='own' where id=? and identity=? and kind='linked'", row["id"], identity)
 	events_remove(identity, row["id"])
 	for link in mochi.db.rows("select hash from links where calendar=?", row["id"]):
 		mochi.token.delete(link["hash"])
@@ -1063,12 +1067,22 @@ def event_delete(identity, row, push=True, match=""):
 		if address and current and current["calendar"] == row["calendar"]:
 			# Saved here since: a deletion queued at the address would take
 			# the save's object, and, the server having carried the delete
-			# out there, a save that names it goes as a new object.
+			# out there, a save that names it goes as a new object. Its
+			# record of pushes stays: a create's push still on its way when
+			# the server answered that it held nothing there may land after,
+			# and that version is the calendar's own (linked_ours), for the
+			# save to go over rather than be replaced by.
 			linked_named(row["calendar"], address)
 			if gone and href_key(current["href"]) == href_key(address):
-				mochi.db.execute("update events set href='', remote='', dirty=1, retry=0, held=0, pushed='' where id=? and calendar=? and href=?", row["id"], row["calendar"], current["href"])
+				mochi.db.execute("update events set href='', remote='', dirty=1, retry=0, held=0 where id=? and calendar=? and href=?", row["id"], row["calendar"], current["href"])
 		# One deleted meanwhile is done; one saved or moved since is not.
 		return "conflict" if match or current else ""
+	# A create whose push landed after the copy was looked for above, its
+	# answer naming the event while it was still here (linked_pushed) or lost
+	# (linked_push), left its copy there: it goes now, the event gone here,
+	# as one landing from now on goes once its push finds the event gone.
+	if address and not row["href"]:
+		linked_discard(holder, address, "")
 	reminders_cancel(row["id"])
 	mochi.db.execute("delete from fired where event=?", row["id"])
 	calendar_touch(row["calendar"], row["id"], 1)
@@ -3526,6 +3540,13 @@ def action_event_update(a):
 				linked_pending(calendar, row["href"], remote)
 			elif result.get("error") and result["error"] != "missing":
 				refusal = result["error"]
+			# Changed where it went, the move stands (below), and a copy the
+			# server would not delete now is deleted at that calendar's next
+			# sync, as linked_discard leaves one: let go there should the
+			# server refuse it again, and one changed there since, someone's
+			# edit, let go now, for the pull to bring in.
+			if refusal and code == "changed" and result["error"] != "conflict":
+				linked_pending(calendar, row["href"], remote)
 		elif code in ("", "changed") and calendar["kind"] == "linked" and row["dirty"] == 1 and row["pushed"]:
 			# A create whose answer never came back may have taken: its copy
 			# goes, at the address the create was sent to, whatever its
