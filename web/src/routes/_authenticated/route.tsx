@@ -4,9 +4,12 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { createFileRoute } from '@tanstack/react-router'
 import { LocaleProvider, useAuthStore } from '@mochi/web'
+import {
+  calendarsQuery,
+  calendarsRefreshQuery,
+  preferencesQuery,
+} from '@/lib/queries'
 import { CalendarProvider } from '@/context/calendar-context'
-import { calendarsQuery, calendarsRefreshQuery } from '@/hooks/use-calendars'
-import { preferencesQuery } from '@/hooks/use-preferences'
 import { CalendarsLayout } from '@/components/layout/calendars-layout'
 
 export const Route = createFileRoute('/_authenticated')({

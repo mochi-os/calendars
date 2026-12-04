@@ -20,8 +20,8 @@ import {
   usePageTitle,
 } from '@mochi/web'
 import { Check, Copy, Link2 } from 'lucide-react'
+import { calendarQuery } from '@/lib/queries'
 import {
-  calendarQuery,
   useColourCalendarMutation,
   useRenameCalendarMutation,
 } from '@/hooks/use-calendars'

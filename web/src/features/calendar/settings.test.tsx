@@ -38,11 +38,7 @@ let shown: Calendar = own
 vi.mock('@/api/calendars', () => ({
   calendarsApi: { get: () => Promise.resolve({ calendar: shown }) },
 }))
-vi.mock('@/hooks/use-calendars', async (importOriginal) => ({
-  // The page reads the calendar through the real query, on the API above.
-  calendarQuery: (
-    await importOriginal<typeof import('@/hooks/use-calendars')>()
-  ).calendarQuery,
+vi.mock('@/hooks/use-calendars', () => ({
   useRenameCalendarMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useColourCalendarMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))

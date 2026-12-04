@@ -16,11 +16,8 @@ import {
 } from '@tanstack/react-query'
 import { renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  calendarQuery,
-  useCalendarsQuery,
-  useCalendarsRefresh,
-} from '@/hooks/use-calendars'
+import { calendarQuery } from '@/lib/queries'
+import { useCalendarsQuery, useCalendarsRefresh } from '@/hooks/use-calendars'
 import { usePreferencesQuery } from '@/hooks/use-preferences'
 import { Route as calendar } from './$calendarId'
 import { Route as layout } from './route'

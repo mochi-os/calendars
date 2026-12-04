@@ -2,46 +2,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import {
-  queryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { calendarsApi } from '@/api/calendars'
-import type {
-  AccountsResponse,
-  CalendarResponse,
-  CalendarsResponse,
-  RemoteResponse,
-} from '@/api/types/calendars'
-import { LOADED_FRESH } from '@/lib/fresh'
-import { refresh } from '@/hooks/use-events'
-
-const calendarKeys = {
-  all: () => ['calendars'] as const,
-}
-
-// Shared by the hook and the layout's loader, which starts it.
-export function calendarsQuery() {
-  return queryOptions<CalendarsResponse>({
-    queryKey: calendarKeys.all(),
-    queryFn: () => calendarsApi.list(),
-    staleTime: LOADED_FRESH,
-  })
-}
+import type { AccountsResponse, RemoteResponse } from '@/api/types/calendars'
+import {
+  calendarKeys,
+  calendarsQuery,
+  calendarsRefreshQuery,
+  refresh,
+} from '@/lib/queries'
 
 export const useCalendarsQuery = () => useQuery(calendarsQuery())
-
-// One calendar, as its own page reads it. Shared by the page and its route's
-// loader.
-export function calendarQuery(fingerprint: string) {
-  return queryOptions<CalendarResponse>({
-    queryKey: ['calendar', fingerprint],
-    queryFn: () => calendarsApi.get(fingerprint),
-    staleTime: LOADED_FRESH,
-  })
-}
 
 function useCalendarMutation<TVariables, TResult>(
   action: (variables: TVariables) => Promise<TResult>,
@@ -94,32 +65,7 @@ export const useSubscribeCalendarMutation = () =>
       calendarsApi.subscribe(url, name, colour)
   )
 
-/**
- * Linked calendars sync every five minutes. Asking the server to sync them as
- * the app opens, and whenever it comes back into view, brings another
- * server's changes in moments after the user looks; the server leaves alone
- * any synced in the last minute.
- */
-export function calendarsRefreshQuery() {
-  return queryOptions({
-    // Not under 'calendars': invalidating those would run it again.
-    queryKey: ['refresh'],
-    queryFn: async ({ client }) => {
-      const result = await calendarsApi.refresh()
-      if (result.changed) {
-        client.invalidateQueries({ queryKey: calendarKeys.all() })
-        client.invalidateQueries({ queryKey: ['calendar'] })
-        refresh(client)
-        client.invalidateQueries({ queryKey: ['bounds'] })
-      }
-      return result
-    },
-    staleTime: 60_000,
-    refetchOnWindowFocus: true,
-    retry: false,
-  })
-}
-
+/** Asks the server to sync the linked calendars; see calendarsRefreshQuery. */
 export const useCalendarsRefresh = () => useQuery(calendarsRefreshQuery())
 
 export const usePollCalendarMutation = () =>
