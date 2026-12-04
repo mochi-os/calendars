@@ -2,24 +2,46 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { calendarsApi } from '@/api/calendars'
 import type {
   AccountsResponse,
+  CalendarResponse,
   CalendarsResponse,
   RemoteResponse,
 } from '@/api/types/calendars'
+import { LOADED_FRESH } from '@/lib/fresh'
 import { refresh } from '@/hooks/use-events'
 
 const calendarKeys = {
   all: () => ['calendars'] as const,
 }
 
-export const useCalendarsQuery = () =>
-  useQuery<CalendarsResponse>({
+// Shared by the hook and the layout's loader, which starts it.
+export function calendarsQuery() {
+  return queryOptions<CalendarsResponse>({
     queryKey: calendarKeys.all(),
     queryFn: () => calendarsApi.list(),
+    staleTime: LOADED_FRESH,
   })
+}
+
+export const useCalendarsQuery = () => useQuery(calendarsQuery())
+
+// One calendar, as its own page reads it. Shared by the page and its route's
+// loader.
+export function calendarQuery(fingerprint: string) {
+  return queryOptions<CalendarResponse>({
+    queryKey: ['calendar', fingerprint],
+    queryFn: () => calendarsApi.get(fingerprint),
+    staleTime: LOADED_FRESH,
+  })
+}
 
 function useCalendarMutation<TVariables, TResult>(
   action: (variables: TVariables) => Promise<TResult>,
@@ -78,8 +100,8 @@ export const useSubscribeCalendarMutation = () =>
  * server's changes in moments after the user looks; the server leaves alone
  * any synced in the last minute.
  */
-export const useCalendarsRefresh = () =>
-  useQuery({
+export function calendarsRefreshQuery() {
+  return queryOptions({
     // Not under 'calendars': invalidating those would run it again.
     queryKey: ['refresh'],
     queryFn: async ({ client }) => {
@@ -96,6 +118,9 @@ export const useCalendarsRefresh = () =>
     refetchOnWindowFocus: true,
     retry: false,
   })
+}
+
+export const useCalendarsRefresh = () => useQuery(calendarsRefreshQuery())
 
 export const usePollCalendarMutation = () =>
   useCalendarMutation((calendar: string) => calendarsApi.poll(calendar))

@@ -2,9 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { preferencesApi } from '@/api/preferences'
 import type { Preferences, PreferencesResponse } from '@/api/types/preferences'
+import { LOADED_FRESH } from '@/lib/fresh'
 
 const preferenceKeys = {
   all: () => ['preferences'] as const,
@@ -24,11 +30,16 @@ export const DEFAULTS: Preferences = {
   week: { numbers: false },
 }
 
-export const usePreferencesQuery = () =>
-  useQuery<PreferencesResponse>({
+// Shared by the hook and the layout's loader, which starts it.
+export function preferencesQuery() {
+  return queryOptions<PreferencesResponse>({
     queryKey: preferenceKeys.all(),
     queryFn: () => preferencesApi.get(),
+    staleTime: LOADED_FRESH,
   })
+}
+
+export const usePreferencesQuery = () => useQuery(preferencesQuery())
 
 export const useSetPreferencesMutation = () => {
   const queryClient = useQueryClient()

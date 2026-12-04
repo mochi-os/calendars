@@ -5,6 +5,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { LocaleProvider, useAuthStore } from '@mochi/web'
 import { CalendarProvider } from '@/context/calendar-context'
+import { calendarsQuery, calendarsRefreshQuery } from '@/hooks/use-calendars'
+import { preferencesQuery } from '@/hooks/use-preferences'
 import { CalendarsLayout } from '@/components/layout/calendars-layout'
 
 export const Route = createFileRoute('/_authenticated')({
@@ -13,6 +15,18 @@ export const Route = createFileRoute('/_authenticated')({
     if (!store.isInitialized) {
       await store.initialize()
     }
+  },
+  // What every page is drawn from, asked for beside the route's code rather
+  // than once the calendar's provider has mounted: the calendars, the user's
+  // preferences, and the sync of linked calendars the app asks for as it
+  // opens. Not awaited: the hooks join it. The events wait for the page: the
+  // range they are asked for turns on the view, the preferences and the
+  // calendars hidden in this browser.
+  loader: ({ context }) => {
+    const { queryClient } = context
+    void queryClient.prefetchQuery(calendarsQuery())
+    void queryClient.prefetchQuery(preferencesQuery())
+    void queryClient.prefetchQuery(calendarsRefreshQuery())
   },
   component: Layout,
 })
