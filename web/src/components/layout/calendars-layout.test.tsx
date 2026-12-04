@@ -124,6 +124,8 @@ vi.mock('@/context/calendar-context', () => ({
     listed: state.listed,
     today: new Date(2026, 9, 2),
     preferences: { week: { numbers: state.numbers } },
+    editing: null,
+    setEditing: vi.fn(),
   }),
 }))
 

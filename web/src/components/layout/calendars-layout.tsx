@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
@@ -11,10 +11,14 @@ import {
   CreateEntityDialog,
   MiniMonth,
   colourCheckbox,
+  connectionErrorMessage,
   getErrorMessage,
+  lazyPart,
   shellSaveBlob,
   toast,
   toastAction,
+  useLazyPart,
+  usePreloadWhenIdle,
   useScreenSize,
   type CreateEntityValues,
   type NavItem,
@@ -50,10 +54,16 @@ import { useIcsCopy } from '@/hooks/use-ics-copy'
 import { ColourDialog } from '@/features/calendar/dialogs/colour-dialog'
 import { ConnectDialog } from '@/features/calendar/dialogs/connect-dialog'
 import { ImportDialog } from '@/features/calendar/dialogs/import-dialog'
-import { PreferencesDialog } from '@/features/calendar/dialogs/preferences-dialog'
 import { RenameDialog } from '@/features/calendar/dialogs/rename-dialog'
 import { SubscribeDialog } from '@/features/calendar/dialogs/subscribe-dialog'
-import { EventEditor } from '@/features/calendar/editor'
+
+// The event editor and the preferences dialog load when first opened, or once
+// the page has settled, not with every page: the layout mounts both closed,
+// and they bring the timezone picker (cmdk) and Radix select with them.
+const editor = lazyPart(() => import('@/features/calendar/editor'))
+const preferencesDialog = lazyPart(
+  () => import('@/features/calendar/dialogs/preferences-dialog')
+)
 
 // Suppress the one-shot grant result on React StrictMode's double mount.
 // Module scope, not the query itself: inside the shell's sandboxed iframe the
@@ -93,6 +103,8 @@ export function CalendarsLayout() {
     listed,
     today,
     preferences,
+    editing,
+    setEditing,
   } = useCalendarContext()
 
   const [createOpen, setCreateOpen] = useState(false)
@@ -100,6 +112,26 @@ export function CalendarsLayout() {
   // The Google account a consent just granted, which the wizard opens on.
   const [subscribeAccount, setSubscribeAccount] = useState<string | null>(null)
   const [preferencesOpen, setPreferencesOpen] = useState(false)
+
+  usePreloadWhenIdle(editor)
+  usePreloadWhenIdle(preferencesDialog)
+
+  // Neither can open without its code. Each stays closed and says why, and
+  // the next open asks again.
+  const editorFailed = useCallback(() => {
+    setEditing(null)
+    toast.error(connectionErrorMessage())
+  }, [setEditing])
+  const loadedEditor = useLazyPart(editor, editing !== null, editorFailed)
+  const preferencesFailed = useCallback(() => {
+    setPreferencesOpen(false)
+    toast.error(connectionErrorMessage())
+  }, [])
+  const loadedPreferences = useLazyPart(
+    preferencesDialog,
+    preferencesOpen,
+    preferencesFailed
+  )
   const [connectOpen, setConnectOpen] = useState(false)
   const [renaming, setRenaming] = useState<Calendar | null>(null)
   const [recolouring, setRecolouring] = useState<Calendar | null>(null)
@@ -438,14 +470,16 @@ export function CalendarsLayout() {
 
       <ImportDialog calendar={importing} onClose={() => setImporting(null)} />
 
-      <PreferencesDialog
-        open={preferencesOpen}
-        onOpenChange={setPreferencesOpen}
-      />
+      {loadedPreferences && (
+        <loadedPreferences.PreferencesDialog
+          open={preferencesOpen}
+          onOpenChange={setPreferencesOpen}
+        />
+      )}
 
       <ConnectDialog open={connectOpen} onOpenChange={setConnectOpen} />
 
-      <EventEditor />
+      {loadedEditor && <loadedEditor.EventEditor />}
 
       {dialogs}
 
