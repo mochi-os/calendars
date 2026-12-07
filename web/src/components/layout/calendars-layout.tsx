@@ -415,7 +415,7 @@ export function CalendarsLayout() {
         hideTrigger
         icon={CalendarDays}
         title={t`Create calendar`}
-        entityLabel={t`calendar`}
+        submitLabel={t`Create calendar`}
         maximum={100}
         showDescription={false}
         showColour

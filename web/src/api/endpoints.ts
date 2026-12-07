@@ -7,8 +7,9 @@ import { getAppPath } from '@mochi/web'
 // Class-level actions are addressed absolutely: on a calendar's own URL
 // (/calendars/<fingerprint>) the request layer's baseURL becomes
 // /calendars/<fingerprint>/-/, and a relative "-/events" would fall through to
-// the SPA catch-all. Under domain routing getAppPath() is empty, so fall back
-// to relative.
+// the SPA catch-all. getAppPath() is empty only where no meta names the app;
+// on an entity domain route core names the app too, so this table then
+// addresses /calendars/-/..., which that host does not answer as an action.
 const app = getAppPath()
 // Every action below is a literal; nothing in this table is built from data.
 const action = (name: string) => (app ? `${app}/-/${name}` : `-/${name}`) // path-ok: the app's own path and a literal action

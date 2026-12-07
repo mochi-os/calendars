@@ -41,6 +41,7 @@ import {
   cn,
   GeneralError,
   getErrorMessage,
+  isComposing,
   toast,
   useFormat,
   useLeaveGuard,
@@ -921,7 +922,7 @@ function EditorFields({
           // Only the title: the pickers and selects below take Enter for
           // themselves. A key that ends an IME composition is not a save.
           onKeyDown={(key) => {
-            if (key.key === 'Enter' && !key.nativeEvent.isComposing) {
+            if (key.key === 'Enter' && !isComposing(key)) {
               key.preventDefault()
               onSave()
             }

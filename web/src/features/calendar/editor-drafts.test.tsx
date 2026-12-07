@@ -287,10 +287,14 @@ describe('EventEditor making an event', () => {
     expect(state.create).not.toHaveBeenCalled()
   })
 
+  // Safari marks the Enter that ends a composition by its keyCode alone.
   it('does not create on the Enter that ends an IME composition', () => {
     show()
     fireEvent.keyDown(title(), { key: 'Enter', isComposing: true })
+    fireEvent.keyDown(title(), { key: 'Enter', keyCode: 229 })
     expect(screen.queryByTestId('untitled')).toBeNull()
+    fireEvent.keyDown(title(), { key: 'Enter' })
+    expect(screen.getByTestId('untitled')).toBeInTheDocument()
   })
 
   it('closes untouched at once', () => {
