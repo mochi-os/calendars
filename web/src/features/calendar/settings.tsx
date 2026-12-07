@@ -20,8 +20,7 @@ import {
   usePageTitle,
 } from '@mochi/web'
 import { Check, Copy, Link2 } from 'lucide-react'
-import { calendarsApi } from '@/api/calendars'
-import type { CalendarResponse } from '@/api/types/calendars'
+import { calendarQuery } from '@/lib/queries'
 import {
   useColourCalendarMutation,
   useRenameCalendarMutation,
@@ -34,10 +33,9 @@ import { useIcsCopy } from '@/hooks/use-ics-copy'
  */
 export function CalendarSettings({ fingerprint }: { fingerprint: string }) {
   const { t } = useLingui()
-  const { data, isLoading, isError, refetch } = useQuery<CalendarResponse>({
-    queryKey: ['calendar', fingerprint],
-    queryFn: () => calendarsApi.get(fingerprint),
-  })
+  const { data, isLoading, isError, refetch } = useQuery(
+    calendarQuery(fingerprint)
+  )
   const calendar = data?.calendar
   usePageTitle(calendar?.name ?? t`Calendars`)
 
@@ -111,7 +109,10 @@ export function CalendarSettings({ fingerprint }: { fingerprint: string }) {
   const saveName = async () => {
     try {
       await toastAction(
-        renameMutation.mutateAsync({ calendar: calendar.id, name: name.trim() }),
+        renameMutation.mutateAsync({
+          calendar: calendar.id,
+          name: name.trim(),
+        }),
         {
           loading: t`Renaming calendar...`,
           success: t`Calendar renamed`,
@@ -131,7 +132,8 @@ export function CalendarSettings({ fingerprint }: { fingerprint: string }) {
         {
           loading: t`Saving colour...`,
           success: t`Colour saved`,
-          error: (error) => getErrorMessage(error, t`Failed to save the colour`),
+          error: (error) =>
+            getErrorMessage(error, t`Failed to save the colour`),
         }
       )
     } catch {

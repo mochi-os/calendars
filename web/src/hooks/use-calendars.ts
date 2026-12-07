@@ -4,22 +4,15 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { calendarsApi } from '@/api/calendars'
-import type {
-  AccountsResponse,
-  CalendarsResponse,
-  RemoteResponse,
-} from '@/api/types/calendars'
-import { refresh } from '@/hooks/use-events'
+import type { AccountsResponse, RemoteResponse } from '@/api/types/calendars'
+import {
+  calendarKeys,
+  calendarsQuery,
+  calendarsRefreshQuery,
+  refresh,
+} from '@/lib/queries'
 
-const calendarKeys = {
-  all: () => ['calendars'] as const,
-}
-
-export const useCalendarsQuery = () =>
-  useQuery<CalendarsResponse>({
-    queryKey: calendarKeys.all(),
-    queryFn: () => calendarsApi.list(),
-  })
+export const useCalendarsQuery = () => useQuery(calendarsQuery())
 
 function useCalendarMutation<TVariables, TResult>(
   action: (variables: TVariables) => Promise<TResult>,
@@ -72,30 +65,8 @@ export const useSubscribeCalendarMutation = () =>
       calendarsApi.subscribe(url, name, colour)
   )
 
-/**
- * Linked calendars sync every five minutes. Asking the server to sync them as
- * the app opens, and whenever it comes back into view, brings another
- * server's changes in moments after the user looks; the server leaves alone
- * any synced in the last minute.
- */
-export const useCalendarsRefresh = () =>
-  useQuery({
-    // Not under 'calendars': invalidating those would run it again.
-    queryKey: ['refresh'],
-    queryFn: async ({ client }) => {
-      const result = await calendarsApi.refresh()
-      if (result.changed) {
-        client.invalidateQueries({ queryKey: calendarKeys.all() })
-        client.invalidateQueries({ queryKey: ['calendar'] })
-        refresh(client)
-        client.invalidateQueries({ queryKey: ['bounds'] })
-      }
-      return result
-    },
-    staleTime: 60_000,
-    refetchOnWindowFocus: true,
-    retry: false,
-  })
+/** Asks the server to sync the linked calendars; see calendarsRefreshQuery. */
+export const useCalendarsRefresh = () => useQuery(calendarsRefreshQuery())
 
 export const usePollCalendarMutation = () =>
   useCalendarMutation((calendar: string) => calendarsApi.poll(calendar))

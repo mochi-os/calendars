@@ -8,7 +8,6 @@ import {
   useQueries,
   useQuery,
   useQueryClient,
-  type QueryClient,
   type UseQueryResult,
 } from '@tanstack/react-query'
 import { calendarsApi } from '@/api/calendars'
@@ -25,6 +24,7 @@ import type {
   Instance,
   InstancesResponse,
 } from '@/api/types/events'
+import { refresh } from '@/lib/queries'
 import {
   begin,
   identity,
@@ -267,27 +267,6 @@ export const useEventQuery = (event: string | null) =>
     queryFn: () => eventsApi.get(event as string),
     enabled: Boolean(event) && !(event ?? '').startsWith('birthday-'),
   })
-
-/**
- * Fetches the instances listings shown again after a write. An invalidation
- * restarts a fetch in flight only once its query holds data, so a listing
- * still on its first fetch would keep that fetch, which the server may have
- * answered before the write: each such fetch is let go first, and the
- * refetch that follows asks again.
- */
-export function refresh(queryClient: QueryClient) {
-  void queryClient.cancelQueries(
-    {
-      queryKey: ['instances'],
-      type: 'active',
-      predicate: (query) =>
-        query.state.data === undefined &&
-        query.state.fetchStatus === 'fetching',
-    },
-    { silent: true }
-  )
-  queryClient.invalidateQueries({ queryKey: ['instances'] })
-}
 
 /**
  * A mutation over events, refreshing the instances, the events and the bounds
