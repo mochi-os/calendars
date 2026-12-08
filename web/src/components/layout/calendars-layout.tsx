@@ -10,6 +10,14 @@ import {
   ConfirmDialog,
   CreateEntityDialog,
   MiniMonth,
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  SidePanel,
+  SidePanelBody,
+  SidePanelHeader,
+  SidePanelTitle,
   colourCheckbox,
   connectionErrorMessage,
   getErrorMessage,
@@ -31,6 +39,7 @@ import {
   Copy,
   Download,
   Eye,
+  Loader2,
   Palette,
   Pencil,
   Plus,
@@ -470,16 +479,57 @@ export function CalendarsLayout() {
 
       <ImportDialog calendar={importing} onClose={() => setImporting(null)} />
 
-      {loadedPreferences && (
+      {loadedPreferences ? (
         <loadedPreferences.PreferencesDialog
           open={preferencesOpen}
           onOpenChange={setPreferencesOpen}
         />
+      ) : (
+        // Its code is still on its way: the dialog shows at once, waiting,
+        // so the press is answered.
+        <ResponsiveDialog
+          open={preferencesOpen}
+          onOpenChange={setPreferencesOpen}
+        >
+          <ResponsiveDialogContent className='sm:max-w-[520px]'>
+            <ResponsiveDialogHeader>
+              <ResponsiveDialogTitle>
+                <Trans>Preferences</Trans>
+              </ResponsiveDialogTitle>
+            </ResponsiveDialogHeader>
+            <div className='flex justify-center py-8' aria-busy>
+              <Loader2 className='text-muted-foreground size-6 animate-spin' />
+            </div>
+          </ResponsiveDialogContent>
+        </ResponsiveDialog>
       )}
 
       <ConnectDialog open={connectOpen} onOpenChange={setConnectOpen} />
 
-      {loadedEditor && <loadedEditor.EventEditor />}
+      {loadedEditor ? (
+        <loadedEditor.EventEditor />
+      ) : (
+        // The same: the panel opens waiting while the editor's code arrives.
+        <SidePanel
+          open={editing !== null}
+          onOpenChange={(next) => {
+            if (!next) setEditing(null)
+          }}
+          size='xl'
+          dismissOnOutsideClick
+        >
+          <SidePanelHeader>
+            <SidePanelTitle>
+              {editing?.mode === 'create' ? t`New event` : t`Edit event`}
+            </SidePanelTitle>
+          </SidePanelHeader>
+          <SidePanelBody>
+            <div className='flex justify-center py-8' aria-busy>
+              <Loader2 className='text-muted-foreground size-6 animate-spin' />
+            </div>
+          </SidePanelBody>
+        </SidePanel>
+      )}
 
       {dialogs}
 

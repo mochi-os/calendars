@@ -34,7 +34,15 @@ const state = vi.hoisted(() => ({
   numbers: false,
   /** Whether the sidebar's month was last told to number its weeks. */
   numbered: undefined as unknown,
+  /** The event the editor is open on, as the context holds it. */
+  editing: null as null | { mode: 'create' },
+  /** Lets the editor's code arrive, which waits until then. */
+  release: undefined as unknown as () => void,
+  arrived: undefined as unknown as Promise<void>,
 }))
+state.arrived = new Promise<void>((resolve) => {
+  state.release = resolve
+})
 
 vi.mock('@mochi/web', async (importOriginal) => {
   const original = await importOriginal<typeof import('@mochi/web')>()
@@ -124,7 +132,7 @@ vi.mock('@/context/calendar-context', () => ({
     listed: state.listed,
     today: new Date(2026, 9, 2),
     preferences: { week: { numbers: state.numbers } },
-    editing: null,
+    editing: state.editing,
     setEditing: vi.fn(),
   }),
 }))
@@ -163,7 +171,10 @@ vi.mock('@/features/calendar/dialogs/rename-dialog', () => ({
 vi.mock('@/features/calendar/dialogs/subscribe-dialog', () => ({
   SubscribeDialog: () => null,
 }))
-vi.mock('@/features/calendar/editor', () => ({ EventEditor: () => null }))
+vi.mock('@/features/calendar/editor', async () => {
+  await state.arrived
+  return { EventEditor: () => <div data-testid='editor' /> }
+})
 
 function calendar(fields: Partial<Calendar>): Calendar {
   return {
@@ -380,5 +391,29 @@ describe('CalendarsLayout month', () => {
     show()
     expect(state.picked).toBe('2026-10-12')
     expect(state.marked).toBe('2026-10-12')
+  })
+})
+
+// The editor's code loads when it is first wanted. Until it is here the panel
+// opens waiting, so the press that asked for it is answered at once.
+describe('CalendarsLayout editor while its code loads', () => {
+  beforeEach(() => {
+    state.calendars = []
+    state.desktop = true
+    state.editing = null
+  })
+
+  it('opens the panel waiting, and the editor takes its place once it arrives', async () => {
+    state.editing = { mode: 'create' }
+    show()
+    expect(
+      await screen.findByRole('heading', { name: 'New event' })
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('editor')).not.toBeInTheDocument()
+    state.release()
+    expect(await screen.findByTestId('editor')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'New event' })
+    ).not.toBeInTheDocument()
   })
 })
