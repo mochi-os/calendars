@@ -355,7 +355,7 @@ msgstr "Tevahiya rojê"
 msgid "All events"
 msgstr "Hemû bûyer"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Bûyerên tevahiya rojê"
 
@@ -667,7 +667,7 @@ msgstr "Kamera tune ye"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "Standard"
 msgid "Default AI account"
 msgstr "Hesabê standard yê AI"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Salnameya standard"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Dirêjahiya bûyerê ya standard"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Bîranîna standard"
 
@@ -1296,8 +1296,8 @@ msgstr "{label} biguherîne"
 msgid "Edit caption"
 msgstr "Binnivîsê biguherîne"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Bûyerê sererast bike"
 
@@ -1554,7 +1554,7 @@ msgstr "Barkirina promptan neserkeftî bû"
 msgid "Failed to load video"
 msgstr "Vîdyo nehat barkirin"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Barkirina tercîhên te neserkeftî bû"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Vekişandina navnîşana salnameyê bi ser neket"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Tomarkirin neserkeftî bû"
 
@@ -1661,7 +1661,7 @@ msgstr "Pelan"
 msgid "Finish moving your account"
 msgstr "Veguheztina hesabê xwe biqedînin"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "Di destpêkê de"
@@ -1829,7 +1829,7 @@ msgstr "Kurtek klavyeyê"
 msgid "Large"
 msgstr "Mezin"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "Di dawiyê de"
@@ -2091,9 +2091,9 @@ msgstr "Herî nû"
 msgid "New calendar address copied to clipboard"
 msgstr "Navnîşana nû ya salnameyê hate kopîkirin"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Bûyera nû"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "Poste û şîrove"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "Tercîh"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Tercîh hatin tomarkirin"
 
@@ -2767,7 +2766,7 @@ msgstr "Şemî"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "Vê şîfreyê niha tomar bike. Careke din nayê nîşandan."
 msgid "Saving colour..."
 msgstr "Reng tê tomarkirin..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Tê tomarkirin..."
 
@@ -2941,7 +2940,7 @@ msgstr "Parve bike"
 msgid "Show classes"
 msgstr "Çînan nîşan bide"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Bûyeran di herêma demê ya wan de nîşan bide"
 
@@ -2957,7 +2956,7 @@ msgstr "Li ser nexşeyê nîşan bide"
 msgid "Show this help"
 msgstr "Vê alîkariyê nîşan bide"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Hejmarên hefteyan nîşan bide"
 
@@ -3508,11 +3507,11 @@ msgstr "Hefte"
 msgid "Weekly"
 msgstr "Heftane"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Hefteyên berê"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Hefteyên tên nîşandan"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "Spî"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Rojên kar"
 
@@ -3529,11 +3528,11 @@ msgstr "Rojên kar"
 msgid "Work week"
 msgstr "Hefteya kar"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Dawiya saetên kar"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Destpêka saetên kar"
 

@@ -355,7 +355,7 @@ msgstr "Hele dagen"
 msgid "All events"
 msgstr "Alle hendelser"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Heldagshendelser"
 
@@ -667,7 +667,7 @@ msgstr "Kamera ikke tilgjengelig"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "Standard"
 msgid "Default AI account"
 msgstr "Standard KI-konto"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Standardkalender"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Standard hendelseslengde"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Standardpåminnelse"
 
@@ -1296,8 +1296,8 @@ msgstr "Rediger {label}"
 msgid "Edit caption"
 msgstr "Rediger bildetekst"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Rediger hendelse"
 
@@ -1554,7 +1554,7 @@ msgstr "Kunne ikke laste ledetekster"
 msgid "Failed to load video"
 msgstr "Kunne ikke laste videoen"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Kunne ikke laste preferansene dine"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Kunne ikke tilbakekalle kalenderadressen"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Kunne ikke lagre"
 
@@ -1661,7 +1661,7 @@ msgstr "Filer"
 msgid "Finish moving your account"
 msgstr "Fullfør flyttingen av kontoen din"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "Først"
@@ -1829,7 +1829,7 @@ msgstr "Tastatursnarveier"
 msgid "Large"
 msgstr "Stor"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "Sist"
@@ -2091,9 +2091,9 @@ msgstr "Nyeste"
 msgid "New calendar address copied to clipboard"
 msgstr "Ny kalenderadresse kopiert til utklippstavlen"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Ny hendelse"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "Innlegg og kommentarer"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "Preferanser"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Preferanser lagret"
 
@@ -2767,7 +2766,7 @@ msgstr "Lørdag"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "Lagre dette passordet nå. Det kan ikke vises igjen."
 msgid "Saving colour..."
 msgstr "Lagrer farge..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Lagrer ..."
 
@@ -2941,7 +2940,7 @@ msgstr "Del"
 msgid "Show classes"
 msgstr "Vis klasser"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Vis hendelser i deres egen tidssone"
 
@@ -2957,7 +2956,7 @@ msgstr "Vis på kart"
 msgid "Show this help"
 msgstr "Vis denne hjelpen"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Vis ukenumre"
 
@@ -3508,11 +3507,11 @@ msgstr "Uke"
 msgid "Weekly"
 msgstr "Ukentlig"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Uker før"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Uker som vises"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "Hvit"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Arbeidsdager"
 
@@ -3529,11 +3528,11 @@ msgstr "Arbeidsdager"
 msgid "Work week"
 msgstr "Arbeidsuke"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Arbeidstid slutter"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Arbeidstid starter"
 

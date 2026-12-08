@@ -355,7 +355,7 @@ msgstr "تمام‌روز"
 msgid "All events"
 msgstr "همه رویدادها"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "رویدادهای تمام‌روز"
 
@@ -667,7 +667,7 @@ msgstr "دوربین در دسترس نیست"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "پیش‌فرض"
 msgid "Default AI account"
 msgstr "حساب پیش‌فرض هوش مصنوعی"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "تقویم پیش‌فرض"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "مدت پیش‌فرض رویداد"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "یادآور پیش‌فرض"
 
@@ -1296,8 +1296,8 @@ msgstr "ویرایش {label}"
 msgid "Edit caption"
 msgstr "ویرایش شرح"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "ویرایش رویداد"
 
@@ -1554,7 +1554,7 @@ msgstr "بارگذاری promptها ناموفق بود"
 msgid "Failed to load video"
 msgstr "بارگذاری ویدیو ناموفق بود"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "بارگذاری ترجیحات شما ناموفق بود"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "ابطال نشانی تقویم ناموفق بود"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "ذخیره ناموفق بود"
 
@@ -1661,7 +1661,7 @@ msgstr "فایل‌ها"
 msgid "Finish moving your account"
 msgstr "انتقال حساب کاربری خود را تکمیل کنید"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "در ابتدا"
@@ -1829,7 +1829,7 @@ msgstr "میانبرهای صفحه‌کلید"
 msgid "Large"
 msgstr "بزرگ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "در انتها"
@@ -2091,9 +2091,9 @@ msgstr "جدیدترین"
 msgid "New calendar address copied to clipboard"
 msgstr "نشانی جدید تقویم در کلیپ‌بورد کپی شد"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "رویداد جدید"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "پست‌ها و نظرات"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "ترجیحات"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "ترجیحات ذخیره شد"
 
@@ -2767,7 +2766,7 @@ msgstr "شنبه"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "این گذرواژه را همین حالا ذخیره کنید. دیگ
 msgid "Saving colour..."
 msgstr "در حال ذخیره رنگ..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "در حال ذخیره..."
 
@@ -2941,7 +2940,7 @@ msgstr "اشتراک‌گذاری"
 msgid "Show classes"
 msgstr "نمایش کلاس‌ها"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "نمایش رویدادها در منطقهٔ زمانی خودشان"
 
@@ -2957,7 +2956,7 @@ msgstr "نمایش روی نقشه"
 msgid "Show this help"
 msgstr "نمایش این راهنما"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "نمایش شمارهٔ هفته‌ها"
 
@@ -3508,11 +3507,11 @@ msgstr "هفته"
 msgid "Weekly"
 msgstr "هفتگی"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "هفته‌های پیشین"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "هفته‌های نمایش‌داده‌شده"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "سفید"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "روزهای کاری"
 
@@ -3529,11 +3528,11 @@ msgstr "روزهای کاری"
 msgid "Work week"
 msgstr "هفته کاری"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "پایان ساعات کاری"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "شروع ساعات کاری"
 

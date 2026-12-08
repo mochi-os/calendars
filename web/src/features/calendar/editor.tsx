@@ -24,7 +24,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  SidePanel,
   SidePanelBody,
   SidePanelFooter,
   SidePanelHeader,
@@ -140,7 +139,15 @@ function customised(repeat: Repeat): boolean {
   )
 }
 
-export function EventEditor() {
+// What the event panel holds: its header, fields and Create, and the
+// questions they ask. The panel itself belongs to EventEditor, which shows it
+// at once while this loads, so the panel does not open a second time.
+export function EditorContent({
+  setRequestClose,
+}: {
+  /** Hands the panel what its X, Escape and a click outside do. */
+  setRequestClose: (requestClose: (() => void) | null) => void
+}) {
   const { t } = useLingui()
   const format = useFormat()
   const {
@@ -611,6 +618,12 @@ export function EventEditor() {
     }
     void save(true)
   }
+  const requestCloseRef = useRef(requestClose)
+  requestCloseRef.current = requestClose
+  useEffect(() => {
+    setRequestClose(() => requestCloseRef.current())
+    return () => setRequestClose(null)
+  }, [setRequestClose])
 
   // The shell's back, forward and cross-app links take the page, and the
   // panel with it, without closing it first, so while it holds something
@@ -719,40 +732,24 @@ export function EventEditor() {
 
   return (
     <>
-      <SidePanel
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) requestClose()
-        }}
-        size='xl'
-        dismissOnOutsideClick
-        onOpenAutoFocus={(focus) => {
-          // A new event starts at its title; an open one takes no focus, so
-          // a phone's keyboard does not cover it.
-          focus.preventDefault()
-          if (editing?.mode === 'create')
-            document.getElementById('event-title')?.focus()
-        }}
-      >
-        <SidePanelHeader actions={actions}>
-          <SidePanelTitle>{title}</SidePanelTitle>
-        </SidePanelHeader>
-        <SidePanelBody>{body}</SidePanelBody>
-        {editing?.mode === 'create' && (
-          <SidePanelFooter>
-            <div className='flex justify-end'>
-              <Button
-                onClick={() => void create()}
-                loading={pending}
-                disabled={!draft}
-                icon={<Plus className='size-4' />}
-              >
-                <Trans>Create</Trans>
-              </Button>
-            </div>
-          </SidePanelFooter>
-        )}
-      </SidePanel>
+      <SidePanelHeader actions={actions}>
+        <SidePanelTitle>{title}</SidePanelTitle>
+      </SidePanelHeader>
+      <SidePanelBody>{body}</SidePanelBody>
+      {editing?.mode === 'create' && (
+        <SidePanelFooter>
+          <div className='flex justify-end'>
+            <Button
+              onClick={() => void create()}
+              loading={pending}
+              disabled={!draft}
+              icon={<Plus className='size-4' />}
+            >
+              <Trans>Create</Trans>
+            </Button>
+          </div>
+        </SidePanelFooter>
+      )}
 
       <ScopeDialog
         open={asking === 'save' || asking === 'close'}

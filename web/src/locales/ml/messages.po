@@ -355,7 +355,7 @@ msgstr "ദിവസം മുഴുവൻ"
 msgid "All events"
 msgstr "എല്ലാ ഇവന്റുകളും"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "ദിവസം മുഴുവനുമുള്ള ഇവന്റുകൾ"
 
@@ -667,7 +667,7 @@ msgstr "ക്യാമറ ലഭ്യമല്ല"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "ഡിഫോൾട്ട്"
 msgid "Default AI account"
 msgstr "ഡിഫോൾട്ട് AI അക്കൗണ്ട്"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "ഡിഫോൾട്ട് കലണ്ടർ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "ഡിഫോൾട്ട് ഇവന്റ് ദൈർഘ്യം"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "ഡിഫോൾട്ട് ഓർമ്മപ്പെടുത്തൽ"
 
@@ -1296,8 +1296,8 @@ msgstr "{label} എഡിറ്റ് ചെയ്യുക"
 msgid "Edit caption"
 msgstr "അടിക്കുറിപ്പ് എഡിറ്റ് ചെയ്യുക"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "ഇവന്റ് എഡിറ്റ് ചെയ്യുക"
 
@@ -1554,7 +1554,7 @@ msgstr "പ്രോംപ്റ്റുകൾ ലോഡുചെയ്യു�
 msgid "Failed to load video"
 msgstr "വീഡിയോ ലോഡ് ചെയ്യാനായില്ല"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "നിങ്ങളുടെ മുൻഗണനകൾ ലോഡുചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "കലണ്ടറിന്റെ വിലാസം പിൻവലിക്കുന്നതിൽ പരാജയപ്പെട്ടു"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "സംരക്ഷിക്കുന്നതിൽ പരാജയപ്പെട്ടു"
 
@@ -1661,7 +1661,7 @@ msgstr "ഫയലുകൾ"
 msgid "Finish moving your account"
 msgstr "നിങ്ങളുടെ അക്കൗണ്ട് മാറ്റൽ പൂർത്തിയാക്കുക"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "തുടക്കത്തിൽ"
@@ -1829,7 +1829,7 @@ msgstr "കീബോർഡ് കുറുക്കുവഴികൾ"
 msgid "Large"
 msgstr "വലുത്"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "അവസാനം"
@@ -2091,9 +2091,9 @@ msgstr "ഏറ്റവും പുതിയത്"
 msgid "New calendar address copied to clipboard"
 msgstr "പുതിയ കലണ്ടർ വിലാസം ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്തി"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "പുതിയ ഇവന്റ്"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "പോസ്റ്റുകളും അഭിപ്രായങ്ങളും"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "മുൻഗണനകൾ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "മുൻഗണനകൾ സേവ് ചെയ്തു"
 
@@ -2767,7 +2766,7 @@ msgstr "ശനിയാഴ്ച"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "ഈ പാസ്‌വേഡ് ഇപ്പോൾ തന്നെ സ�
 msgid "Saving colour..."
 msgstr "നിറം സേവ് ചെയ്യുന്നു..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "സേവ് ചെയ്യുന്നു..."
 
@@ -2941,7 +2940,7 @@ msgstr "പങ്കിടുക"
 msgid "Show classes"
 msgstr "ക്ലാസുകൾ കാണിക്കുക"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "ഇവന്റുകൾ അവയുടെ സ്വന്തം സമയമേഖലയിൽ കാണിക്കുക"
 
@@ -2957,7 +2956,7 @@ msgstr "മാപ്പിൽ കാണിക്കുക"
 msgid "Show this help"
 msgstr "ഈ സഹായം കാണിക്കുക"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "ആഴ്ച നമ്പറുകൾ കാണിക്കുക"
 
@@ -3508,11 +3507,11 @@ msgstr "ആഴ്ച"
 msgid "Weekly"
 msgstr "പ്രതിവാര"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "മുമ്പുള്ള ആഴ്ചകൾ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "കാണിക്കുന്ന ആഴ്ചകൾ"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "വെള്ള"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "പ്രവൃത്തി ദിവസങ്ങൾ"
 
@@ -3529,11 +3528,11 @@ msgstr "പ്രവൃത്തി ദിവസങ്ങൾ"
 msgid "Work week"
 msgstr "പ്രവൃത്തി ആഴ്ച"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "ജോലി സമയത്തിന്റെ അവസാനം"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "ജോലി സമയത്തിന്റെ തുടക്കം"
 

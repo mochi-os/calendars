@@ -355,7 +355,7 @@ msgstr "整天"
 msgid "All events"
 msgstr "所有活動"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "整天活動"
 
@@ -667,7 +667,7 @@ msgstr "相機不可用"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "預設"
 msgid "Default AI account"
 msgstr "預設 AI 帳戶"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "預設行事曆"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "預設活動時長"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "預設提醒"
 
@@ -1296,8 +1296,8 @@ msgstr "編輯 {label}"
 msgid "Edit caption"
 msgstr "編輯說明文字"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "編輯活動"
 
@@ -1554,7 +1554,7 @@ msgstr "載入提示失敗"
 msgid "Failed to load video"
 msgstr "無法載入影片"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "載入偏好設定失敗"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "撤銷行事曆網址失敗"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "儲存失敗"
 
@@ -1661,7 +1661,7 @@ msgstr "檔案"
 msgid "Finish moving your account"
 msgstr "完成帳號遷移"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "在前"
@@ -1829,7 +1829,7 @@ msgstr "鍵盤快速鍵"
 msgid "Large"
 msgstr "大"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "在後"
@@ -2091,9 +2091,9 @@ msgstr "最新"
 msgid "New calendar address copied to clipboard"
 msgstr "已將新的行事曆網址複製到剪貼簿"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "新活動"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "貼文和留言"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "偏好設定"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "偏好設定已儲存"
 
@@ -2767,7 +2766,7 @@ msgstr "星期六"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "請立即儲存此密碼。它無法再次顯示。"
 msgid "Saving colour..."
 msgstr "正在儲存顏色..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "儲存中..."
 
@@ -2941,7 +2940,7 @@ msgstr "分享"
 msgid "Show classes"
 msgstr "顯示類別"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "依事件本身的時區顯示"
 
@@ -2957,7 +2956,7 @@ msgstr "在地圖上顯示"
 msgid "Show this help"
 msgstr "顯示此說明"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "顯示週數"
 
@@ -3508,11 +3507,11 @@ msgstr "週"
 msgid "Weekly"
 msgstr "每週"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "之前的週數"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "顯示的週數"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "白色"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "工作日"
 
@@ -3529,11 +3528,11 @@ msgstr "工作日"
 msgid "Work week"
 msgstr "工作週"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "工作時間結束"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "工作時間開始"
 

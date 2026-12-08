@@ -355,7 +355,7 @@ msgstr "Toată ziua"
 msgid "All events"
 msgstr "Toate evenimentele"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Evenimente de o zi întreagă"
 
@@ -667,7 +667,7 @@ msgstr "Camera nu este disponibilă"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "Implicit"
 msgid "Default AI account"
 msgstr "Cont AI implicit"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Calendar implicit"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Durata implicită a evenimentului"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Memento implicit"
 
@@ -1296,8 +1296,8 @@ msgstr "Editează {label}"
 msgid "Edit caption"
 msgstr "Editează legenda"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Editează evenimentul"
 
@@ -1554,7 +1554,7 @@ msgstr "Încărcarea prompturilor a eșuat"
 msgid "Failed to load video"
 msgstr "Videoclipul nu a putut fi încărcat"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Încărcarea preferințelor a eșuat"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Revocarea adresei calendarului a eșuat"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Salvarea a eșuat"
 
@@ -1661,7 +1661,7 @@ msgstr "Fișiere"
 msgid "Finish moving your account"
 msgstr "Finalizați mutarea contului dvs."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "La început"
@@ -1829,7 +1829,7 @@ msgstr "Scurtături de tastatură"
 msgid "Large"
 msgstr "Mare"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "La sfârșit"
@@ -2091,9 +2091,9 @@ msgstr "Cele mai noi"
 msgid "New calendar address copied to clipboard"
 msgstr "Noua adresă a calendarului a fost copiată în clipboard"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Eveniment nou"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "Postări și comentarii"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "Preferințe"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Preferințe salvate"
 
@@ -2767,7 +2766,7 @@ msgstr "Sâmbătă"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "Salvează această parolă acum. Nu va mai putea fi afișată."
 msgid "Saving colour..."
 msgstr "Se salvează culoarea..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Se salvează..."
 
@@ -2941,7 +2940,7 @@ msgstr "Partajează"
 msgid "Show classes"
 msgstr "Arată clasele"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Afișează evenimentele în propriul lor fus orar"
 
@@ -2957,7 +2956,7 @@ msgstr "Arată pe hartă"
 msgid "Show this help"
 msgstr "Arată acest ajutor"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Afișează numerele săptămânilor"
 
@@ -3508,11 +3507,11 @@ msgstr "Săptămână"
 msgid "Weekly"
 msgstr "Săptămânal"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Săptămâni anterioare"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Săptămâni afișate"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "Alb"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Zile lucrătoare"
 
@@ -3529,11 +3528,11 @@ msgstr "Zile lucrătoare"
 msgid "Work week"
 msgstr "Săptămână de lucru"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Sfârșitul programului de lucru"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Începutul programului de lucru"
 

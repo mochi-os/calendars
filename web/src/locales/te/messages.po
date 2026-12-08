@@ -355,7 +355,7 @@ msgstr "రోజంతా"
 msgid "All events"
 msgstr "అన్ని ఈవెంట్‌లు"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "రోజంతా ఈవెంట్‌లు"
 
@@ -667,7 +667,7 @@ msgstr "కెమెరా అందుబాటులో లేదు"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "డిఫాల్ట్"
 msgid "Default AI account"
 msgstr "డిఫాల్ట్ AI ఖాతా"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "డిఫాల్ట్ క్యాలెండర్"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "డిఫాల్ట్ ఈవెంట్ నిడివి"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "డిఫాల్ట్ రిమైండర్"
 
@@ -1296,8 +1296,8 @@ msgstr "{label} సవరించు"
 msgid "Edit caption"
 msgstr "క్యాప్షన్ సవరించండి"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "ఈవెంట్‌ను సవరించండి"
 
@@ -1554,7 +1554,7 @@ msgstr "ప్రాంప్ట్‌లను లోడ్ చేయడంల�
 msgid "Failed to load video"
 msgstr "వీడియోను లోడ్ చేయడంలో విఫలమైంది"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "మీ ప్రాధాన్యతలను లోడ్ చేయడంలో విఫలమైంది"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "క్యాలెండర్ చిరునామాను ఉపసంహరించడంలో విఫలమైంది"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "సేవ్ చేయడంలో విఫలమైంది"
 
@@ -1661,7 +1661,7 @@ msgstr "ఫైళ్లు"
 msgid "Finish moving your account"
 msgstr "మీ ఖాతా తరలింపు పూర్తి చేయండి"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "ప్రారంభంలో"
@@ -1829,7 +1829,7 @@ msgstr "కీబోర్డ్ షార్ట్‌కట్‌లు"
 msgid "Large"
 msgstr "పెద్దది"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "చివరలో"
@@ -2091,9 +2091,9 @@ msgstr "సరికొత్తవి"
 msgid "New calendar address copied to clipboard"
 msgstr "కొత్త క్యాలెండర్ చిరునామా క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "కొత్త ఈవెంట్"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "పోస్ట్‌లు మరియు కామెంట్‌లు"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "ప్రాధాన్యతలు"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "ప్రాధాన్యతలు సేవ్ చేయబడ్డాయి"
 
@@ -2767,7 +2766,7 @@ msgstr "శనివారం"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "ఈ పాస్‌వర్డ్‌ను ఇప్పుడే సే
 msgid "Saving colour..."
 msgstr "రంగును సేవ్ చేస్తోంది..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "సేవ్ చేస్తోంది..."
 
@@ -2941,7 +2940,7 @@ msgstr "పంచుకోండి"
 msgid "Show classes"
 msgstr "క్లాస్‌లను చూపించు"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "ఈవెంట్‌లను వాటి స్వంత టైమ్ జోన్‌లో చూపించు"
 
@@ -2957,7 +2956,7 @@ msgstr "మ్యాప్‌లో చూపించు"
 msgid "Show this help"
 msgstr "ఈ సహాయాన్ని చూపించు"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "వారం సంఖ్యలను చూపించు"
 
@@ -3508,11 +3507,11 @@ msgstr "వారం"
 msgid "Weekly"
 msgstr "వారపు"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "ముందు వారాలు"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "చూపించే వారాలు"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "తెలుపు"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "పని రోజులు"
 
@@ -3529,11 +3528,11 @@ msgstr "పని రోజులు"
 msgid "Work week"
 msgstr "పని వారం"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "పని గంటల ముగింపు"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "పని గంటల ప్రారంభం"
 

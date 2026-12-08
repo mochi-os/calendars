@@ -355,7 +355,7 @@ msgstr "Cả ngày"
 msgid "All events"
 msgstr "Tất cả sự kiện"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Sự kiện cả ngày"
 
@@ -667,7 +667,7 @@ msgstr "Camera không khả dụng"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "Mặc định"
 msgid "Default AI account"
 msgstr "Tài khoản AI mặc định"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Lịch mặc định"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Thời lượng sự kiện mặc định"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Lời nhắc mặc định"
 
@@ -1296,8 +1296,8 @@ msgstr "Chỉnh sửa {label}"
 msgid "Edit caption"
 msgstr "Sửa chú thích"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Sửa sự kiện"
 
@@ -1554,7 +1554,7 @@ msgstr "Không tải lời nhắc được"
 msgid "Failed to load video"
 msgstr "Không tải được video"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Không tải được tuỳ chọn của bạn"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Không thu hồi được địa chỉ lịch"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Không lưu được"
 
@@ -1661,7 +1661,7 @@ msgstr "Tệp"
 msgid "Finish moving your account"
 msgstr "Hoàn tất việc chuyển tài khoản của bạn"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "Ở đầu"
@@ -1829,7 +1829,7 @@ msgstr "Phím tắt"
 msgid "Large"
 msgstr "Lớn"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "Ở cuối"
@@ -2091,9 +2091,9 @@ msgstr "Mới nhất"
 msgid "New calendar address copied to clipboard"
 msgstr "Đã sao chép địa chỉ lịch mới vào bộ nhớ tạm"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Sự kiện mới"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "Bài viết và bình luận"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "Tuỳ chọn"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Đã lưu tuỳ chọn"
 
@@ -2767,7 +2766,7 @@ msgstr "Thứ bảy"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "Hãy lưu mật khẩu này ngay. Mật khẩu sẽ không thể hiển 
 msgid "Saving colour..."
 msgstr "Đang lưu màu..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Đang lưu..."
 
@@ -2941,7 +2940,7 @@ msgstr "Chia sẻ"
 msgid "Show classes"
 msgstr "Hiển thị lớp"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Hiển thị sự kiện theo múi giờ riêng của chúng"
 
@@ -2957,7 +2956,7 @@ msgstr "Hiển thị trên bản đồ"
 msgid "Show this help"
 msgstr "Hiển thị trợ giúp này"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Hiển thị số tuần"
 
@@ -3508,11 +3507,11 @@ msgstr "Tuần"
 msgid "Weekly"
 msgstr "Hàng tuần"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Số tuần trước đó"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Số tuần hiển thị"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "Trắng"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Ngày làm việc"
 
@@ -3529,11 +3528,11 @@ msgstr "Ngày làm việc"
 msgid "Work week"
 msgstr "Tuần làm việc"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Giờ kết thúc làm việc"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Giờ bắt đầu làm việc"
 

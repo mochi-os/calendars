@@ -355,7 +355,7 @@ msgstr "Siku nzima"
 msgid "All events"
 msgstr "Matukio yote"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Matukio ya siku nzima"
 
@@ -667,7 +667,7 @@ msgstr "Kamera haipatikani"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "Chaguo-msingi"
 msgid "Default AI account"
 msgstr "Akaunti chaguo-msingi ya AI"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Kalenda chaguo-msingi"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Muda wa tukio chaguo-msingi"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Kikumbusho chaguo-msingi"
 
@@ -1296,8 +1296,8 @@ msgstr "Hariri {label}"
 msgid "Edit caption"
 msgstr "Badilisha maelezo mafupi"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Hariri tukio"
 
@@ -1554,7 +1554,7 @@ msgstr "Imeshindwa kupakia vichocheo"
 msgid "Failed to load video"
 msgstr "Imeshindwa kupakia video"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Imeshindwa kupakia mapendeleo yako"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Imeshindwa kubatilisha anwani ya kalenda"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Imeshindwa kuhifadhi"
 
@@ -1661,7 +1661,7 @@ msgstr "Faili"
 msgid "Finish moving your account"
 msgstr "Maliza kuhamisha akaunti yako"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "Mwanzoni"
@@ -1829,7 +1829,7 @@ msgstr "Njia za mkato za kibodi"
 msgid "Large"
 msgstr "Kubwa"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "Mwishoni"
@@ -2091,9 +2091,9 @@ msgstr "Mpya zaidi"
 msgid "New calendar address copied to clipboard"
 msgstr "Anwani mpya ya kalenda imenakiliwa kwenye ubao wa kunakili"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Tukio jipya"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "Machapisho na maoni"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "Mapendeleo"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Mapendeleo yamehifadhiwa"
 
@@ -2767,7 +2766,7 @@ msgstr "Jumamosi"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "Hifadhi nenosiri hili sasa. Haliwezi kuonyeshwa tena."
 msgid "Saving colour..."
 msgstr "Inahifadhi rangi..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Inahifadhi..."
 
@@ -2941,7 +2940,7 @@ msgstr "Shiriki"
 msgid "Show classes"
 msgstr "Onyesha madarasa"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Onyesha matukio katika saa za eneo lao"
 
@@ -2957,7 +2956,7 @@ msgstr "Onyesha kwenye ramani"
 msgid "Show this help"
 msgstr "Onyesha msaada huu"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Onyesha namba za wiki"
 
@@ -3508,11 +3507,11 @@ msgstr "Wiki"
 msgid "Weekly"
 msgstr "Kila wiki"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Wiki zilizotangulia"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Wiki zinazoonyeshwa"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "Nyeupe"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Siku za kazi"
 
@@ -3529,11 +3528,11 @@ msgstr "Siku za kazi"
 msgid "Work week"
 msgstr "Wiki ya kazi"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Mwisho wa saa za kazi"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Mwanzo wa saa za kazi"
 

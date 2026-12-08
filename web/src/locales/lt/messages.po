@@ -355,7 +355,7 @@ msgstr "Visą dieną"
 msgid "All events"
 msgstr "Visi įvykiai"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Visos dienos įvykiai"
 
@@ -667,7 +667,7 @@ msgstr "Kamera nepasiekiama"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "Numatytasis"
 msgid "Default AI account"
 msgstr "Numatytoji DI paskyra"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Numatytasis kalendorius"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Numatytoji įvykio trukmė"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Numatytasis priminimas"
 
@@ -1296,8 +1296,8 @@ msgstr "Redaguoti {label}"
 msgid "Edit caption"
 msgstr "Redaguoti antraštę"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Redaguoti įvykį"
 
@@ -1554,7 +1554,7 @@ msgstr "Nepavyko įkelti raginimų"
 msgid "Failed to load video"
 msgstr "Nepavyko įkelti vaizdo įrašo"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Nepavyko įkelti jūsų nuostatų"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Nepavyko panaikinti kalendoriaus adreso"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Nepavyko išsaugoti"
 
@@ -1661,7 +1661,7 @@ msgstr "Failai"
 msgid "Finish moving your account"
 msgstr "Užbaikite paskyros perkėlimą"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "Pradžioje"
@@ -1829,7 +1829,7 @@ msgstr "Klaviatūros sparčiosios klavišų kombinacijos"
 msgid "Large"
 msgstr "Didelis"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "Pabaigoje"
@@ -2091,9 +2091,9 @@ msgstr "Naujausi"
 msgid "New calendar address copied to clipboard"
 msgstr "Naujas kalendoriaus adresas nukopijuotas į iškarpinę"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Naujas įvykis"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "Įrašai ir komentarai"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "Nuostatos"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Nuostatos išsaugotos"
 
@@ -2767,7 +2766,7 @@ msgstr "Šeštadienis"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "Išsaugokite šį slaptažodį dabar. Jo nebus galima parodyti dar kart�
 msgid "Saving colour..."
 msgstr "Išsaugoma spalva..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Išsaugoma..."
 
@@ -2941,7 +2940,7 @@ msgstr "Bendrinti"
 msgid "Show classes"
 msgstr "Rodyti klases"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Rodyti įvykius jų pačių laiko juostoje"
 
@@ -2957,7 +2956,7 @@ msgstr "Rodyti žemėlapyje"
 msgid "Show this help"
 msgstr "Rodyti šią pagalbą"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Rodyti savaičių numerius"
 
@@ -3508,11 +3507,11 @@ msgstr "Savaitė"
 msgid "Weekly"
 msgstr "Kas savaitę"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Ankstesnės savaitės"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Rodomos savaitės"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "Balta"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Darbo dienos"
 
@@ -3529,11 +3528,11 @@ msgstr "Darbo dienos"
 msgid "Work week"
 msgstr "Darbo savaitė"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Darbo laiko pabaiga"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Darbo laiko pradžia"
 

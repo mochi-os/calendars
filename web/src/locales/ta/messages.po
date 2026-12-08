@@ -355,7 +355,7 @@ msgstr "நாள் முழுவதும்"
 msgid "All events"
 msgstr "அனைத்து நிகழ்வுகள்"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "நாள் முழுவதுமான நிகழ்வுகள்"
 
@@ -667,7 +667,7 @@ msgstr "கேமரா கிடைக்கவில்லை"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "இயல்புநிலை"
 msgid "Default AI account"
 msgstr "இயல்புநிலை AI கணக்கு"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "இயல்புநிலை நாட்காட்டி"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "இயல்புநிலை நிகழ்வு கால அளவு"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "இயல்புநிலை நினைவூட்டல்"
 
@@ -1296,8 +1296,8 @@ msgstr "{label} திருத்து"
 msgid "Edit caption"
 msgstr "படக்குறிப்பைத் திருத்து"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "நிகழ்வைத் திருத்து"
 
@@ -1554,7 +1554,7 @@ msgstr "ப்ராம்ப்ட்களை ஏற்ற முடியவ�
 msgid "Failed to load video"
 msgstr "வீடியோவை ஏற்ற முடியவில்லை"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "உங்கள் விருப்பத்தேர்வுகளை ஏற்ற முடியவில்லை"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "நாட்காட்டி முகவரியை ரத்து செய்ய முடியவில்லை"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "சேமிக்க முடியவில்லை"
 
@@ -1661,7 +1661,7 @@ msgstr "கோப்புகள்"
 msgid "Finish moving your account"
 msgstr "கணக்கை நகர்த்துவதை முடிக்கவும்"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "தொடக்கத்தில்"
@@ -1829,7 +1829,7 @@ msgstr "விசைப்பலகை குறுக்குவழிகள�
 msgid "Large"
 msgstr "பெரியது"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "இறுதியில்"
@@ -2091,9 +2091,9 @@ msgstr "சமீபத்தியவை"
 msgid "New calendar address copied to clipboard"
 msgstr "புதிய நாட்காட்டி முகவரி கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "புதிய நிகழ்வு"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "பதிவுகள் மற்றும் கருத்துகள்"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "விருப்பத்தேர்வுகள்"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "விருப்பத்தேர்வுகள் சேமிக்கப்பட்டன"
 
@@ -2767,7 +2766,7 @@ msgstr "சனிக்கிழமை"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "இந்தக் கடவுச்சொல்லை இப்போ�
 msgid "Saving colour..."
 msgstr "நிறம் சேமிக்கப்படுகிறது..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "சேமிக்கிறது..."
 
@@ -2941,7 +2940,7 @@ msgstr "பகிர்"
 msgid "Show classes"
 msgstr "வகுப்புகளை காட்டு"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "நிகழ்வுகளை அவற்றின் சொந்த நேர மண்டலத்தில் காட்டு"
 
@@ -2957,7 +2956,7 @@ msgstr "வரைபடத்தில் காட்டு"
 msgid "Show this help"
 msgstr "இந்த உதவியைக் காட்டு"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "வார எண்களைக் காட்டு"
 
@@ -3508,11 +3507,11 @@ msgstr "வாரம்"
 msgid "Weekly"
 msgstr "வாராந்திர"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "முந்தைய வாரங்கள்"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "காட்டப்படும் வாரங்கள்"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "வெள்ளை"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "வேலை நாட்கள்"
 
@@ -3529,11 +3528,11 @@ msgstr "வேலை நாட்கள்"
 msgid "Work week"
 msgstr "வேலை வாரம்"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "வேலை நேர முடிவு"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "வேலை நேரத் தொடக்கம்"
 

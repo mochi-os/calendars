@@ -39,9 +39,15 @@ const state = vi.hoisted(() => ({
   /** Lets the editor's code arrive, which waits until then. */
   release: undefined as unknown as () => void,
   arrived: undefined as unknown as Promise<void>,
+  /** The same for the preferences dialog's fields. */
+  releaseFields: undefined as unknown as () => void,
+  fieldsArrived: undefined as unknown as Promise<void>,
 }))
 state.arrived = new Promise<void>((resolve) => {
   state.release = resolve
+})
+state.fieldsArrived = new Promise<void>((resolve) => {
+  state.releaseFields = resolve
 })
 
 vi.mock('@mochi/web', async (importOriginal) => {
@@ -64,11 +70,16 @@ vi.mock('@mochi/web', async (importOriginal) => {
               group.items as {
                 id?: string
                 title: string
+                onClick?: () => void
                 menu?: NavMenuItem[]
               }[]
           )
           .map((item) => (
             <section key={item.id ?? item.title} aria-label={item.title}>
+              {/* An entry with no menu is the button it opens. */}
+              {!item.menu && item.onClick && (
+                <button onClick={item.onClick}>{item.title}</button>
+              )}
               {(item.menu ?? []).map((entry) => (
                 <button key={entry.title} onClick={entry.onClick}>
                   {entry.title}
@@ -162,9 +173,18 @@ vi.mock('@/features/calendar/dialogs/colour-dialog', () => ({
 vi.mock('@/features/calendar/dialogs/connect-dialog', () => ({
   ConnectDialog: () => null,
 }))
-vi.mock('@/features/calendar/dialogs/preferences-dialog', () => ({
-  PreferencesDialog: () => null,
-}))
+vi.mock('@/hooks/use-preferences', async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import('@/hooks/use-preferences')>()
+  return {
+    ...original,
+    usePreferencesQuery: () => ({ data: { preferences: original.DEFAULTS } }),
+  }
+})
+vi.mock('@/features/calendar/dialogs/preferences-form', async () => {
+  await state.fieldsArrived
+  return { PreferencesForm: () => <div data-testid='preferences-form' /> }
+})
 vi.mock('@/features/calendar/dialogs/rename-dialog', () => ({
   RenameDialog: () => null,
 }))
@@ -173,7 +193,7 @@ vi.mock('@/features/calendar/dialogs/subscribe-dialog', () => ({
 }))
 vi.mock('@/features/calendar/editor', async () => {
   await state.arrived
-  return { EventEditor: () => <div data-testid='editor' /> }
+  return { EditorContent: () => <div data-testid='editor' /> }
 })
 
 function calendar(fields: Partial<Calendar>): Calendar {
@@ -395,7 +415,8 @@ describe('CalendarsLayout month', () => {
 })
 
 // The editor's code loads when it is first wanted. Until it is here the panel
-// opens waiting, so the press that asked for it is answered at once.
+// opens waiting, so the press that asked for it is answered at once, and the
+// editor arrives in that same panel, which does not open a second time.
 describe('CalendarsLayout editor while its code loads', () => {
   beforeEach(() => {
     state.calendars = []
@@ -403,17 +424,48 @@ describe('CalendarsLayout editor while its code loads', () => {
     state.editing = null
   })
 
-  it('opens the panel waiting, and the editor takes its place once it arrives', async () => {
+  it('opens the panel waiting, and the editor arrives in it', async () => {
     state.editing = { mode: 'create' }
     show()
-    expect(
-      await screen.findByRole('heading', { name: 'New event' })
-    ).toBeInTheDocument()
+    const panel = await screen.findByRole('dialog', { name: 'New event' })
     expect(screen.queryByTestId('editor')).not.toBeInTheDocument()
     state.release()
-    expect(await screen.findByTestId('editor')).toBeInTheDocument()
+    expect(await within(panel).findByTestId('editor')).toBeInTheDocument()
+    // THE POINT: the same panel, not a second one opening in its place.
+    expect(panel).toBeInTheDocument()
+    expect(screen.getAllByRole('dialog')).toEqual([panel])
+    // The waiting title gave way to what the editor shows.
     expect(
-      screen.queryByRole('heading', { name: 'New event' })
+      within(panel).queryByRole('heading', { name: 'New event' })
     ).not.toBeInTheDocument()
+  })
+})
+
+// The preferences dialog's fields load when it is first wanted, as the
+// editor's code does, and arrive in the dialog already open.
+describe('CalendarsLayout preferences while their code loads', () => {
+  beforeEach(() => {
+    state.calendars = []
+    state.desktop = true
+    state.editing = null
+  })
+
+  it('opens the dialog waiting, and the fields arrive in it', async () => {
+    show()
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Preferences' })).getByRole(
+        'button',
+        { name: 'Preferences' }
+      )
+    )
+    const dialog = await screen.findByRole('dialog', { name: 'Preferences' })
+    expect(screen.queryByTestId('preferences-form')).not.toBeInTheDocument()
+    state.releaseFields()
+    expect(
+      await within(dialog).findByTestId('preferences-form')
+    ).toBeInTheDocument()
+    // THE POINT: the same dialog, not a second one opening in its place.
+    expect(dialog).toBeInTheDocument()
+    expect(screen.getAllByRole('dialog')).toEqual([dialog])
   })
 })

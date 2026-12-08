@@ -355,7 +355,7 @@ msgstr "پورا دن"
 msgid "All events"
 msgstr "تمام ایونٹس"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "پورے دن کے ایونٹس"
 
@@ -667,7 +667,7 @@ msgstr "کیمرہ دستیاب نہیں"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "ڈیفالٹ"
 msgid "Default AI account"
 msgstr "ڈیفالٹ AI اکاؤنٹ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "ڈیفالٹ کیلنڈر"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "ڈیفالٹ ایونٹ دورانیہ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "ڈیفالٹ یاد دہانی"
 
@@ -1296,8 +1296,8 @@ msgstr "{label} میں ترمیم کریں"
 msgid "Edit caption"
 msgstr "کیپشن میں ترمیم کریں"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "ایونٹ میں ترمیم کریں"
 
@@ -1554,7 +1554,7 @@ msgstr "پرومپٹس لوڈ کرنے میں ناکامی"
 msgid "Failed to load video"
 msgstr "ویڈیو لوڈ نہیں ہو سکی"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "آپ کی ترجیحات لوڈ نہیں ہو سکیں"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "کیلنڈر کا پتہ واپس نہیں لیا جا سکا"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "محفوظ کرنے میں ناکامی"
 
@@ -1661,7 +1661,7 @@ msgstr "فائلیں"
 msgid "Finish moving your account"
 msgstr "اپنا اکاؤنٹ منتقل کرنا مکمل کریں"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "شروع میں"
@@ -1829,7 +1829,7 @@ msgstr "کی بورڈ شارٹ کٹس"
 msgid "Large"
 msgstr "بڑا"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "آخر میں"
@@ -2091,9 +2091,9 @@ msgstr "تازہ ترین"
 msgid "New calendar address copied to clipboard"
 msgstr "نیا کیلنڈر پتہ کلپ بورڈ پر کاپی ہو گیا"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "نیا ایونٹ"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "پوسٹس اور تبصرے"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "ترجیحات"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "ترجیحات محفوظ ہو گئیں"
 
@@ -2767,7 +2766,7 @@ msgstr "ہفتہ"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "یہ پاس ورڈ ابھی محفوظ کر لیں۔ اسے دوبارہ
 msgid "Saving colour..."
 msgstr "رنگ محفوظ کیا جا رہا ہے..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "محفوظ کیا جا رہا ہے..."
 
@@ -2941,7 +2940,7 @@ msgstr "شیئر کریں"
 msgid "Show classes"
 msgstr "کلاسز دکھائیں"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "ایونٹس کو ان کے اپنے ٹائم زون میں دکھائیں"
 
@@ -2957,7 +2956,7 @@ msgstr "نقشے پر دکھائیں"
 msgid "Show this help"
 msgstr "یہ مدد دکھائیں"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "ہفتوں کے نمبر دکھائیں"
 
@@ -3508,11 +3507,11 @@ msgstr "ہفتہ"
 msgid "Weekly"
 msgstr "ہفتہ وار"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "پچھلے ہفتے"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "دکھائے گئے ہفتے"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "سفید"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "کام کے دن"
 
@@ -3529,11 +3528,11 @@ msgstr "کام کے دن"
 msgid "Work week"
 msgstr "کام کا ہفتہ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "کام کے اوقات کا اختتام"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "کام کے اوقات کا آغاز"
 

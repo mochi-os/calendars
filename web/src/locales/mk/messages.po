@@ -355,7 +355,7 @@ msgstr "Цел ден"
 msgid "All events"
 msgstr "Сите настани"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Целодневни настани"
 
@@ -667,7 +667,7 @@ msgstr "Камерата не е достапна"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "Стандардно"
 msgid "Default AI account"
 msgstr "Стандардна AI сметка"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Стандарден календар"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Стандардно траење на настан"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Стандарден потсетник"
 
@@ -1296,8 +1296,8 @@ msgstr "Уреди {label}"
 msgid "Edit caption"
 msgstr "Уреди натпис"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Уреди настан"
 
@@ -1554,7 +1554,7 @@ msgstr "Неуспешно вчитување на промптовите"
 msgid "Failed to load video"
 msgstr "Не успеа вчитувањето на видеото"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Неуспешно вчитување на вашите преференци"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Неуспешно отповикување на адресата на календарот"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Неуспешно зачувување"
 
@@ -1661,7 +1661,7 @@ msgstr "Датотеки"
 msgid "Finish moving your account"
 msgstr "Завршете го преместувањето на профилот"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "На почеток"
@@ -1829,7 +1829,7 @@ msgstr "Кратенки на тастатура"
 msgid "Large"
 msgstr "Големо"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "На крај"
@@ -2091,9 +2091,9 @@ msgstr "Најново"
 msgid "New calendar address copied to clipboard"
 msgstr "Новата адреса на календарот е копирана во клипборд"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Нов настан"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "Објави и коментари"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "Преференции"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Преференците се зачувани"
 
@@ -2767,7 +2766,7 @@ msgstr "Сабота"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "Зачувајте ја оваа лозинка сега. Не може 
 msgid "Saving colour..."
 msgstr "Се зачувува бојата..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Зачувување..."
 
@@ -2941,7 +2940,7 @@ msgstr "Сподели"
 msgid "Show classes"
 msgstr "Прикажи класи"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Прикажувај ги настаните во нивната сопствена временска зона"
 
@@ -2957,7 +2956,7 @@ msgstr "Прикажи на мапа"
 msgid "Show this help"
 msgstr "Прикажи ја оваа помош"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Прикажувај ги броевите на неделите"
 
@@ -3508,11 +3507,11 @@ msgstr "Недела"
 msgid "Weekly"
 msgstr "Неделно"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Претходни недели"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Прикажани недели"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "Бела"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Работни денови"
 
@@ -3529,11 +3528,11 @@ msgstr "Работни денови"
 msgid "Work week"
 msgstr "Работна недела"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Крај на работното време"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Почеток на работното време"
 

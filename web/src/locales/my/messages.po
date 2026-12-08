@@ -355,7 +355,7 @@ msgstr "တစ်နေကုန်"
 msgid "All events"
 msgstr "အစီအစဉ်အားလုံး"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "တစ်နေကုန် အစီအစဉ်များ"
 
@@ -667,7 +667,7 @@ msgstr "ကင်မရာ မရနိုင်ပါ"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "မူရင်း"
 msgid "Default AI account"
 msgstr "မူရင်း AI အကောင့်"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "မူရင်း ပြက္ခဒိန်"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "မူရင်း အစီအစဉ် ကြာချိန်"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "မူရင်း သတိပေးချက်"
 
@@ -1296,8 +1296,8 @@ msgstr "{label} ကို တည်းဖြတ်ပါ"
 msgid "Edit caption"
 msgstr "စာတန်းကို ပြင်ဆင်ရန်"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "အစီအစဉ် တည်းဖြတ်"
 
@@ -1554,7 +1554,7 @@ msgstr "လမ်းညွှန်များ တင်၍ မရပါ"
 msgid "Failed to load video"
 msgstr "ဗီဒီယိုကို ဖွင့်၍မရပါ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "သင့်ဦးစားပေးချက်များ တင်၍ မရပါ"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "ပြက္ခဒိန် လိပ်စာ ရုပ်သိမ်း၍ မရပါ"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "သိမ်း၍ မရပါ"
 
@@ -1661,7 +1661,7 @@ msgstr "ဖိုင်များ"
 msgid "Finish moving your account"
 msgstr "အကောင့်ရွှေ့ပြောင်းခြင်း ပြီးဆုံးပါ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "အစတွင်"
@@ -1829,7 +1829,7 @@ msgstr "ကီးဘုတ် ဖြတ်လမ်းများ"
 msgid "Large"
 msgstr "ကြီး"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "အဆုံးတွင်"
@@ -2091,9 +2091,9 @@ msgstr "အသစ်ဆုံး"
 msgid "New calendar address copied to clipboard"
 msgstr "ပြက္ခဒိန် လိပ်စာအသစ်ကို ကလစ်ဘုတ်သို့ ကူးပြီး"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "အစီအစဉ်အသစ်"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "ပို့စ်နှင့် comment များ"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "ဦးစားပေးချက်များ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "ဦးစားပေးချက်များ သိမ်းပြီးပါပြီ"
 
@@ -2767,7 +2766,7 @@ msgstr "စနေနေ့"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "ဤစကားဝှက်ကို ယခုသိမ်းပါ။ �
 msgid "Saving colour..."
 msgstr "အရောင် သိမ်းနေသည်..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "သိမ်းနေသည်..."
 
@@ -2941,7 +2940,7 @@ msgstr "မျှဝေရန်"
 msgid "Show classes"
 msgstr "Class များ ပြမည်"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "ပွဲများကို ၎င်းတို့၏ကိုယ်ပိုင်အချိန်ဇုန်ဖြင့် ပြရန်"
 
@@ -2957,7 +2956,7 @@ msgstr "မြေပုံပေါ်တွင် ပြရန်"
 msgid "Show this help"
 msgstr "ဤ အကူအညီကို ပြမည်"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "အပတ်နံပါတ်များကို ပြရန်"
 
@@ -3508,11 +3507,11 @@ msgstr "အပတ်"
 msgid "Weekly"
 msgstr "အပတ်စဉ်"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "ယခင် အပတ်များ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "ပြသမည့် အပတ်များ"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "အဖြူ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "အလုပ်ရက်များ"
 
@@ -3529,11 +3528,11 @@ msgstr "အလုပ်ရက်များ"
 msgid "Work week"
 msgstr "အလုပ်ပတ်"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "အလုပ်ချိန် ပြီးဆုံးချိန်"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "အလုပ်ချိန် စတင်ချိန်"
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
@@ -10,23 +10,11 @@ import {
   ConfirmDialog,
   CreateEntityDialog,
   MiniMonth,
-  ResponsiveDialog,
-  ResponsiveDialogContent,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
-  SidePanel,
-  SidePanelBody,
-  SidePanelHeader,
-  SidePanelTitle,
   colourCheckbox,
-  connectionErrorMessage,
   getErrorMessage,
-  lazyPart,
   shellSaveBlob,
   toast,
   toastAction,
-  useLazyPart,
-  usePreloadWhenIdle,
   useScreenSize,
   type CreateEntityValues,
   type NavItem,
@@ -39,7 +27,6 @@ import {
   Copy,
   Download,
   Eye,
-  Loader2,
   Palette,
   Pencil,
   Plus,
@@ -63,16 +50,10 @@ import { useIcsCopy } from '@/hooks/use-ics-copy'
 import { ColourDialog } from '@/features/calendar/dialogs/colour-dialog'
 import { ConnectDialog } from '@/features/calendar/dialogs/connect-dialog'
 import { ImportDialog } from '@/features/calendar/dialogs/import-dialog'
+import { PreferencesDialog } from '@/features/calendar/dialogs/preferences-dialog'
 import { RenameDialog } from '@/features/calendar/dialogs/rename-dialog'
 import { SubscribeDialog } from '@/features/calendar/dialogs/subscribe-dialog'
-
-// The event editor and the preferences dialog load when first opened, or once
-// the page has settled, not with every page: the layout mounts both closed,
-// and they bring the timezone picker (cmdk) and Radix select with them.
-const editor = lazyPart(() => import('@/features/calendar/editor'))
-const preferencesDialog = lazyPart(
-  () => import('@/features/calendar/dialogs/preferences-dialog')
-)
+import { EventEditor } from '@/features/calendar/event-editor'
 
 // Suppress the one-shot grant result on React StrictMode's double mount.
 // Module scope, not the query itself: inside the shell's sandboxed iframe the
@@ -112,8 +93,6 @@ export function CalendarsLayout() {
     listed,
     today,
     preferences,
-    editing,
-    setEditing,
   } = useCalendarContext()
 
   const [createOpen, setCreateOpen] = useState(false)
@@ -121,26 +100,6 @@ export function CalendarsLayout() {
   // The Google account a consent just granted, which the wizard opens on.
   const [subscribeAccount, setSubscribeAccount] = useState<string | null>(null)
   const [preferencesOpen, setPreferencesOpen] = useState(false)
-
-  usePreloadWhenIdle(editor)
-  usePreloadWhenIdle(preferencesDialog)
-
-  // Neither can open without its code. Each stays closed and says why, and
-  // the next open asks again.
-  const editorFailed = useCallback(() => {
-    setEditing(null)
-    toast.error(connectionErrorMessage())
-  }, [setEditing])
-  const loadedEditor = useLazyPart(editor, editing !== null, editorFailed)
-  const preferencesFailed = useCallback(() => {
-    setPreferencesOpen(false)
-    toast.error(connectionErrorMessage())
-  }, [])
-  const loadedPreferences = useLazyPart(
-    preferencesDialog,
-    preferencesOpen,
-    preferencesFailed
-  )
   const [connectOpen, setConnectOpen] = useState(false)
   const [renaming, setRenaming] = useState<Calendar | null>(null)
   const [recolouring, setRecolouring] = useState<Calendar | null>(null)
@@ -479,57 +438,14 @@ export function CalendarsLayout() {
 
       <ImportDialog calendar={importing} onClose={() => setImporting(null)} />
 
-      {loadedPreferences ? (
-        <loadedPreferences.PreferencesDialog
-          open={preferencesOpen}
-          onOpenChange={setPreferencesOpen}
-        />
-      ) : (
-        // Its code is still on its way: the dialog shows at once, waiting,
-        // so the press is answered.
-        <ResponsiveDialog
-          open={preferencesOpen}
-          onOpenChange={setPreferencesOpen}
-        >
-          <ResponsiveDialogContent className='sm:max-w-[520px]'>
-            <ResponsiveDialogHeader>
-              <ResponsiveDialogTitle>
-                <Trans>Preferences</Trans>
-              </ResponsiveDialogTitle>
-            </ResponsiveDialogHeader>
-            <div className='flex justify-center py-8' aria-busy>
-              <Loader2 className='text-muted-foreground size-6 animate-spin' />
-            </div>
-          </ResponsiveDialogContent>
-        </ResponsiveDialog>
-      )}
+      <PreferencesDialog
+        open={preferencesOpen}
+        onOpenChange={setPreferencesOpen}
+      />
 
       <ConnectDialog open={connectOpen} onOpenChange={setConnectOpen} />
 
-      {loadedEditor ? (
-        <loadedEditor.EventEditor />
-      ) : (
-        // The same: the panel opens waiting while the editor's code arrives.
-        <SidePanel
-          open={editing !== null}
-          onOpenChange={(next) => {
-            if (!next) setEditing(null)
-          }}
-          size='xl'
-          dismissOnOutsideClick
-        >
-          <SidePanelHeader>
-            <SidePanelTitle>
-              {editing?.mode === 'create' ? t`New event` : t`Edit event`}
-            </SidePanelTitle>
-          </SidePanelHeader>
-          <SidePanelBody>
-            <div className='flex justify-center py-8' aria-busy>
-              <Loader2 className='text-muted-foreground size-6 animate-spin' />
-            </div>
-          </SidePanelBody>
-        </SidePanel>
-      )}
+      <EventEditor />
 
       {dialogs}
 

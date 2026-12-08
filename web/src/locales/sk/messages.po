@@ -355,7 +355,7 @@ msgstr "Celý deň"
 msgid "All events"
 msgstr "Všetky udalosti"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Celodenné udalosti"
 
@@ -667,7 +667,7 @@ msgstr "Kamera nie je k dispozícii"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "Predvolené"
 msgid "Default AI account"
 msgstr "Predvolený AI účet"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Predvolený kalendár"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Predvolená dĺžka udalosti"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Predvolená pripomienka"
 
@@ -1296,8 +1296,8 @@ msgstr "Upraviť {label}"
 msgid "Edit caption"
 msgstr "Upraviť popis"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Upraviť udalosť"
 
@@ -1554,7 +1554,7 @@ msgstr "Nepodarilo sa načítať výzvy"
 msgid "Failed to load video"
 msgstr "Video sa nepodarilo načítať"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Nepodarilo sa načítať vaše predvoľby"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Nepodarilo sa odvolať adresu kalendára"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Nepodarilo sa uložiť"
 
@@ -1661,7 +1661,7 @@ msgstr "Súbory"
 msgid "Finish moving your account"
 msgstr "Dokončite presun účtu"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "Na začiatku"
@@ -1829,7 +1829,7 @@ msgstr "Klávesové skratky"
 msgid "Large"
 msgstr "Veľké"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "Na konci"
@@ -2091,9 +2091,9 @@ msgstr "Najnovšie"
 msgid "New calendar address copied to clipboard"
 msgstr "Nová adresa kalendára skopírovaná do schránky"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Nová udalosť"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "Príspevky a komentáre"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "Predvoľby"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Predvoľby boli uložené"
 
@@ -2767,7 +2766,7 @@ msgstr "Sobota"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "Uložte si toto heslo teraz. Už sa nedá znova zobraziť."
 msgid "Saving colour..."
 msgstr "Ukladá sa farba..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Ukladám..."
 
@@ -2941,7 +2940,7 @@ msgstr "Zdieľať"
 msgid "Show classes"
 msgstr "Zobraziť triedy"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Zobrazovať udalosti v ich vlastnom časovom pásme"
 
@@ -2957,7 +2956,7 @@ msgstr "Zobraziť na mape"
 msgid "Show this help"
 msgstr "Zobraziť tohto pomocníka"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Zobrazovať čísla týždňov"
 
@@ -3508,11 +3507,11 @@ msgstr "Týždeň"
 msgid "Weekly"
 msgstr "Týždenne"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Týždňov pred"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Zobrazených týždňov"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "Biela"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Pracovné dni"
 
@@ -3529,11 +3528,11 @@ msgstr "Pracovné dni"
 msgid "Work week"
 msgstr "Pracovný týždeň"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Koniec pracovného času"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Začiatok pracovného času"
 

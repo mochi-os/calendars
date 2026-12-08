@@ -355,7 +355,7 @@ msgstr "මුළු දිනය"
 msgid "All events"
 msgstr "සියලු සිදුවීම්"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "මුළු දින සිදුවීම්"
 
@@ -667,7 +667,7 @@ msgstr "කැමරාව නොමැත"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "පෙරනිමි"
 msgid "Default AI account"
 msgstr "පෙරනිමි AI ගිණුම"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "පෙරනිමි දින දර්ශනය"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "පෙරනිමි සිදුවීම් කාලය"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "පෙරනිමි මතක් කිරීම"
 
@@ -1296,8 +1296,8 @@ msgstr "{label} සංස්කරණය කරන්න"
 msgid "Edit caption"
 msgstr "සිරස්තලය සංස්කරණය කරන්න"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "සිදුවීම සංස්කරණය කරන්න"
 
@@ -1554,7 +1554,7 @@ msgstr "prompt පූරණය කිරීමට අසමත් විය"
 msgid "Failed to load video"
 msgstr "වීඩියෝව පූරණය කිරීමට අසමත් විය"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "ඔබේ අභිරුචියන් පූරණය කිරීමට අසමත් විය"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "දින දර්ශනයේ ලිපිනය අහෝසි කිරීමට අසමත් විය"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "සුරැකීමට අසමත් විය"
 
@@ -1661,7 +1661,7 @@ msgstr "ගොනු"
 msgid "Finish moving your account"
 msgstr "ඔබේ ගිණුම ගෙන යාම අවසන් කරන්න"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "මුලින්"
@@ -1829,7 +1829,7 @@ msgstr "යතුරුපුවරු කෙටි මං"
 msgid "Large"
 msgstr "විශාල"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "අවසානයේ"
@@ -2091,9 +2091,9 @@ msgstr "නවතම"
 msgid "New calendar address copied to clipboard"
 msgstr "නව දින දර්ශන ලිපිනය ක්ලිප්බෝඩ් වෙත පිටපත් කරන ලදී"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "නව සිදුවීම"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "පළ කිරීම් සහ අදහස්"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "මනාපයන්"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "අභිරුචියන් සුරකින ලදී"
 
@@ -2767,7 +2766,7 @@ msgstr "සෙනසුරාදා"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "මෙම මුරපදය දැන් සුරකින්න. එ�
 msgid "Saving colour..."
 msgstr "වර්ණය සුරකිමින්..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "සුරකිමින්..."
 
@@ -2941,7 +2940,7 @@ msgstr "බෙදාගන්න"
 msgid "Show classes"
 msgstr "පන්ති පෙන්වන්න"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "සිදුවීම් ඒවායේම වේලා කලාපයෙන් පෙන්වන්න"
 
@@ -2957,7 +2956,7 @@ msgstr "සිතියමේ පෙන්වන්න"
 msgid "Show this help"
 msgstr "මෙම උදව් පෙන්වන්න"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "සති අංක පෙන්වන්න"
 
@@ -3508,11 +3507,11 @@ msgstr "සතිය"
 msgid "Weekly"
 msgstr "සාප්තාහික"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "පෙර සති"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "පෙන්වන සති"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "සුදු"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "වැඩ කරන දින"
 
@@ -3529,11 +3528,11 @@ msgstr "වැඩ කරන දින"
 msgid "Work week"
 msgstr "වැඩ සතිය"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "වැඩ කරන වේලාවේ අවසානය"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "වැඩ කරන වේලාවේ ආරම්භය"
 

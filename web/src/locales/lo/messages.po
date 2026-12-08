@@ -355,7 +355,7 @@ msgstr "ຕະຫຼອດມື້"
 msgid "All events"
 msgstr "ເຫດການທັງໝົດ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "ເຫດການຕະຫຼອດມື້"
 
@@ -667,7 +667,7 @@ msgstr "ບໍ່ມີກ້ອງຖ່າຍຮູບ"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "ຄ່າເລີ່ມຕົ້ນ"
 msgid "Default AI account"
 msgstr "ບັນຊີ AI ເລີ່ມຕົ້ນ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "ປະຕິທິນເລີ່ມຕົ້ນ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "ໄລຍະເວລາເຫດການເລີ່ມຕົ້ນ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "ການແຈ້ງເຕືອນເລີ່ມຕົ້ນ"
 
@@ -1296,8 +1296,8 @@ msgstr "ແກ້ໄຂ {label}"
 msgid "Edit caption"
 msgstr "ແກ້ໄຂຄຳບັນຍາຍ"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "ແກ້ໄຂເຫດການ"
 
@@ -1554,7 +1554,7 @@ msgstr "ໂຫຼດພຣອມທ໌ລົ້ມເຫຼວ"
 msgid "Failed to load video"
 msgstr "ໂຫຼດວິດີໂອບໍ່ສຳເລັດ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "ໂຫຼດການຕັ້ງຄ່າຂອງທ່ານລົ້ມເຫຼວ"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "ຖອນທີ່ຢູ່ປະຕິທິນລົ້ມເຫຼວ"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "ບັນທຶກລົ້ມເຫຼວ"
 
@@ -1661,7 +1661,7 @@ msgstr "ໄຟລ໌"
 msgid "Finish moving your account"
 msgstr "ສຳເລັດການຍ້າຍບັນຊີ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "ຢູ່ຕົ້ນ"
@@ -1829,7 +1829,7 @@ msgstr "ປຸ່ມລັດແປ້ນພິມ"
 msgid "Large"
 msgstr "ໃຫຍ່"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "ຢູ່ທ້າຍ"
@@ -2091,9 +2091,9 @@ msgstr "ໃໝ່ລ່າສຸດ"
 msgid "New calendar address copied to clipboard"
 msgstr "ສຳເນົາທີ່ຢູ່ປະຕິທິນໃໝ່ໄປຄລິບບອດແລ້ວ"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "ເຫດການໃໝ່"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "ໂພສແລະຄຳເຫັນ"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "ການຕັ້ງຄ່າ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "ບັນທຶກການຕັ້ງຄ່າແລ້ວ"
 
@@ -2767,7 +2766,7 @@ msgstr "ວັນເສົາ"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "ບັນທຶກລະຫັດຜ່ານນີ້ດຽວນີ້
 msgid "Saving colour..."
 msgstr "ກຳລັງບັນທຶກສີ..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "ກຳລັງບັນທຶກ..."
 
@@ -2941,7 +2940,7 @@ msgstr "ແບ່ງປັນ"
 msgid "Show classes"
 msgstr "ສະແດງຄລາສ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "ສະແດງເຫດການໃນເຂດເວລາຂອງມັນເອງ"
 
@@ -2957,7 +2956,7 @@ msgstr "ສະແດງໃນແຜນທີ່"
 msgid "Show this help"
 msgstr "ສະແດງວິທີໃຊ້ນີ້"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "ສະແດງເລກອາທິດ"
 
@@ -3508,11 +3507,11 @@ msgstr "ອາທິດ"
 msgid "Weekly"
 msgstr "ລາຍອາທິດ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "ອາທິດກ່ອນໜ້າ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "ອາທິດທີ່ສະແດງ"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "ຂາວ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "ມື້ເຮັດວຽກ"
 
@@ -3529,11 +3528,11 @@ msgstr "ມື້ເຮັດວຽກ"
 msgid "Work week"
 msgstr "ອາທິດເຮັດວຽກ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "ເວລາເລີກວຽກ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "ເວລາເລີ່ມວຽກ"
 

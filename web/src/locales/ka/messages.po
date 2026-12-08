@@ -355,7 +355,7 @@ msgstr "მთელი დღე"
 msgid "All events"
 msgstr "ყველა ღონისძიება"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "მთელი დღის ღონისძიებები"
 
@@ -667,7 +667,7 @@ msgstr "კამერა მიუწვდომელია"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "ნაგულისხმევი"
 msgid "Default AI account"
 msgstr "ნაგულისხმევი AI ანგარიში"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "ნაგულისხმევი კალენდარი"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "ღონისძიების ნაგულისხმევი ხანგრძლივობა"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "ნაგულისხმევი შეხსენება"
 
@@ -1296,8 +1296,8 @@ msgstr "{label}-ის რედაქტირება"
 msgid "Edit caption"
 msgstr "წარწერის რედაქტირება"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "ღონისძიების რედაქტირება"
 
@@ -1554,7 +1554,7 @@ msgstr "მოთხოვნების ჩატვირთვა ვერ 
 msgid "Failed to load video"
 msgstr "ვიდეოს ჩატვირთვა ვერ მოხერხდა"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "თქვენი პარამეტრების ჩატვირთვა ვერ მოხერხდა"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "კალენდრის მისამართის გაწვევა ვერ მოხერხდა"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "შენახვა ვერ მოხერხდა"
 
@@ -1661,7 +1661,7 @@ msgstr "ფაილები"
 msgid "Finish moving your account"
 msgstr "დაასრულეთ ანგარიშის გადატანა"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "დასაწყისში"
@@ -1829,7 +1829,7 @@ msgstr "კლავიატურის მალსახმობები"
 msgid "Large"
 msgstr "დიდი"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "ბოლოს"
@@ -2091,9 +2091,9 @@ msgstr "უახლესი"
 msgid "New calendar address copied to clipboard"
 msgstr "კალენდრის ახალი მისამართი ბუფერში დაკოპირდა"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "ახალი ღონისძიება"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "პოსტები და კომენტარები"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "პარამეტრები"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "პარამეტრები შეინახა"
 
@@ -2767,7 +2766,7 @@ msgstr "შაბათი"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "შეინახეთ ეს პაროლი ახლავე. �
 msgid "Saving colour..."
 msgstr "მიმდინარეობს ფერის შენახვა..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "შენახვა..."
 
@@ -2941,7 +2940,7 @@ msgstr "გაზიარება"
 msgid "Show classes"
 msgstr "კლასების ჩვენება"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "მოვლენების ჩვენება საკუთარ დროის სარტყელში"
 
@@ -2957,7 +2956,7 @@ msgstr "რუკაზე ჩვენება"
 msgid "Show this help"
 msgstr "ამ დახმარების ჩვენება"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "კვირების ნომრების ჩვენება"
 
@@ -3508,11 +3507,11 @@ msgstr "კვირა"
 msgid "Weekly"
 msgstr "ყოველკვირეული"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "წინა კვირები"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "ნაჩვენები კვირები"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "თეთრი"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "სამუშაო დღეები"
 
@@ -3529,11 +3528,11 @@ msgstr "სამუშაო დღეები"
 msgid "Work week"
 msgstr "სამუშაო კვირა"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "სამუშაო საათების დასასრული"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "სამუშაო საათების დასაწყისი"
 

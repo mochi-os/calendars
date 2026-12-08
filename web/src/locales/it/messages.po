@@ -355,7 +355,7 @@ msgstr "Tutto il giorno"
 msgid "All events"
 msgstr "Tutti gli eventi"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Eventi di tutto il giorno"
 
@@ -667,7 +667,7 @@ msgstr "Fotocamera non disponibile"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "Predefinito"
 msgid "Default AI account"
 msgstr "Account IA predefinito"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Calendario predefinito"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Durata predefinita dell'evento"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Promemoria predefinito"
 
@@ -1296,8 +1296,8 @@ msgstr "Modifica {label}"
 msgid "Edit caption"
 msgstr "Modifica didascalia"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Modifica evento"
 
@@ -1554,7 +1554,7 @@ msgstr "Impossibile caricare i prompt"
 msgid "Failed to load video"
 msgstr "Impossibile caricare il video"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Impossibile caricare le tue preferenze"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Impossibile revocare l'indirizzo del calendario"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Impossibile salvare"
 
@@ -1661,7 +1661,7 @@ msgstr "File"
 msgid "Finish moving your account"
 msgstr "Completa il trasferimento del tuo account"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "All'inizio"
@@ -1829,7 +1829,7 @@ msgstr "Scorciatoie da tastiera"
 msgid "Large"
 msgstr "Grande"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "Alla fine"
@@ -2091,9 +2091,9 @@ msgstr "Più recenti"
 msgid "New calendar address copied to clipboard"
 msgstr "Nuovo indirizzo del calendario copiato negli appunti"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Nuovo evento"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "Post e commenti"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "Preferenze"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Preferenze salvate"
 
@@ -2767,7 +2766,7 @@ msgstr "Sabato"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "Salva questa password adesso. Non potrà essere mostrata di nuovo."
 msgid "Saving colour..."
 msgstr "Salvataggio colore in corso..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Salvataggio in corso..."
 
@@ -2941,7 +2940,7 @@ msgstr "Condividi"
 msgid "Show classes"
 msgstr "Mostra classi"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Mostra gli eventi nel loro fuso orario"
 
@@ -2957,7 +2956,7 @@ msgstr "Mostra sulla mappa"
 msgid "Show this help"
 msgstr "Mostra questa guida"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Mostra i numeri delle settimane"
 
@@ -3508,11 +3507,11 @@ msgstr "Settimana"
 msgid "Weekly"
 msgstr "Settimanale"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Settimane precedenti"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Settimane mostrate"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "Bianco"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Giorni lavorativi"
 
@@ -3529,11 +3528,11 @@ msgstr "Giorni lavorativi"
 msgid "Work week"
 msgstr "Settimana lavorativa"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Fine dell'orario di lavoro"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Inizio dell'orario di lavoro"
 

@@ -355,7 +355,7 @@ msgstr "Ամբողջ օրը"
 msgid "All events"
 msgstr "Բոլոր միջոցառումները"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Ամբողջ օրվա միջոցառումներ"
 
@@ -667,7 +667,7 @@ msgstr "Տեսախցիկը հասանելի չէ"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "Լռելյայն"
 msgid "Default AI account"
 msgstr "Լռելյայն AI հաշիվ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Լռելյայն օրացույց"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Միջոցառման լռելյայն տևողությունը"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Լռելյայն հիշեցում"
 
@@ -1296,8 +1296,8 @@ msgstr "Խմբագրել {label}"
 msgid "Edit caption"
 msgstr "Խմբագրել մակագրությունը"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Խմբագրել միջոցառումը"
 
@@ -1554,7 +1554,7 @@ msgstr "Չհաջողվեց բեռնել հուշումները"
 msgid "Failed to load video"
 msgstr "Չհաջողվեց բեռնել տեսանյութը"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Չհաջողվեց բեռնել ձեր նախընտրությունները"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Չհաջողվեց հետ վերցնել օրացույցի հասցեն"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Չհաջողվեց պահպանել"
 
@@ -1661,7 +1661,7 @@ msgstr "Ֆայլեր"
 msgid "Finish moving your account"
 msgstr "Ավարտեք ձեր հաշվի տեղափոխությունը"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "Սկզբում"
@@ -1829,7 +1829,7 @@ msgstr "Ստեղնաշարի դյուրանցումներ"
 msgid "Large"
 msgstr "Մեծ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "Վերջում"
@@ -2091,9 +2091,9 @@ msgstr "Նորերը"
 msgid "New calendar address copied to clipboard"
 msgstr "Օրացույցի նոր հասցեն պատճենվեց սեղմատախտակին"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Նոր միջոցառում"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "Գրառումներ և մեկնաբանություններ"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "Նախընտրություններ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Նախընտրությունները պահպանվեցին"
 
@@ -2767,7 +2766,7 @@ msgstr "Շաբաթ"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "Պահեք այս գաղտնաբառը հիմա։ Այն այլևս հն
 msgid "Saving colour..."
 msgstr "Գույնը պահպանվում է..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Պահպանում..."
 
@@ -2941,7 +2940,7 @@ msgstr "Կիսվել"
 msgid "Show classes"
 msgstr "Ցույց տալ դասերը"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Ցուցադրել իրադարձությունները իրենց ժամային գոտում"
 
@@ -2957,7 +2956,7 @@ msgstr "Ցույց տալ քարտեզի վրա"
 msgid "Show this help"
 msgstr "Ցույց տալ այս օգնությունը"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Ցուցադրել շաբաթների համարները"
 
@@ -3508,11 +3507,11 @@ msgstr "Շաբաթ"
 msgid "Weekly"
 msgstr "Ամեն շաբաթ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Նախորդող շաբաթներ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Ցուցադրվող շաբաթներ"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "Սպիտակ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Աշխատանքային օրեր"
 
@@ -3529,11 +3528,11 @@ msgstr "Աշխատանքային օրեր"
 msgid "Work week"
 msgstr "Աշխատանքային շաբաթ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Աշխատանքային ժամերի ավարտ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Աշխատանքային ժամերի սկիզբ"
 

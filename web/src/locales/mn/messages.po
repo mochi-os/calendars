@@ -355,7 +355,7 @@ msgstr "Өдөржин"
 msgid "All events"
 msgstr "Бүх үйл явдал"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Өдөржингийн үйл явдал"
 
@@ -667,7 +667,7 @@ msgstr "Камер ашиглах боломжгүй"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "Үндсэн"
 msgid "Default AI account"
 msgstr "Үндсэн AI бүртгэл"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Үндсэн хуанли"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Үйл явдлын үндсэн үргэлжлэх хугацаа"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Үндсэн сануулга"
 
@@ -1296,8 +1296,8 @@ msgstr "{label} засах"
 msgid "Edit caption"
 msgstr "Тайлбар засах"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Үйл явдал засах"
 
@@ -1554,7 +1554,7 @@ msgstr "Промптуудыг ачаалж чадсангүй"
 msgid "Failed to load video"
 msgstr "Видеог ачаалж чадсангүй"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Таны тохиргоог ачаалж чадсангүй"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Хуанлийн хаягийг хүчингүй болгож чадсангүй"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Хадгалж чадсангүй"
 
@@ -1661,7 +1661,7 @@ msgstr "Файлууд"
 msgid "Finish moving your account"
 msgstr "Бүртгэлээ шилжүүлэхийг дуусгана уу"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "Эхэнд"
@@ -1829,7 +1829,7 @@ msgstr "Гарын товчлолууд"
 msgid "Large"
 msgstr "Том"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "Төгсгөлд"
@@ -2091,9 +2091,9 @@ msgstr "Хамгийн шинэ"
 msgid "New calendar address copied to clipboard"
 msgstr "Хуанлийн шинэ хаяг түр санах ой руу хуулагдсан"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Шинэ үйл явдал"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "Нийтлэл болон сэтгэгдэл"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "Тохиргоонууд"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Тохиргоо хадгалагдлаа"
 
@@ -2767,7 +2766,7 @@ msgstr "Бямба"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "Энэ нууц үгийг одоо хадгална уу. Дахин х
 msgid "Saving colour..."
 msgstr "Өнгийг хадгалж байна..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Хадгалж байна..."
 
@@ -2941,7 +2940,7 @@ msgstr "Хуваалцах"
 msgid "Show classes"
 msgstr "Ангиллуудыг харуулах"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Үйл явдлыг өөрийнх нь цагийн бүсээр харуулах"
 
@@ -2957,7 +2956,7 @@ msgstr "Газрын зураг дээр харуулах"
 msgid "Show this help"
 msgstr "Энэ тусламжийг харуулах"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Долоо хоногийн дугаарыг харуулах"
 
@@ -3508,11 +3507,11 @@ msgstr "Долоо хоног"
 msgid "Weekly"
 msgstr "Долоо хоног бүр"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Өмнөх долоо хоног"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Харуулах долоо хоног"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "Цагаан"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Ажлын өдрүүд"
 
@@ -3529,11 +3528,11 @@ msgstr "Ажлын өдрүүд"
 msgid "Work week"
 msgstr "Ажлын долоо хоног"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Ажлын цагийн төгсгөл"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Ажлын цагийн эхлэл"
 

@@ -355,7 +355,7 @@ msgstr "Ára pukukue"
 msgid "All events"
 msgstr "Opaite evento"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Evento ára pukukue"
 
@@ -667,7 +667,7 @@ msgstr "Cámara ndaipóri"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "Ypygua"
 msgid "Default AI account"
 msgstr "AI mba'ete ypygua"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Arapapaha ypygua"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Evento pukukue ypygua"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Mandu'ara ypygua"
 
@@ -1296,8 +1296,8 @@ msgstr "Embosako'i {label}"
 msgid "Edit caption"
 msgstr "Embosako'i ñemyesakã"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Embosako'i evento"
 
@@ -1554,7 +1554,7 @@ msgstr "Ndaikatúi oñemyanyhẽ promptkuéra"
 msgid "Failed to load video"
 msgstr "Ndaikatúi omyanyhẽ video"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Ndaikatúi oñemyanyhẽ ne jeporavo"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Ndaikatúi oñembogue arapapaha dirección"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Ndaikatúi oñeñongatu"
 
@@ -1661,7 +1661,7 @@ msgstr "Archivokuéra"
 msgid "Finish moving your account"
 msgstr "Emohu'ã nde mba'ete ñemongu'e"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "Peteĩha"
@@ -1829,7 +1829,7 @@ msgstr "Teclado atajo"
 msgid "Large"
 msgstr "Tuicha"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "Paha"
@@ -2091,9 +2091,9 @@ msgstr "Ipyahuvéva"
 msgid "New calendar address copied to clipboard"
 msgstr "Arapapaha dirección pyahu oñekopiáma clipboard-pe"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Evento pyahu"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "Marandu ha comentario"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "Jeporavo"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Jeporavo oñeñongatu"
 
@@ -2767,7 +2766,7 @@ msgstr "Arapoteĩ"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "Eñongatu ko ñe'ẽñemi ko'ág̃a. Ndaikatumo'ãi ojehechauka jey."
 msgid "Saving colour..."
 msgstr "Oñeñongatuhína sa'y..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Oñeñongatuhína..."
 
@@ -2941,7 +2940,7 @@ msgstr "Emboja'o"
 msgid "Show classes"
 msgstr "Ehechauka clase"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Ehechauka evento-kuéra iñaravo zona teépe"
 
@@ -2957,7 +2956,7 @@ msgstr "Ehechauka mapape"
 msgid "Show this help"
 msgstr "Ehechauka ko pytyvõ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Ehechauka arapokõindy papapy"
 
@@ -3508,11 +3507,11 @@ msgstr "Arapokõindy"
 msgid "Weekly"
 msgstr "Arapokõindýpe"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Arapokõindy ohasava'ekue"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Arapokõindy ojehechaukáva"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "Morotĩ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Mba'apo ára"
 
@@ -3529,11 +3528,11 @@ msgstr "Mba'apo ára"
 msgid "Work week"
 msgstr "Mba'apo arapokõindy"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Mba'apo aravo paha"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Mba'apo aravo ñepyrũ"
 

@@ -355,7 +355,7 @@ msgstr "هەموو ڕۆژ"
 msgid "All events"
 msgstr "هەموو ڕووداوەکان"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "ڕووداوەکانی هەموو ڕۆژ"
 
@@ -667,7 +667,7 @@ msgstr "کامێرا بەردەست نییە"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "بنەڕەت"
 msgid "Default AI account"
 msgstr "هەژماری بنەڕەتی AI"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "ڕۆژژمێری بنەڕەت"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "ماوەی بنەڕەتی ڕووداو"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "بیرخەرەوەی بنەڕەت"
 
@@ -1296,8 +1296,8 @@ msgstr "دەستکاری {label}"
 msgid "Edit caption"
 msgstr "دەستکاریکردنی ژێرنووس"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "دەستکاری ڕووداو"
 
@@ -1554,7 +1554,7 @@ msgstr "بارکردنی Promptـەکان سەرکەوتوو نەبوو"
 msgid "Failed to load video"
 msgstr "ڤیدیۆکە بار نەکرا"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "بارکردنی پەسەندییەکانت سەرکەوتوو نەبوو"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "ڕەتکردنەوەی ناونیشانی ڕۆژژمێر سەرکەوتوو نەبوو"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "پاشەکەوتکردن سەرکەوتوو نەبوو"
 
@@ -1661,7 +1661,7 @@ msgstr "فایلەکان"
 msgid "Finish moving your account"
 msgstr "گواستنەوەی هەژمارەکەت تەواو بکە"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "لە سەرەتادا"
@@ -1829,7 +1829,7 @@ msgstr "کورتە کلیلەکان"
 msgid "Large"
 msgstr "گەورە"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "لە کۆتاییدا"
@@ -2091,9 +2091,9 @@ msgstr "نوێترین"
 msgid "New calendar address copied to clipboard"
 msgstr "ناونیشانی نوێی ڕۆژژمێر کۆپی کرا بۆ کلیپبۆرد"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "ڕووداوی نوێ"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "پۆستەکان و بۆچوونەکان"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "پەسەندییەکان"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "پەسەندییەکان پاشەکەوتکران"
 
@@ -2767,7 +2766,7 @@ msgstr "شەممە"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "ئەم وشەی نهێنییە ئێستا پاشەکەوت بکە. دو�
 msgid "Saving colour..."
 msgstr "پاشەکەوتکردنی ڕەنگ..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "پاشەکەوتکردن..."
 
@@ -2941,7 +2940,7 @@ msgstr "هاوبەش بکە"
 msgid "Show classes"
 msgstr "پۆلەکان پیشانبدە"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "ڕووداوەکان لە ناوچەی کاتی خۆیاندا پیشان بدە"
 
@@ -2957,7 +2956,7 @@ msgstr "لەسەر نەخشە پیشان بدە"
 msgid "Show this help"
 msgstr "ئەم یارمەتییە پیشانبدە"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "ژمارەی هەفتەکان پیشان بدە"
 
@@ -3508,11 +3507,11 @@ msgstr "هەفتە"
 msgid "Weekly"
 msgstr "هەفتانە"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "هەفتەکانی پێشوو"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "هەفتە پیشاندراوەکان"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "سپی"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "ڕۆژانی کار"
 
@@ -3529,11 +3528,11 @@ msgstr "ڕۆژانی کار"
 msgid "Work week"
 msgstr "هەفتەی کار"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "کۆتایی کاتژمێرەکانی کار"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "دەستپێکی کاتژمێرەکانی کار"
 

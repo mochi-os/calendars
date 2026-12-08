@@ -355,7 +355,7 @@ msgstr "אַ גאַנצן טאָג"
 msgid "All events"
 msgstr "אַלע געשעענישן"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "גאַנץ־טאָגיקע געשעענישן"
 
@@ -667,7 +667,7 @@ msgstr "די קאַמערע איז נישט פֿאַראַן"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -1073,15 +1073,15 @@ msgstr "סטאַנדאַרד"
 msgid "Default AI account"
 msgstr "סטאַנדאַרד AI קאָנטע"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "סטאַנדאַרד קאַלענדאַר"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "סטאַנדאַרד געשעעניש-דויער"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "סטאַנדאַרד דערמאָנונג"
 
@@ -1296,8 +1296,8 @@ msgstr "רעדאַקטירן {label}"
 msgid "Edit caption"
 msgstr "רעדאַקטירן די אונטערשריפֿט"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "רעדאַקטירן געשעעניש"
 
@@ -1554,7 +1554,7 @@ msgstr "ניט געלונגען צו לאָדן פּראָמפּטן"
 msgid "Failed to load video"
 msgstr "נישט געקאָנט לאָדן דעם ווידעאָ"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "ניט געלונגען צו לאָדן אײַערע פֿאָרצוגן"
 
@@ -1600,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "ניט געלונגען צוריקצונעמען דעם קאַלענדאַר־אַדרעס"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "ניט געלונגען אויפֿצוהיטן"
 
@@ -1661,7 +1661,7 @@ msgstr "פֿײַלן"
 msgid "Finish moving your account"
 msgstr "פארטיק מאכן דעם אריבערטראג פון דיין קאנטע"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "אין אָנהייב"
@@ -1829,7 +1829,7 @@ msgstr "קלאַוויאַטור־קורצוועגן"
 msgid "Large"
 msgstr "גרויס"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "אין סוף"
@@ -2091,9 +2091,9 @@ msgstr "נײַסטע"
 msgid "New calendar address copied to clipboard"
 msgstr "נײַער קאַלענדאַר־אַדרעס קאָפּירט צו קליפּברעט"
 
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "נײַע געשעעניש"
 
@@ -2443,12 +2443,11 @@ msgid "Posts and comments"
 msgstr "פּאָסטן און באַמערקונגען"
 
 #: src/components/layout/calendars-layout.tsx
-#: src/components/layout/calendars-layout.tsx
 #: src/features/calendar/dialogs/preferences-dialog.tsx
 msgid "Preferences"
 msgstr "פֿאָרצוגן"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "פֿאָרצוגן אויפֿגעהיט"
 
@@ -2767,7 +2766,7 @@ msgstr "שבת"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2787,7 +2786,7 @@ msgstr "היט אָפּ דעם פּאַראָל איצט. מען קען אים �
 msgid "Saving colour..."
 msgstr "היטן פֿאַרב..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "היטן..."
 
@@ -2941,7 +2940,7 @@ msgstr "טיילן"
 msgid "Show classes"
 msgstr "ווײַז קלאַסן"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "ווײַזן געשעענישן אין זייער אייגענער צײַט־זאָנע"
 
@@ -2957,7 +2956,7 @@ msgstr "ווײַזן אויף דער מאַפּע"
 msgid "Show this help"
 msgstr "ווײַז דעם הילף"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "ווײַזן וואָכן־נומערן"
 
@@ -3508,11 +3507,11 @@ msgstr "וואָך"
 msgid "Weekly"
 msgstr "וועכנטלעך"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "וואָכן פֿריִער"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "געוויזענע וואָכן"
 
@@ -3521,7 +3520,7 @@ msgctxt "colour"
 msgid "White"
 msgstr "ווײַס"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "אַרבעט־טעג"
 
@@ -3529,11 +3528,11 @@ msgstr "אַרבעט־טעג"
 msgid "Work week"
 msgstr "אַרבעט־וואָך"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "סוף פֿון אַרבעט־שעהען"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "אָנהייב פֿון אַרבעט־שעהען"
 

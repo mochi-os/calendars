@@ -13,9 +13,22 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import type { Component } from '@/api/types/events'
-import { EventEditor } from './editor'
+import { editor } from './editor-part'
+import { EventEditor } from './event-editor'
+
+// The editor loads apart from its panel; loaded once here, so each test's
+// panel has it at once, as a settled page's does.
+beforeAll(() => editor.load(), 60_000)
 
 const { setEditing, noon, state } = vi.hoisted(() => ({
   setEditing: vi.fn(),
@@ -251,6 +264,13 @@ describe('EventEditor making an event', () => {
     expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+  })
+
+  // A new event starts at its title: the panel's own focus on opening is
+  // turned away from its first control.
+  it('starts at the title', async () => {
+    show()
+    await waitFor(() => expect(document.activeElement).toBe(title()))
   })
 
   it('saves nothing while it is typed into', () => {
