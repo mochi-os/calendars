@@ -665,6 +665,7 @@ export function EditorContent({
             if (editing?.mode === 'create') void create()
             else void save()
           }}
+          creating={editing?.mode === 'create'}
           setDraft={changeDraft}
           custom={custom}
           setCustom={setCustom}
@@ -822,6 +823,7 @@ function EditorFields({
   ordered,
   untitled,
   onSave,
+  creating,
 }: {
   draft: EventDraft
   setDraft: React.Dispatch<React.SetStateAction<EventDraft | null>>
@@ -834,6 +836,8 @@ function EditorFields({
   untitled: boolean
   /** Enter in the title: the Save button's own path, asks and all. */
   onSave: () => void
+  /** A new event, which starts at its title. */
+  creating: boolean
 }) {
   const { t } = useLingui()
   const format = useFormat()
@@ -911,7 +915,9 @@ function EditorFields({
           aria-label={titled}
           placeholder={titled}
           value={draft.title}
-          autoFocus
+          // A new event starts at its title; an open one does not, so a
+          // phone's keyboard does not come up over what was opened to read.
+          autoFocus={creating}
           aria-invalid={untitled || undefined}
           onChange={(input) =>
             edit((current) => ({ ...current, title: input.target.value }))

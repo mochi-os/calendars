@@ -266,8 +266,8 @@ describe('EventEditor making an event', () => {
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
   })
 
-  // A new event starts at its title: the panel's own focus on opening is
-  // turned away from its first control.
+  // A new event starts at its title: the panel takes the focus as it opens,
+  // and the title as the fields show.
   it('starts at the title', async () => {
     show()
     await waitFor(() => expect(document.activeElement).toBe(title()))
@@ -360,6 +360,29 @@ describe('EventEditor making an event', () => {
     show()
     expect(screen.getByText('Colour')).toBeInTheDocument()
     expect(screen.getByLabelText('URL')).toBeInTheDocument()
+  })
+})
+
+// An event opened to read takes the focus on its panel, not in a field, so a
+// phone's keyboard does not come up over it.
+describe('EventEditor opening an event', () => {
+  it('focuses the panel, not its title', async () => {
+    // Opened from the page, as a click on the event leaves the focus there;
+    // with none, the panel's focus trap would take it whatever opening did.
+    const opener = document.createElement('button')
+    document.body.append(opener)
+    opener.focus()
+    try {
+      await stored()
+      show()
+      await screen.findByDisplayValue('Dentist')
+      const panel = screen.getByRole('dialog')
+      expect(document.activeElement).not.toBe(title())
+      expect(panel.contains(document.activeElement)).toBe(true)
+      expect(document.activeElement?.matches('input, textarea')).toBe(false)
+    } finally {
+      opener.remove()
+    }
   })
 })
 

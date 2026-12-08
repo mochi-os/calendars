@@ -53,9 +53,14 @@ export function EventEditor() {
       }}
       size='xl'
       dismissOnOutsideClick
-      // Not Radix's first control: the title takes the focus itself as the
-      // editor's fields show.
-      onOpenAutoFocus={(focus) => focus.preventDefault()}
+      // The panel itself rather than Radix's first control, so keyboard and
+      // screen reader users start inside it and nothing brings up a phone's
+      // keyboard; a new event's title then takes the focus as its fields show.
+      onOpenAutoFocus={(focus) => {
+        focus.preventDefault()
+        if (focus.currentTarget instanceof HTMLElement)
+          focus.currentTarget.focus()
+      }}
     >
       {loaded ? (
         <loaded.EditorContent setRequestClose={setRequestClose} />
