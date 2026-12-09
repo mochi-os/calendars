@@ -62,10 +62,10 @@ vi.mock('@mochi/web', async (importOriginal) => {
   return { ...original, toastAction: (promise: Promise<unknown>) => promise }
 })
 
-function show(open: boolean) {
+function show(open: boolean, onOpenChange = vi.fn()) {
   return (
     <I18nProvider i18n={i18n}>
-      <PreferencesDialog open={open} onOpenChange={vi.fn()} />
+      <PreferencesDialog open={open} onOpenChange={onOpenChange} />
     </I18nProvider>
   )
 }
@@ -118,6 +118,35 @@ describe('PreferencesDialog', () => {
     rerender(show(true))
     expect(zones()).not.toBeChecked()
     expect(saveButton()).toBeDisabled()
+  })
+
+  it('stays open on Escape while a save is under way', async () => {
+    state.save.mockReturnValue(new Promise(() => {}))
+    const onOpenChange = vi.fn()
+    render(show(true, onOpenChange))
+    fireEvent.click(await arrived())
+    fireEvent.click(saveButton())
+    // CONTROL: the save is under way.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    )
+
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: 'Escape',
+    })
+
+    // THE POINT: a save cannot settle into a later opening and close it.
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('closes on Escape when nothing is being saved', async () => {
+    const onOpenChange = vi.fn()
+    render(show(true, onOpenChange))
+    await arrived()
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: 'Escape',
+    })
+    expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 })
 

@@ -60,11 +60,19 @@ export function PreferencesDialog({ open, onOpenChange }: Props) {
   const content = useRef<HTMLDivElement>(null)
   useFocusOnArrival(content, loaded)
 
+  // Escape, the close button and a click outside wait for a save under way,
+  // as Cancel does: a save settling after its dialog had closed would close
+  // the next opening, and reset what that opening was editing.
+  const request = (next: boolean) => {
+    if (!next && setPreferences.isPending) return
+    onOpenChange(next)
+  }
+
   // One dialog from the first press: its title shows at once, and the fields
   // take the spinner's place when their code arrives, so the dialog does not
   // open a second time.
   return (
-    <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
+    <ResponsiveDialog open={open} onOpenChange={request}>
       <ResponsiveDialogContent ref={content} className='sm:max-w-[520px]'>
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle>
