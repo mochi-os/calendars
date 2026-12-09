@@ -12,11 +12,12 @@ export const preferencesApi = {
     requestHelpers.get<PreferencesResponse>(endpoints.preferences.get, quiet),
 
   // The dialog holds itself open until the save settles, so a connection
-  // lost without word must not keep it waiting.
+  // lost without word must not keep it waiting. The save's work on the server
+  // is local and quick, so the whole request is bounded.
   set: (values: Partial<Preferences>): Promise<PreferencesResponse> =>
     requestHelpers.post<PreferencesResponse>(
       endpoints.preferences.set,
       values,
-      { ...quiet, idle: STALL }
+      { ...quiet, timeout: STALL }
     ),
 }

@@ -22,6 +22,6 @@ describe('preferencesApi.set', () => {
   it('gives up on a connection gone silent', async () => {
     post.mockResolvedValue({ preferences: {} })
     await preferencesApi.set({ zones: true })
-    expect(post.mock.calls[0][2]).toMatchObject({ idle: STALL })
+    expect(post.mock.calls[0][2]).toMatchObject({ timeout: STALL })
   })
 })
