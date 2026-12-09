@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Trans } from '@lingui/react/macro'
 import {
   ResponsiveDialog,
@@ -12,15 +12,20 @@ import {
   connectionErrorMessage,
   lazyPart,
   toast,
+  useFocusOnArrival,
   useLazyPart,
   usePreloadWhenIdle,
 } from '@mochi/web'
 import { Loader2 } from 'lucide-react'
 import type { Preferences } from '@/api/types/preferences'
-import { DEFAULTS, usePreferencesQuery } from '@/hooks/use-preferences'
+import {
+  DEFAULTS,
+  usePreferencesQuery,
+  useSetPreferencesMutation,
+} from '@/hooks/use-preferences'
 
 // The fields load when the dialog first opens, or once the page has settled,
-// not with every page: they bring the timezone picker (cmdk) and Radix select.
+// not with every page.
 const preferencesForm = lazyPart(() => import('./preferences-form'))
 
 interface Props {
@@ -36,6 +41,8 @@ export function PreferencesDialog({ open, onOpenChange }: Props) {
   // swaps its root between a dialog and a drawer as the width crosses its
   // breakpoint, which remounts the fields, and the edits must survive that.
   const [values, setValues] = useState<Preferences>(DEFAULTS)
+  // The save lives here too: its pending state disables Save and Cancel.
+  const setPreferences = useSetPreferencesMutation()
 
   // Each opening starts from what is saved, so edits a Cancel discarded do
   // not come back.
@@ -50,13 +57,15 @@ export function PreferencesDialog({ open, onOpenChange }: Props) {
     toast.error(connectionErrorMessage())
   }, [onOpenChange])
   const loaded = useLazyPart(preferencesForm, open, loadFailed)
+  const content = useRef<HTMLDivElement>(null)
+  useFocusOnArrival(content, loaded)
 
   // One dialog from the first press: its title shows at once, and the fields
   // take the spinner's place when their code arrives, so the dialog does not
   // open a second time.
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
-      <ResponsiveDialogContent className='sm:max-w-[520px]'>
+      <ResponsiveDialogContent ref={content} className='sm:max-w-[520px]'>
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle>
             <Trans>Preferences</Trans>
@@ -67,6 +76,7 @@ export function PreferencesDialog({ open, onOpenChange }: Props) {
             onOpenChange={onOpenChange}
             values={values}
             setValues={setValues}
+            setPreferences={setPreferences}
           />
         ) : (
           <div className='flex justify-center py-8' aria-busy>

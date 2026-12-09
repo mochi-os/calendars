@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { useState } from 'react'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -31,10 +32,21 @@ vi.mock('@/hooks/use-preferences', async (importOriginal) => {
       isError: false,
       error: null,
     }),
-    useSetPreferencesMutation: () => ({
-      mutateAsync: state.save,
-      isPending: false,
-    }),
+    // Pending while its save is under way, as the real mutation is.
+    useSetPreferencesMutation: () => {
+      const [isPending, setPending] = useState(false)
+      return {
+        isPending,
+        mutateAsync: async (values: Preferences) => {
+          setPending(true)
+          try {
+            return await state.save(values)
+          } finally {
+            setPending(false)
+          }
+        },
+      }
+    },
   }
 })
 vi.mock('@/context/calendar-context', () => ({
@@ -138,5 +150,24 @@ describe('PreferencesDialog turned on its side', () => {
     // THE POINT: with the edit in them.
     expect(await arrived()).toBeChecked()
     expect(saveButton()).toBeEnabled()
+  })
+
+  it('keeps a save under way when the dialog becomes a drawer', async () => {
+    state.save.mockReturnValue(new Promise(() => {}))
+    render(show(true))
+    fireEvent.click(await arrived())
+    fireEvent.click(saveButton())
+    const cancel = () => screen.getByRole('button', { name: 'Cancel' })
+    // CONTROL: the save is under way.
+    await waitFor(() => expect(cancel()).toBeDisabled())
+
+    act(() => width(400))
+
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-vaul-drawer]')).not.toBeNull()
+    )
+    await arrived()
+    // THE POINT: still under way, so neither a second save nor a Cancel.
+    expect(cancel()).toBeDisabled()
   })
 })

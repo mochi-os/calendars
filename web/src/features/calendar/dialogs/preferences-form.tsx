@@ -35,7 +35,7 @@ import {
 } from '@/hooks/use-options'
 import {
   usePreferencesQuery,
-  useSetPreferencesMutation,
+  type useSetPreferencesMutation,
 } from '@/hooks/use-preferences'
 
 interface Props {
@@ -43,13 +43,19 @@ interface Props {
   /** The values being edited, held by the dialog across a remount */
   values: Preferences
   setValues: Dispatch<SetStateAction<Preferences>>
+  /** The save, held by the dialog so a remount does not forget one under way */
+  setPreferences: ReturnType<typeof useSetPreferencesMutation>
 }
 
-export function PreferencesForm({ onOpenChange, values, setValues }: Props) {
+export function PreferencesForm({
+  onOpenChange,
+  values,
+  setValues,
+  setPreferences,
+}: Props) {
   const { t } = useLingui()
   const format = useFormat()
   const { data, isLoading, isError, error } = usePreferencesQuery()
-  const setPreferences = useSetPreferencesMutation()
 
   const stored = data?.preferences
   const changed = useMemo(

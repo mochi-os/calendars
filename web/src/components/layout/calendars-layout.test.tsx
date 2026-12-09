@@ -179,11 +179,21 @@ vi.mock('@/hooks/use-preferences', async (importOriginal) => {
   return {
     ...original,
     usePreferencesQuery: () => ({ data: { preferences: original.DEFAULTS } }),
+    useSetPreferencesMutation: () => ({
+      mutateAsync: vi.fn(),
+      isPending: false,
+    }),
   }
 })
 vi.mock('@/features/calendar/dialogs/preferences-form', async () => {
   await state.fieldsArrived
-  return { PreferencesForm: () => <div data-testid='preferences-form' /> }
+  return {
+    PreferencesForm: () => (
+      <div data-testid='preferences-form'>
+        <input aria-label='Working hours start' />
+      </div>
+    ),
+  }
 })
 vi.mock('@/features/calendar/dialogs/rename-dialog', () => ({
   RenameDialog: () => null,
@@ -460,10 +470,22 @@ describe('CalendarsLayout preferences while their code loads', () => {
     )
     const dialog = await screen.findByRole('dialog', { name: 'Preferences' })
     expect(screen.queryByTestId('preferences-form')).not.toBeInTheDocument()
+    // CONTROL: waiting, the dialog gave the focus to its close button.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(dialog).getByRole('button', { name: 'Close' })
+      )
+    )
     state.releaseFields()
     expect(
       await within(dialog).findByTestId('preferences-form')
     ).toBeInTheDocument()
+    // The fields take the focus as they arrive.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(dialog).getByLabelText('Working hours start')
+      )
+    )
     // THE POINT: the same dialog, not a second one opening in its place.
     expect(dialog).toBeInTheDocument()
     expect(screen.getAllByRole('dialog')).toEqual([dialog])
