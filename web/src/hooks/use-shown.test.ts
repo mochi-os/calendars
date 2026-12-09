@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { shellStorage } from '@mochi/web'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Calendar } from '@/api/types/calendars'
 import { useShownCalendars } from './use-shown'
 
@@ -25,7 +25,18 @@ describe('useShownCalendars', () => {
     ])
   })
 
-  afterEach(() => shellStorage.removeItem('calendars:hidden'))
+  // The page as core serves it: storage outside the shell keys on the app id
+  // the page names, and keeps nothing without one.
+  beforeEach(() => {
+    const meta = document.createElement('meta')
+    meta.name = 'mochi:app:identifier'
+    meta.content = '1calendars'
+    document.head.append(meta)
+  })
+  afterEach(() => {
+    shellStorage.removeItem('calendars:hidden')
+    document.head.querySelector('meta[name="mochi:app:identifier"]')?.remove()
+  })
 
   it('adds a calendar hidden before the stored set is read to the ones already hidden', async () => {
     shellStorage.setItem('calendars:hidden', JSON.stringify(['standard']))
