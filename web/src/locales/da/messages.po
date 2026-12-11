@@ -44,6 +44,7 @@ msgstr "(dig)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[ikke angivet]"
@@ -78,7 +79,7 @@ msgstr "{0, plural, one {# fil ændret} other {# filer ændret}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# resultat} other {# resultater}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -127,10 +128,6 @@ msgstr "{day}, {from} til {to}"
 #: src/hooks/use-options.ts
 msgid "{days, plural, one {# day before} other {# days before}}"
 msgstr "{days, plural, one {# dag før} other {# dage før}}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel}-navn"
 
 #: src/hooks/use-rule-summary.ts
 msgid "{first}, {second}"
@@ -358,13 +355,9 @@ msgstr "Hele dagen"
 msgid "All events"
 msgstr "Alle begivenheder"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Heldagsbegivenheder"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Tillad alle at søge efter {entityLabel}"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Allow calendar access"
@@ -373,6 +366,11 @@ msgstr "Tillad kalenderadgang"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Tillad sortering efter"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Rav"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -518,10 +516,18 @@ msgstr "Banner opdateret"
 msgid "Binary file not shown"
 msgstr "Binær fil vises ikke"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Sort"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Bloker {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Bloker medlem"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -539,6 +545,11 @@ msgstr "Blokerede navigation til upålideligt link"
 msgid "Blocks"
 msgstr "Blokerer"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Blå"
+
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
 msgstr "Tavle"
@@ -555,10 +566,6 @@ msgstr "Kantfarve"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Browsernotifikationer"
-
-#: src/components/layout/calendars-layout.tsx
-msgid "calendar"
-msgstr "kalender"
 
 #: src/features/calendar/editor.tsx
 msgid "Calendar"
@@ -660,7 +667,7 @@ msgstr "Kamera ikke tilgængeligt"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -746,9 +753,15 @@ msgstr "Vælg et tidspunkt"
 msgid "Choose language"
 msgstr "Vælg sprog"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Klasse"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -756,10 +769,6 @@ msgstr "Vælg sprog"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "Ryd"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Ryd alle"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -779,13 +788,9 @@ msgstr "Luk"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Luk navigation"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Luk panel"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -910,10 +915,6 @@ msgstr "Indholdet blev ikke fundet."
 msgid "Content not modified"
 msgstr "Indhold ikke ændret"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Kontekstuelle oplysninger og detaljer."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "Fortsæt"
@@ -999,10 +1000,7 @@ msgstr "Kunne ikke verificere med den konto. Prøv venligst igen."
 msgid "Create"
 msgstr "Opret"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Opret {entityLabel}"
-
+#: src/components/layout/calendars-layout.tsx
 #: src/components/layout/calendars-layout.tsx
 #: src/components/layout/calendars-layout.tsx
 msgid "Create calendar"
@@ -1031,15 +1029,16 @@ msgstr "{field} oprettet"
 msgid "Creating calendar..."
 msgstr "Opretter kalender..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Nuværende placering"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: src/features/calendar/editor.tsx
 msgid "Custom"
 msgstr "Brugerdefineret"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Cyan"
 
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/editor.tsx
@@ -1074,15 +1073,15 @@ msgstr "Standard"
 msgid "Default AI account"
 msgstr "Standard AI-konto"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Standardkalender"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Standardvarighed for begivenhed"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Standardpåmindelse"
 
@@ -1199,10 +1198,6 @@ msgstr "Faldende"
 msgid "Description"
 msgstr "Beskrivelse"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Detaljepanel"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1271,6 +1266,10 @@ msgstr "Download"
 msgid "Download failed"
 msgstr "Download mislykkedes"
 
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Duplikeret af"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
@@ -1298,6 +1297,7 @@ msgid "Edit caption"
 msgstr "Rediger billedtekst"
 
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Redigér begivenhed"
 
@@ -1461,6 +1461,10 @@ msgstr "Kunne ikke kopiere begivenheden"
 msgid "Failed to create calendar"
 msgstr "Kunne ikke oprette kalender"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Kunne ikke oprette element"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1550,7 +1554,7 @@ msgstr "Kunne ikke indlæse prompts"
 msgid "Failed to load video"
 msgstr "Videoen kunne ikke indlæses"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Kunne ikke indlæse dine præferencer"
 
@@ -1596,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Kunne ikke tilbagekalde kalenderadressen"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Kunne ikke gemme"
 
@@ -1657,7 +1661,7 @@ msgstr "Filer"
 msgid "Finish moving your account"
 msgstr "Afslut flytning af din konto"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "Først"
@@ -1707,6 +1711,11 @@ msgstr "Google-konti er ikke aktiveret på denne server."
 msgid "Google Calendar"
 msgstr "Google Kalender"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Grøn"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Gruppe"
@@ -1719,6 +1728,10 @@ msgstr "Gruppér efter"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Group: {0}"
 msgstr "Gruppe: {0}"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Hex-kode"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
@@ -1740,6 +1753,8 @@ msgid "iCalendar file"
 msgstr "iCalendar-fil"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -1814,7 +1829,7 @@ msgstr "Tastaturgenveje"
 msgid "Large"
 msgstr "Stor"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "Sidst"
@@ -1831,6 +1846,10 @@ msgstr "Sidst brugt {0}"
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Layout"
 msgstr "Layout"
+
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Kun bogstaver, tal, bindestreger og understregninger"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
@@ -1850,6 +1869,8 @@ msgid "Linked"
 msgstr "Tilknyttet"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Links"
@@ -1935,6 +1956,7 @@ msgid "Members"
 msgstr "Medlemmer"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Menu"
 
@@ -1976,6 +1998,11 @@ msgstr "Måned"
 msgid "Monthly"
 msgstr "Månedligt"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Flere handlinger"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Flere muligheder"
@@ -1983,6 +2010,11 @@ msgstr "Flere muligheder"
 #: src/features/calendar/index.tsx
 msgid "Move this event"
 msgstr "Flyt denne begivenhed"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Flyt til"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2004,6 +2036,7 @@ msgstr "Flere uger"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
@@ -2060,6 +2093,7 @@ msgstr "Ny kalenderadresse kopieret til udklipsholderen"
 
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Ny begivenhed"
 
@@ -2151,10 +2185,6 @@ msgstr "Ingen steder fundet"
 msgid "No results found"
 msgstr "Ingen resultater fundet"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Ingen resultater fundet."
-
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
 msgstr "Ingen tidszone fundet."
@@ -2179,6 +2209,7 @@ msgstr "Ingen visninger"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2241,10 +2272,6 @@ msgstr "Nummer"
 msgid "Occurrences"
 msgstr "Forekomster"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Til"
-
 #: src/hooks/use-rule-summary.ts
 msgid "on {days}"
 msgstr "på {days}"
@@ -2299,7 +2326,6 @@ msgid "Open menu"
 msgstr "Åbn menu"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Åbn navigation"
 
@@ -2329,6 +2355,11 @@ msgstr "Indstillingsnavn"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Indstillinger"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Orange"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2375,6 +2406,11 @@ msgstr "Mønster (regex)"
 msgid "People"
 msgstr "Personer"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Lyserød"
+
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
 #: ../../../lib/web/src/features/errors/route-error.tsx
@@ -2411,7 +2447,7 @@ msgstr "Indlæg og kommentarer"
 msgid "Preferences"
 msgstr "Præferencer"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Præferencer gemt"
 
@@ -2440,6 +2476,10 @@ msgstr "Privatliv"
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "Processing…"
 msgstr "Behandler…"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Prompt nulstillet til standard"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -2484,6 +2524,11 @@ msgstr "Optagelsen mislykkedes. Prøv igen."
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Recording produced no audio"
 msgstr "Optagelsen indeholdt ingen lyd"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Rød"
 
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
@@ -2530,6 +2575,7 @@ msgstr "Påmindelse"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/components/layout/calendars-layout.tsx
@@ -2537,14 +2583,7 @@ msgstr "Påmindelse"
 msgid "Remove"
 msgstr "Fjern"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Fjern {0}-filter"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2587,6 +2626,10 @@ msgstr "Fjern emne"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Remove link"
 msgstr "Fjern link"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Fjern medlem"
 
 #: src/features/calendar/editor.tsx
 msgid "Remove reminder"
@@ -2641,10 +2684,11 @@ msgstr "Erstat kalenderadressen?"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Svar"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Svar til {0}"
@@ -2709,12 +2753,9 @@ msgid "RSS access revoked"
 msgstr "RSS-adgang tilbagekaldt"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS-feed"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS-URL kopieret til udklipsholderen"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2729,7 +2770,7 @@ msgstr "Lørdag"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2749,19 +2790,17 @@ msgstr "Gem denne adgangskode nu. Den kan ikke vises igen."
 msgid "Saving colour..."
 msgstr "Gemmer farve..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Gemmer..."
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/components/toolbar.tsx
 msgid "Search"
@@ -2905,7 +2944,7 @@ msgstr "Del"
 msgid "Show classes"
 msgstr "Vis klasser"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Vis begivenheder i deres egen tidszone"
 
@@ -2921,7 +2960,7 @@ msgstr "Vis på kort"
 msgid "Show this help"
 msgstr "Vis denne hjælp"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Vis ugenumre"
 
@@ -2950,6 +2989,11 @@ msgstr "Logger ud..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Kun en enkelt tekstlinje"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Skifergrå"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3060,6 +3104,11 @@ msgstr "Tagget må højst være 50 tegn"
 msgid "Tags"
 msgstr "Tags"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Blågrøn"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 #: src/features/calendar/editor.tsx
 msgctxt "event status"
@@ -3132,6 +3181,10 @@ msgstr "Anmodningen om kamera blev ikke besvaret"
 msgid "The device will no longer be able to sync contacts or calendars."
 msgstr "Enheden vil ikke længere kunne synkronisere kontakter eller kalendere."
 
+#: src/features/calendar/settings.tsx
+msgid "The last fetch did not finish"
+msgstr "Den seneste hentning blev ikke fuldført"
+
 #. placeholder {0}: failureReason(calendar.failure)
 #: src/features/calendar/settings.tsx
 msgid "The last fetch failed: {0}"
@@ -3183,6 +3236,12 @@ msgstr "Denne begivenhed er blevet ændret et andet sted."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Dette sletter spillet og dets chat permanent. Dette kan ikke fortrydes."
 
+#: src/features/calendar/editor.tsx
+#: src/features/calendar/editor.tsx
+#: src/hooks/use-event-move.ts
+msgid "This series can't be moved that way. Change its repeat in the editor."
+msgstr "Denne serie kan ikke flyttes på den måde. Skift dens gentagelse i editoren."
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Thursday"
 msgstr "Torsdag"
@@ -3210,13 +3269,6 @@ msgstr "I dag"
 msgid "Toggle section"
 msgstr "Skift sektion"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Skift sidepanel"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Skift visningsindstillinger"
@@ -3224,6 +3276,10 @@ msgstr "Skift visningsindstillinger"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Toggle watched filter"
 msgstr "Skift overvåget filter"
+
+#: src/features/calendar/components/agenda.tsx
+msgid "Too many events to show them all."
+msgstr "For mange begivenheder til at vise dem alle."
 
 #: src/features/calendar/index.tsx
 msgid "Too many events to show them all. Choose a shorter range."
@@ -3266,10 +3322,6 @@ msgstr "Tirsdag"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "Type"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Skriv en kommando eller søg"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3315,9 +3367,10 @@ msgstr "USA"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3418,6 +3471,11 @@ msgstr "Vis og redigér elementets detaljer"
 msgid "View controls"
 msgstr "Vis kontroller"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Violet"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Stemmeoptagelse understøttes ikke i denne browser"
@@ -3428,7 +3486,6 @@ msgid "Watch"
 msgstr "Overvåg"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Overvåget"
 
@@ -3454,15 +3511,20 @@ msgstr "Uge"
 msgid "Weekly"
 msgstr "Ugentligt"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Uger før"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Uger vist"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Hvid"
+
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Arbejdsdage"
 
@@ -3470,11 +3532,11 @@ msgstr "Arbejdsdage"
 msgid "Work week"
 msgstr "Arbejdsuge"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Arbejdstid slutter"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Arbejdstid starter"
 

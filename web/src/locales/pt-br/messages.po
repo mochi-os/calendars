@@ -44,6 +44,7 @@ msgstr "(você)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[não definido]"
@@ -78,7 +79,7 @@ msgstr "{0, plural, one {# arquivo alterado} other {# arquivos alterados}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# resultado} other {# resultados}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -127,10 +128,6 @@ msgstr "{day}, das {from} às {to}"
 #: src/hooks/use-options.ts
 msgid "{days, plural, one {# day before} other {# days before}}"
 msgstr "{days, plural, one {# dia antes} other {# dias antes}}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Nome do {entityLabel}"
 
 #: src/hooks/use-rule-summary.ts
 msgid "{first}, {second}"
@@ -358,13 +355,9 @@ msgstr "O dia todo"
 msgid "All events"
 msgstr "Todos os eventos"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Eventos de dia inteiro"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Permitir que qualquer pessoa pesquise {entityLabel}"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Allow calendar access"
@@ -373,6 +366,11 @@ msgstr "Permitir o acesso ao calendário"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Permitir ordenar por"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Âmbar"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -518,10 +516,18 @@ msgstr "Banner atualizado"
 msgid "Binary file not shown"
 msgstr "Arquivo binário não exibido"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Preto"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Bloquear {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Bloquear membro"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -539,6 +545,11 @@ msgstr "Navegação bloqueada para link não confiável"
 msgid "Blocks"
 msgstr "Bloqueia"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Azul"
+
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
 msgstr "Quadro"
@@ -555,10 +566,6 @@ msgstr "Cor da borda"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Notificações do navegador"
-
-#: src/components/layout/calendars-layout.tsx
-msgid "calendar"
-msgstr "calendário"
 
 #: src/features/calendar/editor.tsx
 msgid "Calendar"
@@ -660,7 +667,7 @@ msgstr "Câmera indisponível"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -746,9 +753,15 @@ msgstr "Escolher um horário"
 msgid "Choose language"
 msgstr "Escolher idioma"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Classe"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -756,10 +769,6 @@ msgstr "Escolher idioma"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "Limpar"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Limpar tudo"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -779,13 +788,9 @@ msgstr "Fechar"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Fechar navegação"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Fechar painel"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -910,10 +915,6 @@ msgstr "Conteúdo não encontrado."
 msgid "Content not modified"
 msgstr "Conteúdo não modificado"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Informações contextuais e detalhes."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "Continuar"
@@ -999,10 +1000,7 @@ msgstr "Não foi possível verificar com essa conta. Tente novamente."
 msgid "Create"
 msgstr "Criar"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Criar {entityLabel}"
-
+#: src/components/layout/calendars-layout.tsx
 #: src/components/layout/calendars-layout.tsx
 #: src/components/layout/calendars-layout.tsx
 msgid "Create calendar"
@@ -1031,15 +1029,16 @@ msgstr "Criado {field}"
 msgid "Creating calendar..."
 msgstr "Criando calendário..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Localização atual"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: src/features/calendar/editor.tsx
 msgid "Custom"
 msgstr "Personalizado"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Ciano"
 
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/editor.tsx
@@ -1074,15 +1073,15 @@ msgstr "Padrão"
 msgid "Default AI account"
 msgstr "Conta de IA padrão"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Calendário padrão"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Duração padrão do evento"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Lembrete padrão"
 
@@ -1199,10 +1198,6 @@ msgstr "Decrescente"
 msgid "Description"
 msgstr "Descrição"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Painel de detalhes"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1271,6 +1266,10 @@ msgstr "Baixar"
 msgid "Download failed"
 msgstr "Falha no download"
 
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Duplicado por"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
@@ -1298,6 +1297,7 @@ msgid "Edit caption"
 msgstr "Editar legenda"
 
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Editar evento"
 
@@ -1461,6 +1461,10 @@ msgstr "Falha ao copiar o evento"
 msgid "Failed to create calendar"
 msgstr "Falha ao criar calendário"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Falha ao criar item"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1550,7 +1554,7 @@ msgstr "Falha ao carregar prompts"
 msgid "Failed to load video"
 msgstr "Falha ao carregar o vídeo"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Falha ao carregar suas preferências"
 
@@ -1596,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Falha ao revogar o endereço do calendário"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Falha ao salvar"
 
@@ -1657,7 +1661,7 @@ msgstr "Arquivos"
 msgid "Finish moving your account"
 msgstr "Conclua a migração da sua conta"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "No início"
@@ -1707,6 +1711,11 @@ msgstr "As contas do Google não estão ativadas neste servidor."
 msgid "Google Calendar"
 msgstr "Google Calendar"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Verde"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Grupo"
@@ -1719,6 +1728,10 @@ msgstr "Agrupar por"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Group: {0}"
 msgstr "Grupo: {0}"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Código hexadecimal"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
@@ -1740,6 +1753,8 @@ msgid "iCalendar file"
 msgstr "Arquivo iCalendar"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -1814,7 +1829,7 @@ msgstr "Atalhos de teclado"
 msgid "Large"
 msgstr "Grande"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "No final"
@@ -1831,6 +1846,10 @@ msgstr "Último uso {0}"
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Layout"
 msgstr "Layout"
+
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Apenas letras, números, hífens e sublinhados"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
@@ -1850,6 +1869,8 @@ msgid "Linked"
 msgstr "Vinculado"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Links"
@@ -1935,6 +1956,7 @@ msgid "Members"
 msgstr "Membros"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Menu"
 
@@ -1976,6 +1998,11 @@ msgstr "Mês"
 msgid "Monthly"
 msgstr "Mensal"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Mais ações"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Mais opções"
@@ -1983,6 +2010,11 @@ msgstr "Mais opções"
 #: src/features/calendar/index.tsx
 msgid "Move this event"
 msgstr "Mover este evento"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Mover para"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2004,6 +2036,7 @@ msgstr "Várias semanas"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
@@ -2060,6 +2093,7 @@ msgstr "Novo endereço do calendário copiado para a área de transferência"
 
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Novo evento"
 
@@ -2151,10 +2185,6 @@ msgstr "Nenhum lugar encontrado"
 msgid "No results found"
 msgstr "Nenhum resultado encontrado"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Nenhum resultado encontrado."
-
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
 msgstr "Nenhum fuso horário encontrado."
@@ -2179,6 +2209,7 @@ msgstr "Sem visualizações"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2241,10 +2272,6 @@ msgstr "Número"
 msgid "Occurrences"
 msgstr "Ocorrências"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Ativado"
-
 #: src/hooks/use-rule-summary.ts
 msgid "on {days}"
 msgstr "dias da semana: {days}"
@@ -2299,7 +2326,6 @@ msgid "Open menu"
 msgstr "Abrir menu"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Abrir navegação"
 
@@ -2329,6 +2355,11 @@ msgstr "Nome da opção"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Opções"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Laranja"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2375,6 +2406,11 @@ msgstr "Padrão (regex)"
 msgid "People"
 msgstr "Pessoas"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Rosa"
+
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
 #: ../../../lib/web/src/features/errors/route-error.tsx
@@ -2411,7 +2447,7 @@ msgstr "Postagens e comentários"
 msgid "Preferences"
 msgstr "Preferências"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Preferências salvas"
 
@@ -2440,6 +2476,10 @@ msgstr "Privacidade"
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "Processing…"
 msgstr "Processando…"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Prompt redefinido para o padrão"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -2484,6 +2524,11 @@ msgstr "Falha na gravação. Tente novamente."
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Recording produced no audio"
 msgstr "A gravação não produziu áudio"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Vermelho"
 
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
@@ -2530,6 +2575,7 @@ msgstr "Lembrete"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/components/layout/calendars-layout.tsx
@@ -2537,14 +2583,7 @@ msgstr "Lembrete"
 msgid "Remove"
 msgstr "Remover"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Remover filtro {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2587,6 +2626,10 @@ msgstr "Remover item"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Remove link"
 msgstr "Remover link"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Remover membro"
 
 #: src/features/calendar/editor.tsx
 msgid "Remove reminder"
@@ -2641,10 +2684,11 @@ msgstr "Substituir o endereço do calendário?"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Responder"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Responder a {0}"
@@ -2709,12 +2753,9 @@ msgid "RSS access revoked"
 msgstr "Acesso RSS revogado"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "Feed RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "URL RSS copiada para a área de transferência"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2729,7 +2770,7 @@ msgstr "Sábado"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2749,19 +2790,17 @@ msgstr "Salve esta senha agora. Ela não poderá ser exibida novamente."
 msgid "Saving colour..."
 msgstr "Salvando cor..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Salvando..."
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/components/toolbar.tsx
 msgid "Search"
@@ -2905,7 +2944,7 @@ msgstr "Compartilhar"
 msgid "Show classes"
 msgstr "Mostrar classes"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Mostrar os eventos no próprio fuso horário"
 
@@ -2921,7 +2960,7 @@ msgstr "Mostrar no mapa"
 msgid "Show this help"
 msgstr "Mostrar esta ajuda"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Mostrar os números das semanas"
 
@@ -2950,6 +2989,11 @@ msgstr "Saindo..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Apenas uma linha de texto"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Ardósia"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3060,6 +3104,11 @@ msgstr "A tag deve ter 50 caracteres ou menos"
 msgid "Tags"
 msgstr "Tags"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Verde-azulado"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 #: src/features/calendar/editor.tsx
 msgctxt "event status"
@@ -3132,6 +3181,10 @@ msgstr "A solicitação de câmera não foi respondida"
 msgid "The device will no longer be able to sync contacts or calendars."
 msgstr "O dispositivo não poderá mais sincronizar contatos nem calendários."
 
+#: src/features/calendar/settings.tsx
+msgid "The last fetch did not finish"
+msgstr "A última busca não terminou"
+
 #. placeholder {0}: failureReason(calendar.failure)
 #: src/features/calendar/settings.tsx
 msgid "The last fetch failed: {0}"
@@ -3183,6 +3236,12 @@ msgstr "Este evento foi alterado em outro lugar."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Isso exclui permanentemente o jogo e seu chat. Esta ação não pode ser desfeita."
 
+#: src/features/calendar/editor.tsx
+#: src/features/calendar/editor.tsx
+#: src/hooks/use-event-move.ts
+msgid "This series can't be moved that way. Change its repeat in the editor."
+msgstr "Não é possível mover esta série desse jeito. Altere a repetição no editor."
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Thursday"
 msgstr "Quinta-feira"
@@ -3210,13 +3269,6 @@ msgstr "Hoje"
 msgid "Toggle section"
 msgstr "Alternar seção"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Alternar barra lateral"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Alternar opções de visualização"
@@ -3224,6 +3276,10 @@ msgstr "Alternar opções de visualização"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Toggle watched filter"
 msgstr "Alternar filtro de observados"
+
+#: src/features/calendar/components/agenda.tsx
+msgid "Too many events to show them all."
+msgstr "Eventos demais para mostrar todos."
 
 #: src/features/calendar/index.tsx
 msgid "Too many events to show them all. Choose a shorter range."
@@ -3266,10 +3322,6 @@ msgstr "Terça-feira"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "Tipo"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Digite um comando ou pesquise"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3315,9 +3367,10 @@ msgstr "Estados Unidos"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3418,6 +3471,11 @@ msgstr "Visualizar e editar detalhes do item"
 msgid "View controls"
 msgstr "Visualizar controles"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Violeta"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "A gravação de voz não é compatível com este navegador"
@@ -3428,7 +3486,6 @@ msgid "Watch"
 msgstr "Observar"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Observado"
 
@@ -3454,15 +3511,20 @@ msgstr "Semana"
 msgid "Weekly"
 msgstr "Semanal"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Semanas anteriores"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Semanas exibidas"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Branco"
+
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Dias úteis"
 
@@ -3470,11 +3532,11 @@ msgstr "Dias úteis"
 msgid "Work week"
 msgstr "Semana de trabalho"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Fim do expediente"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Início do expediente"
 

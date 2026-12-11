@@ -4,11 +4,8 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { preferencesApi } from '@/api/preferences'
-import type { Preferences, PreferencesResponse } from '@/api/types/preferences'
-
-const preferenceKeys = {
-  all: () => ['preferences'] as const,
-}
+import type { Preferences } from '@/api/types/preferences'
+import { preferenceKeys, preferencesQuery } from '@/lib/queries'
 
 /** The defaults the server applies, so a view can render before the answer. */
 export const DEFAULTS: Preferences = {
@@ -24,11 +21,7 @@ export const DEFAULTS: Preferences = {
   week: { numbers: false },
 }
 
-export const usePreferencesQuery = () =>
-  useQuery<PreferencesResponse>({
-    queryKey: preferenceKeys.all(),
-    queryFn: () => preferencesApi.get(),
-  })
+export const usePreferencesQuery = () => useQuery(preferencesQuery())
 
 export const useSetPreferencesMutation = () => {
   const queryClient = useQueryClient()

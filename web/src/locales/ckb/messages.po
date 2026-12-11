@@ -44,6 +44,7 @@ msgstr "(تۆ)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[دانەنراوە]"
@@ -78,7 +79,7 @@ msgstr "{0, plural, one {# فایل گۆڕدرا} other {# فایل گۆڕدرا
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# ئەنجام} other {# ئەنجام}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -127,10 +128,6 @@ msgstr "{day}، لە {from} بۆ {to}"
 #: src/hooks/use-options.ts
 msgid "{days, plural, one {# day before} other {# days before}}"
 msgstr "{days, plural, one {# ڕۆژ پێشتر} other {# ڕۆژ پێشتر}}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "ناوی {entityLabel}"
 
 #: src/hooks/use-rule-summary.ts
 msgid "{first}, {second}"
@@ -358,13 +355,9 @@ msgstr "هەموو ڕۆژ"
 msgid "All events"
 msgstr "هەموو ڕووداوەکان"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "ڕووداوەکانی هەموو ڕۆژ"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "ڕێگە بدە بە هەموان بۆ گەڕان بەدوای {entityLabel}"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Allow calendar access"
@@ -373,6 +366,11 @@ msgstr "ڕێگەدان بە دەستڕاگەیشتنی ڕۆژژمێر"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "ڕێگە بدە بە ڕیزکردن بەپێی"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "کارەبایی"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -518,10 +516,18 @@ msgstr "بانەر نوێکرایەوە"
 msgid "Binary file not shown"
 msgstr "فایلی دووانەیی پیشان نەدراوە"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "ڕەش"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "بلۆککردنی {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "بلۆککردنی ئەندام"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -539,6 +545,11 @@ msgstr "ڕێگەنەدرا بە چوون بۆ بەستەری نامتمانە"
 msgid "Blocks"
 msgstr "بلۆکەکان"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "شین"
+
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
 msgstr "تەختە"
@@ -555,10 +566,6 @@ msgstr "ڕەنگی سنوور"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "ئاگادارکردنەوەی وێبگەڕ"
-
-#: src/components/layout/calendars-layout.tsx
-msgid "calendar"
-msgstr "ڕۆژژمێر"
 
 #: src/features/calendar/editor.tsx
 msgid "Calendar"
@@ -660,7 +667,7 @@ msgstr "کامێرا بەردەست نییە"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -746,9 +753,15 @@ msgstr "کاتێک هەڵبژێرە"
 msgid "Choose language"
 msgstr "زمان هەڵبژێرە"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "پۆل"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -756,10 +769,6 @@ msgstr "زمان هەڵبژێرە"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "پاککردنەوە"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "پاککردنەوەی هەموو"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -779,13 +788,9 @@ msgstr "داخستن"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "داخستنی ڕێدۆزی"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "داخستنی پانێل"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -910,10 +915,6 @@ msgstr "ناوەڕۆک نەدۆزرایەوە."
 msgid "Content not modified"
 msgstr "ناوەڕۆک گۆڕانکاری تێدا نەکراوە"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "زانیاری و وردەکاری چوارچێوە."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "بەردەوامبوون"
@@ -999,10 +1000,7 @@ msgstr "نەتوانرا بەو هەژمارە پشتڕاست بکرێتەوە. 
 msgid "Create"
 msgstr "دروستکردن"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "دروستکردنی {entityLabel}"
-
+#: src/components/layout/calendars-layout.tsx
 #: src/components/layout/calendars-layout.tsx
 #: src/components/layout/calendars-layout.tsx
 msgid "Create calendar"
@@ -1031,15 +1029,16 @@ msgstr "{field} دروستکرا"
 msgid "Creating calendar..."
 msgstr "دروستکردنی ڕۆژژمێر..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "شوێنی ئێستا"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: src/features/calendar/editor.tsx
 msgid "Custom"
 msgstr "تایبەت"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "شینی ئاسمانی"
 
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/editor.tsx
@@ -1074,15 +1073,15 @@ msgstr "بنەڕەت"
 msgid "Default AI account"
 msgstr "هەژماری بنەڕەتی AI"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "ڕۆژژمێری بنەڕەت"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "ماوەی بنەڕەتی ڕووداو"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "بیرخەرەوەی بنەڕەت"
 
@@ -1199,10 +1198,6 @@ msgstr "داکەوتوو"
 msgid "Description"
 msgstr "وەسف"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "پانێلی وردەکاری"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1271,6 +1266,10 @@ msgstr "داگرتن"
 msgid "Download failed"
 msgstr "داگرتن سەرکەوتوو نەبوو"
 
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "دووبارەکراوە لەلایەن"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
@@ -1298,6 +1297,7 @@ msgid "Edit caption"
 msgstr "دەستکاریکردنی ژێرنووس"
 
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "دەستکاری ڕووداو"
 
@@ -1461,6 +1461,10 @@ msgstr "کۆپیکردنی ڕووداوەکە سەرکەوتوو نەبوو"
 msgid "Failed to create calendar"
 msgstr "دروستکردنی ڕۆژژمێر سەرکەوتوو نەبوو"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "دروستکردنی بڕگە سەرکەوتوو نەبوو"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1550,7 +1554,7 @@ msgstr "بارکردنی Promptـەکان سەرکەوتوو نەبوو"
 msgid "Failed to load video"
 msgstr "ڤیدیۆکە بار نەکرا"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "بارکردنی پەسەندییەکانت سەرکەوتوو نەبوو"
 
@@ -1596,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "ڕەتکردنەوەی ناونیشانی ڕۆژژمێر سەرکەوتوو نەبوو"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "پاشەکەوتکردن سەرکەوتوو نەبوو"
 
@@ -1657,7 +1661,7 @@ msgstr "فایلەکان"
 msgid "Finish moving your account"
 msgstr "گواستنەوەی هەژمارەکەت تەواو بکە"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "لە سەرەتادا"
@@ -1707,6 +1711,11 @@ msgstr "هەژمارەکانی Google لەم ڕاژەکارەدا چالاک ن�
 msgid "Google Calendar"
 msgstr "ڕۆژژمێری Google"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "سەوز"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "گرووپ"
@@ -1719,6 +1728,10 @@ msgstr "گرووپکردن بەپێی"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Group: {0}"
 msgstr "گروپ: {0}"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "کۆدی هێکس"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
@@ -1740,6 +1753,8 @@ msgid "iCalendar file"
 msgstr "فایلی iCalendar"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ناسنامە"
 
@@ -1814,7 +1829,7 @@ msgstr "کورتە کلیلەکان"
 msgid "Large"
 msgstr "گەورە"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "لە کۆتاییدا"
@@ -1831,6 +1846,10 @@ msgstr "دواین جار بەکار هاتووە {0}"
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Layout"
 msgstr "ڕێکخستن"
+
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "تەنها پیت، ژمارە، هێڵی ناوەڕاست و هێڵی ژێرەوە"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
@@ -1850,6 +1869,8 @@ msgid "Linked"
 msgstr "بەستراوە"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "بەستەرەکان"
@@ -1935,6 +1956,7 @@ msgid "Members"
 msgstr "ئەندامەکان"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "مێنیو"
 
@@ -1976,6 +1998,11 @@ msgstr "مانگ"
 msgid "Monthly"
 msgstr "مانگانە"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "کارە زیاترەکان"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "بژاردەی زیاتر"
@@ -1983,6 +2010,11 @@ msgstr "بژاردەی زیاتر"
 #: src/features/calendar/index.tsx
 msgid "Move this event"
 msgstr "گواستنەوەی ئەم ڕووداوە"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "گواستنەوە بۆ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2004,6 +2036,7 @@ msgstr "چەند هەفتە"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
@@ -2060,6 +2093,7 @@ msgstr "ناونیشانی نوێی ڕۆژژمێر کۆپی کرا بۆ کلیپ
 
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "ڕووداوی نوێ"
 
@@ -2151,10 +2185,6 @@ msgstr "هیچ شوێنێک نەدۆزرایەوە"
 msgid "No results found"
 msgstr "هیچ ئەنجامێک نەدۆزرایەوە"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "هیچ ئەنجامێک نەدۆزرایەوە."
-
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
 msgstr "هیچ کاتزۆنێک نەدۆزرایەوە."
@@ -2179,6 +2209,7 @@ msgstr "هیچ بینینێک نییە"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2241,10 +2272,6 @@ msgstr "ژمارە"
 msgid "Occurrences"
 msgstr "ژمارەی دووبارەبوونەوە"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "کارا"
-
 #: src/hooks/use-rule-summary.ts
 msgid "on {days}"
 msgstr "لە ڕۆژانی {days}"
@@ -2299,7 +2326,6 @@ msgid "Open menu"
 msgstr "کردنەوەی لیست"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "کردنەوەی ڕێدۆزی"
 
@@ -2329,6 +2355,11 @@ msgstr "ناوی هەڵبژاردە"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "هەڵبژاردەکان"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "پرتەقاڵی"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2375,6 +2406,11 @@ msgstr "نموونە (regex)"
 msgid "People"
 msgstr "خەڵک"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "پەمەیی"
+
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
 #: ../../../lib/web/src/features/errors/route-error.tsx
@@ -2411,7 +2447,7 @@ msgstr "پۆستەکان و بۆچوونەکان"
 msgid "Preferences"
 msgstr "پەسەندییەکان"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "پەسەندییەکان پاشەکەوتکران"
 
@@ -2440,6 +2476,10 @@ msgstr "تایبەتمەندی"
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "Processing…"
 msgstr "پرۆسەکردن…"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "پرۆمپت گەڕێندرایەوە بۆ بنەڕەت"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -2484,6 +2524,11 @@ msgstr "تۆمارکردن سەرکەوتوو نەبوو. تکایە دووبا�
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Recording produced no audio"
 msgstr "تۆمارەکە هیچ دەنگێکی تێدا نییە"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "سوور"
 
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
@@ -2530,6 +2575,7 @@ msgstr "بیرخەرەوە"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/components/layout/calendars-layout.tsx
@@ -2537,14 +2583,7 @@ msgstr "بیرخەرەوە"
 msgid "Remove"
 msgstr "لابردن"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "لابردنی فیلتەری {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2587,6 +2626,10 @@ msgstr "لابردنی بڕگە"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Remove link"
 msgstr "بەستەر بسڕەوە"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "لابردنی ئەندام"
 
 #: src/features/calendar/editor.tsx
 msgid "Remove reminder"
@@ -2641,10 +2684,11 @@ msgstr "ناونیشانی ڕۆژژمێر بگۆڕدرێت؟"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "وەڵام"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "وەڵامدانەوەی {0}"
@@ -2709,12 +2753,9 @@ msgid "RSS access revoked"
 msgstr "دەستپێگەیشتنی RSS ڕەتکرایەوە"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "فیدی RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "URLی RSS لەبەر کرایەوە بۆ کلیپ بۆرد"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2729,7 +2770,7 @@ msgstr "شەممە"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2749,19 +2790,17 @@ msgstr "ئەم وشەی نهێنییە ئێستا پاشەکەوت بکە. دو�
 msgid "Saving colour..."
 msgstr "پاشەکەوتکردنی ڕەنگ..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "پاشەکەوتکردن..."
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/components/toolbar.tsx
 msgid "Search"
@@ -2905,7 +2944,7 @@ msgstr "هاوبەش بکە"
 msgid "Show classes"
 msgstr "پۆلەکان پیشانبدە"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "ڕووداوەکان لە ناوچەی کاتی خۆیاندا پیشان بدە"
 
@@ -2921,7 +2960,7 @@ msgstr "لەسەر نەخشە پیشان بدە"
 msgid "Show this help"
 msgstr "ئەم یارمەتییە پیشانبدە"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "ژمارەی هەفتەکان پیشان بدە"
 
@@ -2950,6 +2989,11 @@ msgstr "چوونە دەرەوە..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "تەنها یەک ڕیز دەق"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "خۆڵەمێشی شین"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3060,6 +3104,11 @@ msgstr "تاگ دەبێت ٥٠ پیت یان کەمتر بێت"
 msgid "Tags"
 msgstr "تاگەکان"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "سەوزی شین"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 #: src/features/calendar/editor.tsx
 msgctxt "event status"
@@ -3132,6 +3181,10 @@ msgstr "داواکاری کامێرا وەڵام نەدرایەوە"
 msgid "The device will no longer be able to sync contacts or calendars."
 msgstr "ئامێرەکە چیتر ناتوانێت پەیوەندییەکان یان ڕۆژژمێرەکان هاوکات بکات."
 
+#: src/features/calendar/settings.tsx
+msgid "The last fetch did not finish"
+msgstr "دوایین هێنان تەواو نەبوو"
+
 #. placeholder {0}: failureReason(calendar.failure)
 #: src/features/calendar/settings.tsx
 msgid "The last fetch failed: {0}"
@@ -3183,6 +3236,12 @@ msgstr "ئەم ڕووداوە لە شوێنێکی تردا گۆڕدراوە."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "ئەمە یارییەکە و چاتەکەی بە یەکجاری دەسڕێتەوە. ئەم کردارە ناتوانرێت پووچ بکرێتەوە."
 
+#: src/features/calendar/editor.tsx
+#: src/features/calendar/editor.tsx
+#: src/hooks/use-event-move.ts
+msgid "This series can't be moved that way. Change its repeat in the editor."
+msgstr "ئەم زنجیرەیە ناتوانرێت بەو شێوەیە بگوازرێتەوە. دووبارەکردنەوەکەی لە دەستکاریکەردا بگۆڕە."
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Thursday"
 msgstr "پێنجشەممە"
@@ -3210,13 +3269,6 @@ msgstr "ئەمڕۆ"
 msgid "Toggle section"
 msgstr "بەش بگۆڕە"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "گۆڕینی بەشی لاتەنیشت"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "گۆڕینی بژاردەکانی پیشاندان"
@@ -3224,6 +3276,10 @@ msgstr "گۆڕینی بژاردەکانی پیشاندان"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Toggle watched filter"
 msgstr "گۆڕینی پاڵێوی چاودێریکراو"
+
+#: src/features/calendar/components/agenda.tsx
+msgid "Too many events to show them all."
+msgstr "ڕووداوەکان زۆرن بۆ پیشاندانی هەمووی."
 
 #: src/features/calendar/index.tsx
 msgid "Too many events to show them all. Choose a shorter range."
@@ -3266,10 +3322,6 @@ msgstr "سێشەممە"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "جۆر"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "فەرمانێک یان گەڕان بنووسە"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3315,9 +3367,10 @@ msgstr "ویلایەتە یەکگرتووەکان"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3418,6 +3471,11 @@ msgstr "وردەکارییەکانی بابەت ببینە و دەستکاری �
 msgid "View controls"
 msgstr "کۆنترۆڵەکانی بینین"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "وەنەوشەیی"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "تۆمارکردنی دەنگ لەم وێبگەڕەدا پشتگیری ناکرێت"
@@ -3428,7 +3486,6 @@ msgid "Watch"
 msgstr "چاودێری"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "چاودێریکراو"
 
@@ -3454,15 +3511,20 @@ msgstr "هەفتە"
 msgid "Weekly"
 msgstr "هەفتانە"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "هەفتەکانی پێشوو"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "هەفتە پیشاندراوەکان"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "سپی"
+
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "ڕۆژانی کار"
 
@@ -3470,11 +3532,11 @@ msgstr "ڕۆژانی کار"
 msgid "Work week"
 msgstr "هەفتەی کار"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "کۆتایی کاتژمێرەکانی کار"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "دەستپێکی کاتژمێرەکانی کار"
 

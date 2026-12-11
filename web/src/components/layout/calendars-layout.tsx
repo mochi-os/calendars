@@ -53,7 +53,7 @@ import { ImportDialog } from '@/features/calendar/dialogs/import-dialog'
 import { PreferencesDialog } from '@/features/calendar/dialogs/preferences-dialog'
 import { RenameDialog } from '@/features/calendar/dialogs/rename-dialog'
 import { SubscribeDialog } from '@/features/calendar/dialogs/subscribe-dialog'
-import { EventEditor } from '@/features/calendar/editor'
+import { EventEditor } from '@/features/calendar/event-editor'
 
 // Suppress the one-shot grant result on React StrictMode's double mount.
 // Module scope, not the query itself: inside the shell's sandboxed iframe the
@@ -399,6 +399,7 @@ export function CalendarsLayout() {
               {/* On the day the list has scrolled to, as its title is. */}
               <MiniMonth
                 selected={listed ?? date}
+                chosen={listed ?? date}
                 today={today}
                 weekNumbers={preferences.week.numbers}
                 onSelect={setDate}
@@ -414,7 +415,7 @@ export function CalendarsLayout() {
         hideTrigger
         icon={CalendarDays}
         title={t`Create calendar`}
-        entityLabel={t`calendar`}
+        submitLabel={t`Create calendar`}
         maximum={100}
         showDescription={false}
         showColour

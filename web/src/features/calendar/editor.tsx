@@ -3,6 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import {
+  type KeyboardEvent,
   type ReactNode,
   useCallback,
   useEffect,
@@ -23,7 +24,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  SidePanel,
   SidePanelBody,
   SidePanelFooter,
   SidePanelHeader,
@@ -40,6 +40,7 @@ import {
   cn,
   GeneralError,
   getErrorMessage,
+  isComposing,
   toast,
   useFormat,
   useLeaveGuard,
@@ -60,6 +61,7 @@ import {
 } from 'lucide-react'
 import type { Component, Event } from '@/api/types/events'
 import {
+  componentDraft,
   copyDraft,
   formCopy,
   draftComponent,
@@ -70,11 +72,14 @@ import {
   emptyRepeat,
   masterComponent,
   nextReminder,
-  occurrenceStart,
   openedDraft,
   savedComponents,
+  savedDraft,
   savedSplit,
+  savedStart,
   underneath,
+  Unmovable,
+  zonedDraft,
   type EventDraft,
   type Frequency,
   type Repeat,
@@ -103,6 +108,25 @@ const WEEKDAY_ANCHOR = '2024-01-07'
 const PAUSE = 1000
 
 /**
+ * `draft`, the form now, with each field still as it was in `sent`, the form
+ * a save wrote, as `next` has it: a field typed into while the save was made
+ * keeps what was typed.
+ */
+function kept(
+  draft: EventDraft,
+  sent: EventDraft,
+  next: EventDraft
+): EventDraft {
+  const out: Record<string, unknown> = { ...draft }
+  for (const key of Object.keys({ ...sent, ...next }) as (keyof EventDraft)[]) {
+    if (draft[key] !== sent[key]) continue
+    if (next[key] === undefined) delete out[key]
+    else out[key] = next[key]
+  }
+  return out as unknown as EventDraft
+}
+
+/**
  * Whether a repeat needs the custom panel to show all of it: an interval,
  * weekdays or an end, which the plain choices would hide. A copy opens on
  * the same test as an edit, so its series reads as it will save.
@@ -115,7 +139,15 @@ function customised(repeat: Repeat): boolean {
   )
 }
 
-export function EventEditor() {
+// What the event panel holds: its header, fields and Create, and the
+// questions they ask. The panel itself belongs to EventEditor, which shows it
+// at once while this loads, so the panel does not open a second time.
+export function EditorContent({
+  setRequestClose,
+}: {
+  /** Hands the panel what its X, Escape and a click outside do. */
+  setRequestClose: (requestClose: (() => void) | null) => void
+}) {
   const { t } = useLingui()
   const format = useFormat()
   const {
@@ -133,18 +165,14 @@ export function EventEditor() {
   const event = data?.event
 
   // The occurrence open, as its series names it: an override's is the one it
-  // replaces, read from the event where the listing did not name it.
+  // replaces.
   const occurrence =
-    editing?.mode !== 'edit'
-      ? 0
-      : (editing.occurrence ??
-        (event && event.id === editing.event
-          ? occurrenceStart(
-              event.components,
-              { start: editing.start, exception: true },
-              format.timezone
-            )
-          : editing.start))
+    editing?.mode !== 'edit' ? 0 : (editing.occurrence ?? editing.start)
+  // The reading the listing gives the occurrence where its zone skips the
+  // one its start reads (Instance.reading), which it opens and is measured
+  // from, or an all-day one's date (Instance.date), which names it; the
+  // series is read for it without one.
+  const given = editing?.mode === 'edit' ? editing.reading : undefined
 
   const [draft, setDraft] = useState<EventDraft | null>(null)
   const [custom, setCustom] = useState(false)
@@ -250,7 +278,8 @@ export function EventEditor() {
       occurrence,
       event.calendar,
       format.timezone,
-      event.recurring
+      event.recurring,
+      given
     )
     if (!opened) return
     // An all-day event holds beneath it the times turning all-day off gives:
@@ -263,7 +292,7 @@ export function EventEditor() {
     setUntitled(false)
     setDraft(read)
     setCustom(customised(read.repeat))
-  }, [editing, event, occurrence, format.timezone, timed, dirty])
+  }, [editing, event, occurrence, given, format.timezone, timed, dirty])
 
   const close = () => setEditing(null)
 
@@ -281,13 +310,21 @@ export function EventEditor() {
     ? draftInstants(draft).finish >= draftInstants(draft).start
     : true
 
-  const write = async (scope: Scope): Promise<boolean> => {
+  // Whether the save was made, or refused as a move the series' rule cannot
+  // carry.
+  const write = async (scope: Scope): Promise<boolean | 'refused'> => {
     const current = latest.current
     const event = stored.current
     if (!current || !event || editing?.mode !== 'edit') return false
     const start = occurrence
-    const moved = draftInstants(current).start
     try {
+      // The form as "All events" leaves the occurrence it is open on, which
+      // the write may put elsewhere than the form did (savedDraft).
+      const saved =
+        event.recurring && scope === 'all'
+          ? savedDraft(event.components, current, start, format.timezone, given)
+          : current
+      const moved = savedStart(saved, event.recurring ? scope : 'all')
       const master = masterComponent(event.components)
       // This occurrence and the ones after it become a series of their own,
       // starting where this one now falls. The first occurrence has nothing
@@ -297,7 +334,8 @@ export function EventEditor() {
           event.components,
           current,
           start,
-          format.timezone
+          format.timezone,
+          given
         )
         if (split) {
           const result = await splitMutation.mutateAsync({
@@ -324,7 +362,8 @@ export function EventEditor() {
           start,
           current,
           current.calendar,
-          format.timezone
+          format.timezone,
+          given
         )
         reveal(current.calendar)
         follow(created.id, moved)
@@ -336,7 +375,8 @@ export function EventEditor() {
             current,
             scope,
             start,
-            format.timezone
+            format.timezone,
+            given
           )
         : [draftComponent(current, master ?? undefined)]
       const result = await updateMutation.mutateAsync({
@@ -347,6 +387,27 @@ export function EventEditor() {
       })
       stored.current = result.event
       base.current = JSON.stringify(current)
+      // The form goes on as reading the event again would give it: with the
+      // rule "All events" wrote, which moves its weekdays with its start, at
+      // the occurrence where the written series has it, or as the one event
+      // a series made not to repeat becomes. A field changed meanwhile keeps
+      // what was typed.
+      const head = masterComponent(components)
+      if (event.recurring && scope === 'all' && head) {
+        const repeat = componentDraft(
+          head,
+          current.calendar,
+          format.timezone
+        ).repeat
+        const changed = current.repeat.rule
+          ? repeat.rule !== current.repeat.rule
+          : repeat.weekdays.join() !== current.repeat.weekdays.join()
+        const next = changed ? { ...saved, repeat } : saved
+        if (next !== current) {
+          base.current = JSON.stringify(next)
+          setDraft((draft) => draft && kept(draft, current, next))
+        }
+      }
       reveal(current.calendar)
       if (moved !== editing.start) {
         follow(
@@ -357,6 +418,14 @@ export function EventEditor() {
       }
       return true
     } catch (error) {
+      // A move the series' rule cannot carry writes nothing; the form stays
+      // open with it, for its repeat to be changed, or the move discarded.
+      if (error instanceof Unmovable) {
+        toast.error(
+          t`This series can't be moved that way. Change its repeat in the editor.`
+        )
+        return 'refused'
+      }
       if ((error as { status?: number })?.status === 412) {
         refused.current = true
         toast.error(t`This event changed somewhere else.`, {
@@ -412,7 +481,7 @@ export function EventEditor() {
     }
     const run = write('all')
       .then((ok) => {
-        if (ok && closing) close()
+        if (ok === true && closing) close()
       })
       .finally(() => {
         running.current = null
@@ -484,18 +553,31 @@ export function EventEditor() {
       occurrence,
       current.calendar,
       format.timezone,
-      scope
+      scope,
+      given
     )
-    const copied = dirty()
-      ? formCopy(
-          current,
-          event.components,
-          occurrence,
-          format.timezone,
-          scope,
-          event.recurring
-        )
-      : plain
+    let copied: EventDraft | null
+    try {
+      copied = dirty()
+        ? formCopy(
+            current,
+            event.components,
+            occurrence,
+            format.timezone,
+            scope,
+            event.recurring,
+            given
+          )
+        : plain
+    } catch (error) {
+      // A copy of the series moved where its rule cannot carry it is not
+      // made, as a save of it is not.
+      if (!(error instanceof Unmovable)) throw error
+      toast.error(
+        t`This series can't be moved that way. Change its repeat in the editor.`
+      )
+      return
+    }
     if (!copied) return
     setEditing({
       mode: 'create',
@@ -536,6 +618,12 @@ export function EventEditor() {
     }
     void save(true)
   }
+  const requestCloseRef = useRef(requestClose)
+  requestCloseRef.current = requestClose
+  useEffect(() => {
+    setRequestClose(() => requestCloseRef.current())
+    return () => setRequestClose(null)
+  }, [setRequestClose])
 
   // The shell's back, forward and cross-app links take the page, and the
   // panel with it, without closing it first, so while it holds something
@@ -577,6 +665,7 @@ export function EventEditor() {
             if (editing?.mode === 'create') void create()
             else void save()
           }}
+          creating={editing?.mode === 'create'}
           setDraft={changeDraft}
           custom={custom}
           setCustom={setCustom}
@@ -644,40 +733,24 @@ export function EventEditor() {
 
   return (
     <>
-      <SidePanel
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) requestClose()
-        }}
-        size='xl'
-        dismissOnOutsideClick
-        onOpenAutoFocus={(focus) => {
-          // A new event starts at its title; an open one takes no focus, so
-          // a phone's keyboard does not cover it.
-          focus.preventDefault()
-          if (editing?.mode === 'create')
-            document.getElementById('event-title')?.focus()
-        }}
-      >
-        <SidePanelHeader actions={actions}>
-          <SidePanelTitle>{title}</SidePanelTitle>
-        </SidePanelHeader>
-        <SidePanelBody>{body}</SidePanelBody>
-        {editing?.mode === 'create' && (
-          <SidePanelFooter>
-            <div className='flex justify-end'>
-              <Button
-                onClick={() => void create()}
-                loading={pending}
-                disabled={!draft}
-                icon={<Plus className='size-4' />}
-              >
-                <Trans>Create</Trans>
-              </Button>
-            </div>
-          </SidePanelFooter>
-        )}
-      </SidePanel>
+      <SidePanelHeader actions={actions}>
+        <SidePanelTitle>{title}</SidePanelTitle>
+      </SidePanelHeader>
+      <SidePanelBody>{body}</SidePanelBody>
+      {editing?.mode === 'create' && (
+        <SidePanelFooter>
+          <div className='flex justify-end'>
+            <Button
+              onClick={() => void create()}
+              loading={pending}
+              disabled={!draft}
+              icon={<Plus className='size-4' />}
+            >
+              <Trans>Create</Trans>
+            </Button>
+          </div>
+        </SidePanelFooter>
+      )}
 
       <ScopeDialog
         open={asking === 'save' || asking === 'close'}
@@ -689,8 +762,10 @@ export function EventEditor() {
         onChoose={(scope) => {
           const closing = asking === 'close'
           setAsking(null)
+          // A move refused on the way out leaves the choice to discard it.
           void write(scope).then((ok) => {
-            if (ok && closing) close()
+            if (ok === true && closing) close()
+            if (ok === 'refused' && closing) setDiscarding(true)
           })
         }}
       />
@@ -731,6 +806,7 @@ export function EventEditor() {
       <DeleteEventDialog
         event={confirming && editing?.mode === 'edit' ? editing.event : null}
         start={occurrence}
+        given={given}
         onClose={() => setConfirming(false)}
         onDeleted={close}
       />
@@ -747,6 +823,7 @@ function EditorFields({
   ordered,
   untitled,
   onSave,
+  creating,
 }: {
   draft: EventDraft
   setDraft: React.Dispatch<React.SetStateAction<EventDraft | null>>
@@ -759,6 +836,8 @@ function EditorFields({
   untitled: boolean
   /** Enter in the title: the Save button's own path, asks and all. */
   onSave: () => void
+  /** A new event, which starts at its title. */
+  creating: boolean
 }) {
   const { t } = useLingui()
   const format = useFormat()
@@ -799,9 +878,12 @@ function EditorFields({
 
   return (
     // From small screens up, each label sits in a column beside its field;
-    // the calendar, title, description, location and URL run the full width
+    // the calendar, title, location, URL and description run the full width
     // with their label inside.
-    <div className='space-y-4 px-1 sm:grid sm:grid-cols-[max-content_minmax(0,1fr)] sm:items-start sm:space-y-0 sm:gap-x-4 sm:gap-y-3'>
+    <div
+      className='space-y-4 px-1 sm:grid sm:grid-cols-[max-content_minmax(0,1fr)] sm:items-start sm:space-y-0 sm:gap-x-4 sm:gap-y-3'
+      onKeyDown={tabbing}
+    >
       <div className='sm:col-span-2'>
         <Select
           value={draft.calendar}
@@ -833,7 +915,9 @@ function EditorFields({
           aria-label={titled}
           placeholder={titled}
           value={draft.title}
-          autoFocus
+          // A new event starts at its title; an open one does not, so a
+          // phone's keyboard does not come up over what was opened to read.
+          autoFocus={creating}
           aria-invalid={untitled || undefined}
           onChange={(input) =>
             edit((current) => ({ ...current, title: input.target.value }))
@@ -841,7 +925,7 @@ function EditorFields({
           // Only the title: the pickers and selects below take Enter for
           // themselves. A key that ends an IME composition is not a save.
           onKeyDown={(key) => {
-            if (key.key === 'Enter' && !key.nativeEvent.isComposing) {
+            if (key.key === 'Enter' && !isComposing(key)) {
               key.preventDefault()
               onSave()
             }
@@ -852,24 +936,6 @@ function EditorFields({
             {t`Title is required`}
           </p>
         )}
-      </div>
-
-      <div className='sm:col-span-2'>
-        {/* Two lines to start, growing with what is typed. */}
-        <Textarea
-          id='event-description'
-          aria-label={described}
-          placeholder={described}
-          rows={2}
-          className='min-h-0'
-          value={draft.description}
-          onChange={(input) =>
-            edit((current) => ({
-              ...current,
-              description: input.target.value,
-            }))
-          }
-        />
       </div>
 
       <div className='flex items-center gap-1 sm:col-span-2'>
@@ -898,6 +964,24 @@ function EditorFields({
           value={draft.url ?? ''}
           onChange={(input) =>
             edit((current) => ({ ...current, url: input.target.value }))
+          }
+        />
+      </div>
+
+      <div className='sm:col-span-2'>
+        {/* Two lines to start, growing with what is typed. */}
+        <Textarea
+          id='event-description'
+          aria-label={described}
+          placeholder={described}
+          rows={2}
+          className='min-h-0'
+          value={draft.description}
+          onChange={(input) =>
+            edit((current) => ({
+              ...current,
+              description: input.target.value,
+            }))
           }
         />
       </div>
@@ -936,20 +1020,26 @@ function EditorFields({
         icon={<CalendarClock className='size-4' />}
         label={<Trans>Start</Trans>}
       >
+        {/* Tab takes both dates, then both times, then both zones
+            (data-order, tabbing), where the rows show each end's three. */}
         <div className='@container flex flex-wrap gap-2'>
-          <DatePicker
-            id='event-start'
-            className='min-w-36 flex-1'
-            value={draft.start}
-            onChange={(day) => moveStart(day || draft.start, draft.startTime)}
-          />
-          {!draft.allday && (
-            <TimePicker
-              className={TIMED}
-              aria-label={t`Start time`}
-              value={draft.startTime}
-              onChange={(minutes) => moveStart(draft.start, minutes)}
+          <Ordered place={1}>
+            <DatePicker
+              id='event-start'
+              className='min-w-36 flex-1'
+              value={draft.start}
+              onChange={(day) => moveStart(day || draft.start, draft.startTime)}
             />
+          </Ordered>
+          {!draft.allday && (
+            <Ordered place={3}>
+              <TimePicker
+                className={TIMED}
+                aria-label={t`Start time`}
+                value={draft.startTime}
+                onChange={(minutes) => moveStart(draft.start, minutes)}
+              />
+            </Ordered>
           )}
           {/* Each end's zone sits beside its time, the same width in both
               rows so the two line up. An all-day event has no time, and
@@ -957,21 +1047,22 @@ function EditorFields({
           {draft.allday ? (
             <Timeless />
           ) : (
-            <TimezoneSelect
-              compact
-              auto={false}
-              className={ZONED}
-              label={t`Start time zone`}
-              value={draft.zone.start}
-              onChange={(zone) =>
-                edit((current) =>
-                  endAfterStart({
-                    ...current,
-                    zone: startZone(current.zone, zone),
-                  })
-                )
-              }
-            />
+            <Ordered place={5}>
+              <TimezoneSelect
+                compact
+                auto={false}
+                className={ZONED}
+                label={t`Start time zone`}
+                value={draft.zone.start}
+                onChange={(zone) =>
+                  edit((current) =>
+                    endAfterStart(
+                      zonedDraft(current, startZone(current.zone, zone))
+                    )
+                  )
+                }
+              />
+            </Ordered>
           )}
         </div>
       </Row>
@@ -982,45 +1073,50 @@ function EditorFields({
         label={<Trans>End</Trans>}
       >
         <div className='@container flex flex-wrap gap-2'>
-          <DatePicker
-            id='event-finish'
-            className='min-w-36 flex-1'
-            value={draft.finish}
-            onChange={(day) =>
-              edit((current) => ({
-                ...current,
-                finish: day || current.finish,
-              }))
-            }
-          />
-          {!draft.allday && (
-            <TimePicker
-              className={TIMED}
-              aria-label={t`End time`}
-              value={draft.finishTime}
-              onChange={(minutes) =>
-                edit((current) => ({ ...current, finishTime: minutes }))
+          <Ordered place={2}>
+            <DatePicker
+              id='event-finish'
+              className='min-w-36 flex-1'
+              value={draft.finish}
+              onChange={(day) =>
+                edit((current) => ({
+                  ...current,
+                  finish: day || current.finish,
+                }))
               }
             />
+          </Ordered>
+          {!draft.allday && (
+            <Ordered place={4}>
+              <TimePicker
+                className={TIMED}
+                aria-label={t`End time`}
+                value={draft.finishTime}
+                onChange={(minutes) =>
+                  edit((current) => ({ ...current, finishTime: minutes }))
+                }
+              />
+            </Ordered>
           )}
           {draft.allday ? (
             <Timeless />
           ) : (
-            <TimezoneSelect
-              compact
-              auto={false}
-              className={ZONED}
-              label={t`End time zone`}
-              value={draft.zone.finish}
-              onChange={(zone) =>
-                edit((current) =>
-                  endAfterStart({
-                    ...current,
-                    zone: { ...current.zone, finish: zone },
-                  })
-                )
-              }
-            />
+            <Ordered place={6}>
+              <TimezoneSelect
+                compact
+                auto={false}
+                className={ZONED}
+                label={t`End time zone`}
+                value={draft.zone.finish}
+                onChange={(zone) =>
+                  edit((current) =>
+                    endAfterStart(
+                      zonedDraft(current, { ...current.zone, finish: zone })
+                    )
+                  )
+                }
+              />
+            </Ordered>
           )}
         </div>
         {/* Save waits for an end that follows the start; the row says why. */}
@@ -1366,6 +1462,59 @@ function Timeless() {
       />
     </>
   )
+}
+
+/**
+ * A field of the start and end, at its place in the order Tab takes them
+ * (tabbing). It adds no box of its own, so the rows lay the field out as if
+ * it were not there.
+ */
+function Ordered({ place, children }: { place: number; children: ReactNode }) {
+  return (
+    <div className='contents' data-order={place}>
+      {children}
+    </div>
+  )
+}
+
+/** What Tab stops on. */
+const STOPS = [
+  'input:not([disabled]):not([tabindex="-1"])',
+  'button:not([disabled]):not([tabindex="-1"])',
+  'select:not([disabled]):not([tabindex="-1"])',
+  'textarea:not([disabled]):not([tabindex="-1"])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ')
+
+/**
+ * Tab through the start and end as both dates, then both times, then both
+ * zones, where the rows put each end's date, time and zone side by side. A
+ * field's own stops (a picker's text and then its button) are taken as the
+ * page has them; Tab from a field's last stop goes to the next field's first,
+ * Shift-Tab from its first to the previous field's last. Tab out of the last
+ * field, or back out of the first, goes where it would have, since those are
+ * also the page's last and first of the six. The order is the key alone:
+ * what a screen reader reads, and how it lays out, stays the rows'.
+ */
+function tabbing(event: KeyboardEvent<HTMLElement>) {
+  if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey)
+    return
+  const fields = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>('[data-order]')
+  )
+    .sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order))
+    .map((field) => Array.from(field.querySelectorAll<HTMLElement>(STOPS)))
+    .filter((stops) => stops.length > 0)
+  const target = event.target as HTMLElement
+  const at = fields.findIndex((stops) => stops.includes(target))
+  if (at < 0) return
+  const stops = fields[at]
+  const index = stops.indexOf(target)
+  if (event.shiftKey ? index > 0 : index < stops.length - 1) return
+  const next = fields[at + (event.shiftKey ? -1 : 1)]
+  if (!next) return
+  event.preventDefault()
+  ;(event.shiftKey ? next[next.length - 1] : next[0]).focus()
 }
 
 /**

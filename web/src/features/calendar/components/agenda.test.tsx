@@ -22,23 +22,31 @@ const state = vi.hoisted(() => ({
   date: '2026-09-22',
   first: 0,
   failed: false,
+  truncated: false,
   retry: vi.fn(),
   pages: [] as { start: number; finish: number }[],
+  /** Whether the preferences show events in their own zones. */
+  zones: false,
+  /** Occurrences a test lists besides the usual ones. */
+  extra: [] as Instance[],
 }))
 
 beforeEach(() => {
+  state.zones = false
+  state.extra = []
   state.allday = 'first'
   state.search = ''
   state.date = '2026-09-22'
   state.first = 0
   state.failed = false
+  state.truncated = false
   state.retry.mockReset()
   state.pages = []
 })
 
 vi.mock('@/context/calendar-context', () => ({
   useCalendarContext: () => ({
-    preferences: { zones: false, allday: state.allday },
+    preferences: { zones: state.zones, allday: state.allday },
     search: state.search,
     date: state.date,
     today: '2026-09-22',
@@ -127,7 +135,9 @@ vi.mock('@/hooks/use-events', () => ({
         start: Date.UTC(2026, 8, 21, 15) / 1000,
         finish: Date.UTC(2026, 8, 22, 15) / 1000,
       },
+      ...state.extra,
     ],
+    truncated: state.truncated,
     pending: false,
     failed: state.failed,
     retry: state.retry,
@@ -405,6 +415,51 @@ describe('Agenda all-day placement', () => {
   })
 })
 
+describe('Agenda zones', () => {
+  it("reads an event written in UTC in the user's zone when events show in their own", async () => {
+    // 01:30 to 02:30 UTC on the 24th is 21:30 to 22:30 on the 23rd in New
+    // York, the user's zone: it is listed and timed there, not in UTC.
+    state.zones = true
+    state.extra = [
+      {
+        ...instance(23, 'Night call'),
+        event: 'e23b',
+        start: Date.UTC(2026, 8, 24, 1, 30) / 1000,
+        finish: Date.UTC(2026, 8, 24, 2, 30) / 1000,
+        zone: { start: 'UTC', finish: 'UTC' },
+      },
+    ]
+    const device = process.env.TZ
+    process.env.TZ = 'America/New_York'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, json: async () => null }))
+    )
+    try {
+      render(
+        <I18nProvider i18n={i18n}>
+          <LocaleProvider>
+            <Agenda onSelect={vi.fn()} />
+          </LocaleProvider>
+        </I18nProvider>
+      )
+      const text = (await screen.findByText('Night call')).closest(
+        'button'
+      )?.textContent
+      expect(text).toMatch(/(?<!\d)(21|9):30(?!\d)/)
+      expect(text).not.toMatch(/(?<!\d)0?1:30(?!\d)/)
+      const group = screen
+        .getByText('Night call')
+        .closest('ul')?.previousElementSibling
+      expect(group?.textContent).toMatch(/\b23\b/)
+    } finally {
+      if (device === undefined) delete process.env.TZ
+      else process.env.TZ = device
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
 describe('Agenda rows', () => {
   const row = (summary: string) =>
     screen.getByText(summary).closest('button') as HTMLElement
@@ -562,5 +617,19 @@ describe('Agenda states', () => {
     expect(screen.queryByText('No events')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(state.retry).toHaveBeenCalledTimes(1)
+  })
+
+  it('says a list cut short is cut short, over the events it does list', () => {
+    state.truncated = true
+    show()
+    expect(
+      screen.getByText('Too many events to show them all.')
+    ).toBeInTheDocument()
+    expect(screen.getByText('Design review')).toBeInTheDocument()
+  })
+
+  it('says nothing of a list the server answered whole', () => {
+    show()
+    expect(screen.queryByText('Too many events to show them all.')).toBeNull()
   })
 })

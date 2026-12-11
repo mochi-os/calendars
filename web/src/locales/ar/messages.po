@@ -44,6 +44,7 @@ msgstr "(أنت)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[غير محدد]"
@@ -78,7 +79,7 @@ msgstr "{0, plural, zero {لم يتغير أي ملف} one {تغير ملف وا
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, zero {لا توجد نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -127,10 +128,6 @@ msgstr "{day}، {from} إلى {to}"
 #: src/hooks/use-options.ts
 msgid "{days, plural, one {# day before} other {# days before}}"
 msgstr "{days, plural, zero {قبل # أيام} one {قبل يوم واحد} two {قبل يومين} few {قبل # أيام} many {قبل # يومًا} other {قبل # يوم}}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "اسم {entityLabel}"
 
 #: src/hooks/use-rule-summary.ts
 msgid "{first}, {second}"
@@ -358,13 +355,9 @@ msgstr "طوال اليوم"
 msgid "All events"
 msgstr "جميع الأحداث"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "أحداث طوال اليوم"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "السماح لأي شخص بالبحث عن {entityLabel}"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Allow calendar access"
@@ -373,6 +366,11 @@ msgstr "السماح بالوصول إلى التقويم"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "السماح بالترتيب حسب"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "كهرماني"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -518,10 +516,18 @@ msgstr "تم تحديث البانر"
 msgid "Binary file not shown"
 msgstr "الملف الثنائي غير معروض"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "أسود"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "حظر {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "حظر العضو"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -539,6 +545,11 @@ msgstr "تم حظر الانتقال إلى رابط غير موثوق"
 msgid "Blocks"
 msgstr "يحظر"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "أزرق"
+
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
 msgstr "اللوحة"
@@ -555,10 +566,6 @@ msgstr "لون الحدود"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "إشعارات المتصفح"
-
-#: src/components/layout/calendars-layout.tsx
-msgid "calendar"
-msgstr "تقويم"
 
 #: src/features/calendar/editor.tsx
 msgid "Calendar"
@@ -660,7 +667,7 @@ msgstr "الكاميرا غير متاحة"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -746,9 +753,15 @@ msgstr "اختر وقتًا"
 msgid "Choose language"
 msgstr "اختر اللغة"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "فئة"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -756,10 +769,6 @@ msgstr "اختر اللغة"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "مسح"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "مسح الكل"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -779,13 +788,9 @@ msgstr "إغلاق"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "إغلاق التنقل"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "إغلاق اللوحة"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -910,10 +915,6 @@ msgstr "لم يتم العثور على المحتوى."
 msgid "Content not modified"
 msgstr "لم يتم تعديل المحتوى"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "معلومات وتفاصيل سياقية."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "متابعة"
@@ -999,10 +1000,7 @@ msgstr "تعذّر التحقق باستخدام هذا الحساب. يرجى �
 msgid "Create"
 msgstr "إنشاء"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "إنشاء {entityLabel}"
-
+#: src/components/layout/calendars-layout.tsx
 #: src/components/layout/calendars-layout.tsx
 #: src/components/layout/calendars-layout.tsx
 msgid "Create calendar"
@@ -1031,15 +1029,16 @@ msgstr "تم إنشاء {field}"
 msgid "Creating calendar..."
 msgstr "جارٍ إنشاء التقويم..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "الموقع الحالي"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: src/features/calendar/editor.tsx
 msgid "Custom"
 msgstr "مخصص"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "سماوي"
 
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/editor.tsx
@@ -1074,15 +1073,15 @@ msgstr "افتراضي"
 msgid "Default AI account"
 msgstr "حساب الذكاء الاصطناعي الافتراضي"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "التقويم الافتراضي"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "مدة الحدث الافتراضية"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "التذكير الافتراضي"
 
@@ -1199,10 +1198,6 @@ msgstr "تنازلي"
 msgid "Description"
 msgstr "الوصف"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "لوحة التفاصيل"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1271,6 +1266,10 @@ msgstr "تنزيل"
 msgid "Download failed"
 msgstr "فشل التنزيل"
 
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "مكرر بواسطة"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
@@ -1298,6 +1297,7 @@ msgid "Edit caption"
 msgstr "تعديل التسمية التوضيحية"
 
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "تعديل الحدث"
 
@@ -1461,6 +1461,10 @@ msgstr "فشل نسخ الحدث"
 msgid "Failed to create calendar"
 msgstr "فشل إنشاء التقويم"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "فشل إنشاء العنصر"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1550,7 +1554,7 @@ msgstr "فشل تحميل المطالبات"
 msgid "Failed to load video"
 msgstr "تعذّر تحميل الفيديو"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "فشل تحميل تفضيلاتك"
 
@@ -1596,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "فشل إبطال عنوان التقويم"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "فشل الحفظ"
 
@@ -1657,7 +1661,7 @@ msgstr "الملفات"
 msgid "Finish moving your account"
 msgstr "أتمم نقل حسابك"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "في البداية"
@@ -1707,6 +1711,11 @@ msgstr "لم يتم تفعيل حسابات Google على هذا الخادم."
 msgid "Google Calendar"
 msgstr "تقويم Google"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "أخضر"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "مجموعة"
@@ -1719,6 +1728,10 @@ msgstr "تجميع حسب"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Group: {0}"
 msgstr "المجموعة: {0}"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "الرمز الست عشري"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
@@ -1740,6 +1753,8 @@ msgid "iCalendar file"
 msgstr "ملف iCalendar"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "المعرّف"
 
@@ -1814,7 +1829,7 @@ msgstr "اختصارات لوحة المفاتيح"
 msgid "Large"
 msgstr "كبير"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "في النهاية"
@@ -1831,6 +1846,10 @@ msgstr "آخر استخدام {0}"
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Layout"
 msgstr "التخطيط"
+
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "الأحرف والأرقام والشرطات والشرطات السفلية فقط"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
@@ -1850,6 +1869,8 @@ msgid "Linked"
 msgstr "مرتبط"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "الروابط"
@@ -1935,6 +1956,7 @@ msgid "Members"
 msgstr "الأعضاء"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "القائمة"
 
@@ -1976,6 +1998,11 @@ msgstr "شهر"
 msgid "Monthly"
 msgstr "شهريًا"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "المزيد من الإجراءات"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "خيارات أخرى"
@@ -1983,6 +2010,11 @@ msgstr "خيارات أخرى"
 #: src/features/calendar/index.tsx
 msgid "Move this event"
 msgstr "نقل هذا الحدث"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "نقل إلى"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2004,6 +2036,7 @@ msgstr "عدة أسابيع"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
@@ -2060,6 +2093,7 @@ msgstr "تم نسخ عنوان التقويم الجديد إلى الحافظة
 
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "حدث جديد"
 
@@ -2151,10 +2185,6 @@ msgstr "لم يتم العثور على أماكن"
 msgid "No results found"
 msgstr "لم يتم العثور على نتائج"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "لم يتم العثور على نتائج."
-
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
 msgstr "لم يتم العثور على منطقة زمنية."
@@ -2179,6 +2209,7 @@ msgstr "لا توجد عروض"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2241,10 +2272,6 @@ msgstr "الرقم"
 msgid "Occurrences"
 msgstr "التكرارات"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "مفعّل"
-
 #: src/hooks/use-rule-summary.ts
 msgid "on {days}"
 msgstr "أيام {days}"
@@ -2299,7 +2326,6 @@ msgid "Open menu"
 msgstr "فتح القائمة"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "فتح التنقل"
 
@@ -2329,6 +2355,11 @@ msgstr "اسم الخيار"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "خيارات"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "برتقالي"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2375,6 +2406,11 @@ msgstr "النمط (تعبير منتظم)"
 msgid "People"
 msgstr "الأشخاص"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "وردي"
+
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
 #: ../../../lib/web/src/features/errors/route-error.tsx
@@ -2411,7 +2447,7 @@ msgstr "المنشورات والتعليقات"
 msgid "Preferences"
 msgstr "التفضيلات"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "تم حفظ التفضيلات"
 
@@ -2440,6 +2476,10 @@ msgstr "الخصوصية"
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "Processing…"
 msgstr "جارٍ المعالجة…"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "تمت إعادة تعيين الموجه إلى الافتراضي"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -2484,6 +2524,11 @@ msgstr "فشل التسجيل. يرجى المحاولة مرة أخرى."
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Recording produced no audio"
 msgstr "التسجيل لا يحتوي على صوت"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "أحمر"
 
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
@@ -2530,6 +2575,7 @@ msgstr "التذكير"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/components/layout/calendars-layout.tsx
@@ -2537,14 +2583,7 @@ msgstr "التذكير"
 msgid "Remove"
 msgstr "إزالة"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "إزالة فلتر {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2587,6 +2626,10 @@ msgstr "إزالة العنصر"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Remove link"
 msgstr "إزالة الرابط"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "إزالة العضو"
 
 #: src/features/calendar/editor.tsx
 msgid "Remove reminder"
@@ -2641,10 +2684,11 @@ msgstr "استبدال عنوان التقويم؟"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "رد"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "الرد على {0}"
@@ -2709,12 +2753,9 @@ msgid "RSS access revoked"
 msgstr "تم إبطال وصول RSS"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "موجز RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "تم نسخ URL RSS إلى الحافظة"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2729,7 +2770,7 @@ msgstr "السبت"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2749,19 +2790,17 @@ msgstr "احفظ كلمة المرور هذه الآن. لا يمكن عرضها
 msgid "Saving colour..."
 msgstr "جارٍ حفظ اللون..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "جاري الحفظ..."
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/components/toolbar.tsx
 msgid "Search"
@@ -2905,7 +2944,7 @@ msgstr "مشاركة"
 msgid "Show classes"
 msgstr "عرض الفئات"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "إظهار الأحداث بمنطقتها الزمنية"
 
@@ -2921,7 +2960,7 @@ msgstr "عرض على الخريطة"
 msgid "Show this help"
 msgstr "عرض هذه المساعدة"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "إظهار أرقام الأسابيع"
 
@@ -2950,6 +2989,11 @@ msgstr "جاري تسجيل الخروج..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "سطر واحد من النص فقط"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "رمادي أردوازي"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3060,6 +3104,11 @@ msgstr "يجب ألا يزيد الوسم عن 50 حرفًا"
 msgid "Tags"
 msgstr "الوسوم"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "أزرق مخضر"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 #: src/features/calendar/editor.tsx
 msgctxt "event status"
@@ -3132,6 +3181,10 @@ msgstr "لم تتم الإجابة على طلب الكاميرا"
 msgid "The device will no longer be able to sync contacts or calendars."
 msgstr "لن يتمكن الجهاز من مزامنة جهات الاتصال أو التقويمات بعد الآن."
 
+#: src/features/calendar/settings.tsx
+msgid "The last fetch did not finish"
+msgstr "لم يكتمل آخر جلب"
+
 #. placeholder {0}: failureReason(calendar.failure)
 #: src/features/calendar/settings.tsx
 msgid "The last fetch failed: {0}"
@@ -3183,6 +3236,12 @@ msgstr "تغيّر هذا الحدث في مكان آخر."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "سيؤدي هذا إلى حذف اللعبة ومحادثتها نهائيًا. لا يمكن التراجع عن هذا الإجراء."
 
+#: src/features/calendar/editor.tsx
+#: src/features/calendar/editor.tsx
+#: src/hooks/use-event-move.ts
+msgid "This series can't be moved that way. Change its repeat in the editor."
+msgstr "لا يمكن نقل هذه السلسلة بهذه الطريقة. غيّر تكرارها في المحرر."
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Thursday"
 msgstr "الخميس"
@@ -3210,13 +3269,6 @@ msgstr "اليوم"
 msgid "Toggle section"
 msgstr "تبديل القسم"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "تبديل الشريط الجانبي"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "تبديل خيارات العرض"
@@ -3224,6 +3276,10 @@ msgstr "تبديل خيارات العرض"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Toggle watched filter"
 msgstr "تبديل مرشح المراقبة"
+
+#: src/features/calendar/components/agenda.tsx
+msgid "Too many events to show them all."
+msgstr "عدد الأحداث كبير جدًا لعرضها كلها."
 
 #: src/features/calendar/index.tsx
 msgid "Too many events to show them all. Choose a shorter range."
@@ -3266,10 +3322,6 @@ msgstr "الثلاثاء"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "النوع"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "اكتب أمرًا أو ابحث"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3315,9 +3367,10 @@ msgstr "الولايات المتحدة"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3418,6 +3471,11 @@ msgstr "عرض وتعديل تفاصيل العنصر"
 msgid "View controls"
 msgstr "عناصر تحكم العرض"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "بنفسجي"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "التسجيل الصوتي غير مدعوم في هذا المتصفح"
@@ -3428,7 +3486,6 @@ msgid "Watch"
 msgstr "متابعة"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "مراقَب"
 
@@ -3454,15 +3511,20 @@ msgstr "أسبوع"
 msgid "Weekly"
 msgstr "أسبوعيًا"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "الأسابيع السابقة"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "الأسابيع المعروضة"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "أبيض"
+
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "أيام العمل"
 
@@ -3470,11 +3532,11 @@ msgstr "أيام العمل"
 msgid "Work week"
 msgstr "أسبوع العمل"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "نهاية ساعات العمل"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "بداية ساعات العمل"
 

@@ -44,6 +44,7 @@ msgstr "(tu)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[neyî sazkirin]"
@@ -78,7 +79,7 @@ msgstr "{0, plural, one {# pel hat guhertin} other {# pel hatin guhertin}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# encam} other {# encam}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -127,10 +128,6 @@ msgstr "{day}, ji {from} heta {to}"
 #: src/hooks/use-options.ts
 msgid "{days, plural, one {# day before} other {# days before}}"
 msgstr "{days, plural, one {# roj berê} other {# roj berê}}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Navê {entityLabel}"
 
 #: src/hooks/use-rule-summary.ts
 msgid "{first}, {second}"
@@ -358,13 +355,9 @@ msgstr "Tevahiya rojê"
 msgid "All events"
 msgstr "Hemû bûyer"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "All-day events"
 msgstr "Bûyerên tevahiya rojê"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Destûrê bide her kesî ku li {entityLabel} bigere"
 
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Allow calendar access"
@@ -373,6 +366,11 @@ msgstr "Destûrê bide gihîştina salnameyê"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Destûrê bide rêzkirinê li gor"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Kehrebayî"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -518,10 +516,18 @@ msgstr "Banner hat nûkirin"
 msgid "Binary file not shown"
 msgstr "Pelê binar nayê nîşandan"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Reş"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name} asteng bike"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Endamê asteng bike"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -539,6 +545,11 @@ msgstr "Gihîştin bo girêdaneke nebawer hat astengkirin"
 msgid "Blocks"
 msgstr "Blok"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Şîn"
+
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
 msgstr "Tablo"
@@ -555,10 +566,6 @@ msgstr "Rengê sînor"
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Browser notifications"
 msgstr "Agahdariyên geroka"
-
-#: src/components/layout/calendars-layout.tsx
-msgid "calendar"
-msgstr "salname"
 
 #: src/features/calendar/editor.tsx
 msgid "Calendar"
@@ -660,7 +667,7 @@ msgstr "Kamera tune ye"
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
 #: src/features/calendar/dialogs/import-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 msgid "Cancel"
@@ -746,9 +753,15 @@ msgstr "Demekê hilbijêre"
 msgid "Choose language"
 msgstr "Ziman hilbijêre"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Pol"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -756,10 +769,6 @@ msgstr "Ziman hilbijêre"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "Paqij bike"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Hemûyan paqij bike"
 
 #: ../../../lib/web/src/components/search-input.tsx
 msgid "Clear search"
@@ -779,13 +788,9 @@ msgstr "Bigire"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Gerînê bigire"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Panelê bigire"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -910,10 +915,6 @@ msgstr "Naverok nehat dîtin."
 msgid "Content not modified"
 msgstr "Naverok nehat guhertin"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Agahî û hûragahiyên kontekstê."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "Berdewam bike"
@@ -999,10 +1000,7 @@ msgstr "Bi wê hesabê re piştrastkirin pêk nehat. Ji kerema xwe dîsa bicerib
 msgid "Create"
 msgstr "Çêbike"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} çêbike"
-
+#: src/components/layout/calendars-layout.tsx
 #: src/components/layout/calendars-layout.tsx
 #: src/components/layout/calendars-layout.tsx
 msgid "Create calendar"
@@ -1031,15 +1029,16 @@ msgstr "{field} hate afirandin"
 msgid "Creating calendar..."
 msgstr "Salname tê çêkirin..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Cihê niha"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: src/features/calendar/editor.tsx
 msgid "Custom"
 msgstr "Taybet"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Siyan"
 
 #: src/features/calendar/editor.tsx
 #: src/features/calendar/editor.tsx
@@ -1074,15 +1073,15 @@ msgstr "Standard"
 msgid "Default AI account"
 msgstr "Hesabê standard yê AI"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default calendar"
 msgstr "Salnameya standard"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default event length"
 msgstr "Dirêjahiya bûyerê ya standard"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Default reminder"
 msgstr "Bîranîna standard"
 
@@ -1199,10 +1198,6 @@ msgstr "Daketî"
 msgid "Description"
 msgstr "Şirove"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Panela hûragahiyan"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1271,6 +1266,10 @@ msgstr "Daxe"
 msgid "Download failed"
 msgstr "Daxistin têk çû"
 
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Hat dubarekirin ji aliyê"
+
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
@@ -1298,6 +1297,7 @@ msgid "Edit caption"
 msgstr "Binnivîsê biguherîne"
 
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "Edit event"
 msgstr "Bûyerê sererast bike"
 
@@ -1461,6 +1461,10 @@ msgstr "Kopîkirina bûyerê neserkeftî bû"
 msgid "Failed to create calendar"
 msgstr "Çêkirina salnameyê neserkeftî bû"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Çêkirina xalê neserkeftî bû"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1550,7 +1554,7 @@ msgstr "Barkirina promptan neserkeftî bû"
 msgid "Failed to load video"
 msgstr "Vîdyo nehat barkirin"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to load your preferences"
 msgstr "Barkirina tercîhên te neserkeftî bû"
 
@@ -1596,7 +1600,7 @@ msgid "Failed to revoke the calendar address"
 msgstr "Vekişandina navnîşana salnameyê bi ser neket"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Failed to save"
 msgstr "Tomarkirin neserkeftî bû"
 
@@ -1657,7 +1661,7 @@ msgstr "Pelan"
 msgid "Finish moving your account"
 msgstr "Veguheztina hesabê xwe biqedînin"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "First"
 msgstr "Di destpêkê de"
@@ -1707,6 +1711,11 @@ msgstr "Hesabên Google li ser vê serverê nehatine çalakkirin."
 msgid "Google Calendar"
 msgstr "Salnameya Google"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Kesk"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Group"
 msgstr "Kom"
@@ -1719,6 +1728,10 @@ msgstr "Li gorî kom bike"
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Group: {0}"
 msgstr "Kom: {0}"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Koda hex"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
@@ -1740,6 +1753,8 @@ msgid "iCalendar file"
 msgstr "Pela iCalendar"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "Nasname"
 
@@ -1814,7 +1829,7 @@ msgstr "Kurtek klavyeyê"
 msgid "Large"
 msgstr "Mezin"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgctxt "order"
 msgid "Last"
 msgstr "Di dawiyê de"
@@ -1831,6 +1846,10 @@ msgstr "Bikaranîna dawîn {0}"
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Layout"
 msgstr "Bargeh"
+
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Tenê tîp, hejmar, xêzik û binxêz"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
@@ -1850,6 +1869,8 @@ msgid "Linked"
 msgstr "Girêdayî"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Girêdan"
@@ -1935,6 +1956,7 @@ msgid "Members"
 msgstr "Endam"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Menû"
 
@@ -1976,6 +1998,11 @@ msgstr "Meh"
 msgid "Monthly"
 msgstr "Mehane"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Tevgerên zêdetir"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Vebijarkên zêdetir"
@@ -1983,6 +2010,11 @@ msgstr "Vebijarkên zêdetir"
 #: src/features/calendar/index.tsx
 msgid "Move this event"
 msgstr "Vê bûyerê veguhêze"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Bar bike bo"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2004,6 +2036,7 @@ msgstr "Çend hefte"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
 #: src/features/calendar/dialogs/subscribe-dialog.tsx
@@ -2060,6 +2093,7 @@ msgstr "Navnîşana nû ya salnameyê hate kopîkirin"
 
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/editor.tsx
+#: src/features/calendar/event-editor.tsx
 msgid "New event"
 msgstr "Bûyera nû"
 
@@ -2151,10 +2185,6 @@ msgstr "Tu cîh nehatin dîtin"
 msgid "No results found"
 msgstr "Encam nehat dîtin"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Tu encam nehatin dîtin."
-
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
 msgstr "Tu herêma demê nehat dîtin."
@@ -2179,6 +2209,7 @@ msgstr "Tu dîtin tune"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2241,10 +2272,6 @@ msgstr "Hejmar"
 msgid "Occurrences"
 msgstr "Hejmara caran"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Vekirî"
-
 #: src/hooks/use-rule-summary.ts
 msgid "on {days}"
 msgstr "rojên: {days}"
@@ -2299,7 +2326,6 @@ msgid "Open menu"
 msgstr "Menûyê veke"
 
 #: ../../../lib/web/src/components/layout/top-bar.tsx
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Navîgasyonê veke"
 
@@ -2329,6 +2355,11 @@ msgstr "Navê vebijêrkê"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Vebijêrk"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Porteqalî"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
@@ -2375,6 +2406,11 @@ msgstr "Şablon (regex)"
 msgid "People"
 msgstr "Mirov"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Pembe"
+
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
 #: ../../../lib/web/src/features/errors/route-error.tsx
@@ -2411,7 +2447,7 @@ msgstr "Poste û şîrove"
 msgid "Preferences"
 msgstr "Tercîh"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Preferences saved"
 msgstr "Tercîh hatin tomarkirin"
 
@@ -2440,6 +2476,10 @@ msgstr "Nepenî"
 #: ../../../lib/web/src/components/ui/upload-progress.tsx
 msgid "Processing…"
 msgstr "Tê pêvajokirin…"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Daxwaz ber bi standard ve hate vegerandin"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
@@ -2484,6 +2524,11 @@ msgstr "Tomarkirin bi ser neket. Ji kerema xwe dîsa biceribîne."
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Recording produced no audio"
 msgstr "Di tomarê de deng tune"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Sor"
 
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
@@ -2530,6 +2575,7 @@ msgstr "Bîranîn"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/components/layout/calendars-layout.tsx
@@ -2537,14 +2583,7 @@ msgstr "Bîranîn"
 msgid "Remove"
 msgstr "Rake"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Fîltera {0} rake"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2587,6 +2626,10 @@ msgstr "Babetê rake"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Remove link"
 msgstr "Girêdanê rake"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Endamê rake"
 
 #: src/features/calendar/editor.tsx
 msgid "Remove reminder"
@@ -2641,10 +2684,11 @@ msgstr "Navnîşana salnameyê were guhertin?"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Bersiv"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Bersiv ji {0} re"
@@ -2709,12 +2753,9 @@ msgid "RSS access revoked"
 msgstr "Gihîştina RSS hate vekişandin"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "Feeda RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "URL ya RSS hate kopîkirin"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2729,7 +2770,7 @@ msgstr "Şemî"
 #: ../../../lib/web/src/components/ui/secret-field.tsx
 #: src/features/calendar/components/scope-dialog.tsx
 #: src/features/calendar/dialogs/colour-dialog.tsx
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 #: src/features/calendar/dialogs/rename-dialog.tsx
 #: src/features/calendar/settings.tsx
 #: src/features/calendar/settings.tsx
@@ -2749,19 +2790,17 @@ msgstr "Vê şîfreyê niha tomar bike. Careke din nayê nîşandan."
 msgid "Saving colour..."
 msgstr "Reng tê tomarkirin..."
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Saving..."
 msgstr "Tê tomarkirin..."
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 #: src/features/calendar/components/toolbar.tsx
 #: src/features/calendar/components/toolbar.tsx
 msgid "Search"
@@ -2905,7 +2944,7 @@ msgstr "Parve bike"
 msgid "Show classes"
 msgstr "Çînan nîşan bide"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show events in their own time zone"
 msgstr "Bûyeran di herêma demê ya wan de nîşan bide"
 
@@ -2921,7 +2960,7 @@ msgstr "Li ser nexşeyê nîşan bide"
 msgid "Show this help"
 msgstr "Vê alîkariyê nîşan bide"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Show week numbers"
 msgstr "Hejmarên hefteyan nîşan bide"
 
@@ -2950,6 +2989,11 @@ msgstr "Derketin tê kirin..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Tenê rêza yek a nivîsê"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Bozê şîfer"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3060,6 +3104,11 @@ msgstr "Etîket divê 50 tîp an kêmtir be"
 msgid "Tags"
 msgstr "Nîşan"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Kesk-şîn"
+
 #: ../../../lib/web/src/components/calendar/status.ts
 #: src/features/calendar/editor.tsx
 msgctxt "event status"
@@ -3132,6 +3181,10 @@ msgstr "Daxwaza kamerayê nehat bersivandin"
 msgid "The device will no longer be able to sync contacts or calendars."
 msgstr "Cîhaz êdî nikare kontakt an salnameyan hevdem bike."
 
+#: src/features/calendar/settings.tsx
+msgid "The last fetch did not finish"
+msgstr "Anîna dawî temam nebû"
+
 #. placeholder {0}: failureReason(calendar.failure)
 #: src/features/calendar/settings.tsx
 msgid "The last fetch failed: {0}"
@@ -3183,6 +3236,12 @@ msgstr "Ev bûyer li cihekî din hate guhertin."
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Ev ê lîstik û sohbeta wê bi awayekî domdar jê bibe. Ev kirin nayê vegerandin."
 
+#: src/features/calendar/editor.tsx
+#: src/features/calendar/editor.tsx
+#: src/hooks/use-event-move.ts
+msgid "This series can't be moved that way. Change its repeat in the editor."
+msgstr "Ev rêzik nikare bi vî awayî were guhestin. Dubarekirina wê di edîtorê de biguherîne."
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Thursday"
 msgstr "Pêncşem"
@@ -3210,13 +3269,6 @@ msgstr "Îro"
 msgid "Toggle section"
 msgstr "Beşê biguhêre"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Darikê alî biguhêre"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Vebijarkên dîtinê biguherîne"
@@ -3224,6 +3276,10 @@ msgstr "Vebijarkên dîtinê biguherîne"
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 msgid "Toggle watched filter"
 msgstr "Parzûna temaşekirî biguherîne"
+
+#: src/features/calendar/components/agenda.tsx
+msgid "Too many events to show them all."
+msgstr "Ji bo nîşandana hemûyan pir bûyer hene."
 
 #: src/features/calendar/index.tsx
 msgid "Too many events to show them all. Choose a shorter range."
@@ -3266,10 +3322,6 @@ msgstr "Sêşem"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Type"
 msgstr "Cure"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Fermanek an lêgerînê binivîse"
 
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
@@ -3315,9 +3367,10 @@ msgstr "Dewletên Yekbûyî"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3418,6 +3471,11 @@ msgstr "Hûragahên tiştî bibîne û sererast bike"
 msgid "View controls"
 msgstr "Kontrolên dîtinê"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Binefşî"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Tomarkirina dengî di vê gerokê de nayê destekkirin"
@@ -3428,7 +3486,6 @@ msgid "Watch"
 msgstr "Temaşe bike"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Temaşekirî"
 
@@ -3454,15 +3511,20 @@ msgstr "Hefte"
 msgid "Weekly"
 msgstr "Heftane"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks before"
 msgstr "Hefteyên berê"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Weeks shown"
 msgstr "Hefteyên tên nîşandan"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Spî"
+
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Work days"
 msgstr "Rojên kar"
 
@@ -3470,11 +3532,11 @@ msgstr "Rojên kar"
 msgid "Work week"
 msgstr "Hefteya kar"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours end"
 msgstr "Dawiya saetên kar"
 
-#: src/features/calendar/dialogs/preferences-dialog.tsx
+#: src/features/calendar/dialogs/preferences-form.tsx
 msgid "Working hours start"
 msgstr "Destpêka saetên kar"
 

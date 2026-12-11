@@ -9,9 +9,14 @@
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Event } from '@/api/types/events'
-import { EventEditor } from './editor'
+import { editor } from './editor-part'
+import { EventEditor } from './event-editor'
+
+// The editor loads apart from its panel; loaded once here, so each test's
+// panel has it at once, as a settled page's does.
+beforeAll(() => editor.load(), 60_000)
 
 const { noon, state } = vi.hoisted(() => ({
   noon: Date.UTC(2026, 8, 25, 12) / 1000,

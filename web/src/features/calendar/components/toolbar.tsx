@@ -160,6 +160,7 @@ export function Toolbar({ onCreate }: { onCreate: () => void }) {
         <PopoverContent align='start' className='w-72'>
           <MiniMonth
             selected={shown}
+            chosen={shown}
             today={today}
             weekNumbers={preferences.week.numbers}
             onSelect={setDate}

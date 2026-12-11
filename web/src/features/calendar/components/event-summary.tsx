@@ -32,6 +32,7 @@ import {
   TextAlignStart,
 } from 'lucide-react'
 import type { Instance } from '@/api/types/events'
+import { regional } from '@/lib/ical'
 import { locationTarget } from '@/lib/location'
 
 /**
@@ -57,9 +58,9 @@ export function EventSummary({
   const finish = new Date(instance.finish * 1000)
   const lastDay = new Date(Math.max(instance.start, instance.finish - 1) * 1000)
   // The zones the ends were written in, when they are not the user's own
-  // under any of its names.
-  const startZone = instance.zone?.start || undefined
-  const finishZone = instance.zone?.finish || undefined
+  // under any of its names, nor UTC, which reads in the user's (regional).
+  const startZone = regional(instance.zone?.start)
+  const finishZone = regional(instance.zone?.finish)
   const user = currentZone(format.timezone)
   const foreign =
     !instance.allday &&

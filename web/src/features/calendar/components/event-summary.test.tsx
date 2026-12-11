@@ -254,6 +254,26 @@ describe('EventSummaryPanel zones', () => {
       open({ ...flight, zone: { start: '', finish: '' } }, true)
     ).not.toContain('UTC')
   })
+
+  it.each([false, true])(
+    "reads an event written in UTC in the user's zone alone, with no line of its own (zones %s)",
+    (zones) => {
+      // A user in New York: UTC is no zone of theirs, yet an event written
+      // in it reads once, on the user's clock (the provider's here), and
+      // never as UTC's own.
+      user = 'America/New_York'
+      try {
+        const text = open(
+          { ...flight, zone: { start: 'UTC', finish: 'UTC' } },
+          zones
+        )
+        expect(text.split('09:00 to 17:00')).toHaveLength(2)
+        expect(text).not.toContain('UTC')
+      } finally {
+        user = undefined
+      }
+    }
+  )
 })
 
 describe('EventSummaryPanel status and title', () => {

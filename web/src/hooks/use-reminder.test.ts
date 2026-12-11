@@ -79,6 +79,33 @@ describe('useReminder', () => {
     expect(reveal).not.toHaveBeenCalled()
   })
 
+  describe('an override moved onto the start of another occurrence', () => {
+    // The occurrence at 100 moved by "This event" onto 200, beside 200's own.
+    const own = { event: 'e1', start: 200 } as Instance
+    const moved = {
+      event: 'e1',
+      start: 200,
+      exception: true,
+      occurrence: 100,
+    } as Instance
+
+    it('opens by the occurrence it replaces', async () => {
+      const { open } = setup({ occurrence: 100, instances: [own, moved] })
+      await waitFor(() => expect(open).toHaveBeenCalledWith(moved, 'e1:100'))
+    })
+
+    it('leaves the occurrence it landed on to a link naming that one', async () => {
+      const { open } = setup({ occurrence: 200, instances: [moved, own] })
+      await waitFor(() => expect(open).toHaveBeenCalledWith(own, 'e1:200'))
+    })
+
+    it('opens by its start from a link written before links named the place', async () => {
+      const alone = { ...moved, start: 300 }
+      const { open } = setup({ occurrence: 300, instances: [alone] })
+      await waitFor(() => expect(open).toHaveBeenCalledWith(alone, 'e1:300'))
+    })
+  })
+
   it('does nothing without a link', () => {
     const { open, clear } = setup({ event: undefined })
     expect(open).not.toHaveBeenCalled()

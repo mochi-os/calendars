@@ -29,6 +29,7 @@ import {
   defaultStart,
   instanceDraft,
   newDraft,
+  regional,
   underneath,
   type EventDraft,
   type Scope,
@@ -37,6 +38,7 @@ import { useCalendarContext } from '@/context/calendar-context'
 import { useCalendarShortcuts } from '@/hooks/use-calendar-shortcuts'
 import { useEventMove } from '@/hooks/use-event-move'
 import { useInstancesQuery } from '@/hooks/use-events'
+import { identity } from '@/hooks/use-previews'
 import { useReminder } from '@/hooks/use-reminder'
 import { Agenda } from '@/features/calendar/components/agenda'
 import { EventSummaryPanel } from '@/features/calendar/components/event-summary'
@@ -114,7 +116,7 @@ export function CalendarPage() {
   const byKey = useMemo(() => {
     const out = seen.current
     for (const instance of instances) {
-      out.set(`${instance.event}:${instance.start}`, instance)
+      out.set(identity(instance), instance)
     }
     return out
   }, [instances])
@@ -122,7 +124,7 @@ export function CalendarPage() {
   const events: CalendarEvent[] = useMemo(
     () =>
       instances.map((instance) => ({
-        key: `${instance.event}:${instance.start}`,
+        key: identity(instance),
         title: instance.summary,
         location: instance.location,
         description: instance.description,
@@ -137,12 +139,13 @@ export function CalendarPage() {
         alarm: instance.alarm,
         status: eventStatus(instance.status),
         // Each end's own zone, only when the user shows events in their
-        // zones; an end without one is placed in the user's zone.
+        // zones; an end without one, or written in UTC (regional), is
+        // placed in the user's zone.
         zone:
           preferences.zones && instance.zone
             ? {
-                start: instance.zone.start || undefined,
-                finish: instance.zone.finish || undefined,
+                start: regional(instance.zone.start),
+                finish: regional(instance.zone.finish),
               }
             : undefined,
       })),
@@ -243,15 +246,21 @@ export function CalendarPage() {
         event: instance.event,
         start: instance.start,
         occurrence: instance.exception ? instance.occurrence : instance.start,
+        // An override's reading and date are its own start's, not its
+        // occurrence's.
+        reading: instance.exception
+          ? undefined
+          : (instance.reading ?? instance.date),
       })
     }
   }
 
-  // The occurrence whose summary or editor is open, which the views tint.
+  // The occurrence whose summary or editor is open, which the views tint,
+  // keyed as identity keys it.
   const current = selected
-    ? `${selected.event}:${selected.start}`
+    ? identity(selected)
     : editing?.mode === 'edit'
-      ? `${editing.event}:${editing.start}`
+      ? `${editing.event}:${editing.occurrence ?? editing.start}`
       : undefined
 
   // A reminder's link opens the calendar at the event it is for.
@@ -289,11 +298,19 @@ export function CalendarPage() {
   // first address, a reminder's link, is left for the reminder.
   const router = useRouter()
   const named = useRef<string | null | undefined>(undefined)
+  // It names the occurrence by its place in the series, as a reminder's link
+  // does: an override's is the occurrence it replaces.
   const naming =
     editing?.mode === 'edit'
-      ? { event: editing.event, occurrence: editing.start }
+      ? {
+          event: editing.event,
+          occurrence: editing.occurrence ?? editing.start,
+        }
       : selected
-        ? { event: selected.event, occurrence: selected.start }
+        ? {
+            event: selected.event,
+            occurrence: selected.occurrence ?? selected.start,
+          }
         : null
   const nameKey = naming ? `${naming.event}:${naming.occurrence}` : null
   useEffect(() => {
@@ -414,7 +431,15 @@ export function CalendarPage() {
           setEditing({ mode: 'create', draft: compose(from, to) })
         }
         onCreateRange={createOnDays}
-        onMove={({ key, start: from, finish: to, allday, copy, calendar }) => {
+        onMove={({
+          key,
+          start: from,
+          finish: to,
+          allday,
+          copy,
+          calendar,
+          reading,
+        }) => {
           const instance = byKey.get(key)
           if (!instance || instance.readonly) return
           const options = { copy }
@@ -426,7 +451,7 @@ export function CalendarPage() {
                   format.zonedDay(new Date(from * 1000)),
                   options
                 )
-              : mover.toTime(instance, from, to, options)
+              : mover.toTime(instance, from, to, options, reading)
           requestMove(instance, run, copy)
         }}
         onDay={(day) => {

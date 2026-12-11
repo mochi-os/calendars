@@ -59,21 +59,47 @@ export interface Instance {
   exception?: boolean
   /**
    * On an override, the start of the occurrence it replaces, given as `start`
-   * is; a core that predates the field leaves it out.
+   * is.
    */
   occurrence?: number
   /** The occurrence carries a reminder of its own. */
   alarm?: boolean
   /**
-   * The zone each end was written in, "" for a UTC or floating value; absent
-   * on all-day occurrences.
+   * On a timed occurrence written at a clock reading its zone skips, the
+   * reading it is written at, "YYYYMMDDTHHMMSS", where `start` is where the
+   * server places it, after the gap (RFC 5545 3.3.5): the 10 March 2024
+   * occurrence of a New York series at 02:30 has its start at 03:30 in
+   * summer time and its reading at 02:30. Absent on every other occurrence.
+   */
+  reading?: string
+  /**
+   * The zone each end was written in: "UTC" for a UTC value, "" for a
+   * floating one; absent on all-day occurrences.
    */
   zone?: { start: string; finish: string }
+  /**
+   * Never sent by the server: the key a copy, or an occurrence of a series
+   * moved whole or from one on, is drawn with while it is written, apart
+   * from the occurrence it copies and those the move leaves (see identity).
+   */
+  key?: string
 }
 
 export interface InstancesResponse {
   instances: Instance[]
+  /** Some occurrences were left out: an event's share, or the listing's limit. */
   truncated: boolean
+  /**
+   * The listing stopped at the most one answer holds, so a shorter range can
+   * answer whole; where only an event's share cut it, a shorter one is cut
+   * the same.
+   */
+  full?: boolean
+  /**
+   * Never sent by the server: the number of the fetch that brought this
+   * listing, in the order fetches began (see begin in use-previews).
+   */
+  fetch?: number
 }
 
 /** Where the shown calendars' events begin and end, in unix seconds. */

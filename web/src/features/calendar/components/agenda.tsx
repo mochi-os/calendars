@@ -34,8 +34,10 @@ import {
   Search,
 } from 'lucide-react'
 import type { Instance } from '@/api/types/events'
+import { shownZone } from '@/lib/ical'
 import { useCalendarContext } from '@/context/calendar-context'
 import { useBoundsQuery, useInstancePages } from '@/hooks/use-events'
+import { identity } from '@/hooks/use-previews'
 
 // Days per page. A quarter keeps a year of daily events to four requests.
 const PAGE = 92
@@ -104,7 +106,7 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
   // By the calendars hidden in this browser, as the range views ask.
   const asking = settled && !none
   const bounds = useBoundsQuery(hidden, asking)
-  const { instances, pending, failed, retry } = useInstancePages(
+  const { instances, truncated, pending, failed, retry } = useInstancePages(
     pages,
     hidden,
     format.timezone,
@@ -157,7 +159,12 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
     if (!search.trim()) out.set(date, [])
     for (const instance of matches) {
       const day = coveredDays(
-        preferences.zones ? instance : { ...instance, zone: undefined },
+        {
+          ...instance,
+          zone: preferences.zones
+            ? shownZone(instance.zone, format.timezone)
+            : undefined,
+        },
         format.zonedDay
       ).start
       const list = out.get(day)
@@ -185,11 +192,11 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
   // on lines of their own. The ends read in their own zones when the views
   // show events in theirs.
   const when = (instance: Instance) => {
-    const zones = preferences.zones ? instance.zone : undefined
-    const days = coveredDays(
-      preferences.zones ? instance : { ...instance, zone: undefined },
-      format.zonedDay
-    )
+    // An end written in UTC reads in the user's zone (shownZone).
+    const zones = preferences.zones
+      ? shownZone(instance.zone, format.timezone)
+      : undefined
+    const days = coveredDays({ ...instance, zone: zones }, format.zonedDay)
     const from = new Date(instance.start * 1000)
     const to = new Date(instance.finish * 1000)
     if (days.start === days.finish) {
@@ -310,6 +317,12 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
 
   return (
     <div className='flex h-full min-h-0 flex-col'>
+      {/* A page the server still cut once asked for by the week. */}
+      {truncated && (
+        <p className='bg-muted text-muted-foreground px-3 py-1 text-sm'>
+          {t`Too many events to show them all.`}
+        </p>
+      )}
       <div
         ref={scroller}
         className='min-h-0 flex-1 overflow-y-auto'
@@ -359,7 +372,7 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
               </h2>
               <ul>
                 {list.map((instance) => {
-                  const key = `${instance.event}:${instance.start}`
+                  const key = identity(instance)
                   const event = {
                     title: instance.summary,
                     colour: instance.colour,

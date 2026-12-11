@@ -4,7 +4,8 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { coveredDays, zonedDay } from '@mochi/web'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULTS } from '@/hooks/use-preferences'
 import { CalendarPage } from './index'
@@ -33,6 +34,10 @@ const state = vi.hoisted(() => ({
   settled: true,
   /** Whether the preferences ask for week numbers. */
   numbers: false,
+  /** Whether the preferences show events in their own zones. */
+  zones: false,
+  /** The occurrence open in the editor. */
+  editing: null as unknown,
   /** What the page last asked the range query for. */
   asked: [] as unknown[],
   query: {
@@ -63,6 +68,8 @@ beforeEach(() => {
   state.none = false
   state.settled = true
   state.numbers = false
+  state.zones = false
+  state.editing = null
   state.asked = []
   state.query = {
     data: { instances: [] },
@@ -87,14 +94,18 @@ vi.mock('@/context/calendar-context', () => ({
     setListed: state.setListed,
     setView: vi.fn(),
     today: '2026-09-15',
-    preferences: { ...DEFAULTS, week: { numbers: state.numbers } },
+    preferences: {
+      ...DEFAULTS,
+      zones: state.zones,
+      week: { numbers: state.numbers },
+    },
     visible: state.visible,
     hidden: state.hidden,
     none: state.none,
     settled: state.settled,
     calendars: state.visible,
     workweek: false,
-    editing: null,
+    editing: state.editing,
     setEditing: state.setEditing,
     remembered: {},
     reveal: vi.fn(),
@@ -109,7 +120,12 @@ vi.mock('@/hooks/use-events', () => ({
   },
   useCreateEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
-vi.mock('@/hooks/use-event-move', () => ({ useEventMove: () => ({}) }))
+// The moves the grids ask for, each answering the run a scope is given to.
+const mover = vi.hoisted(() => ({
+  toDay: vi.fn((..._: unknown[]) => vi.fn()),
+  toTime: vi.fn((..._: unknown[]) => vi.fn()),
+}))
+vi.mock('@/hooks/use-event-move', () => ({ useEventMove: () => mover }))
 vi.mock('@/hooks/use-reminder', () => ({ useReminder: () => undefined }))
 vi.mock('@/features/calendar/components/toolbar', () => ({
   Toolbar: (props: Record<string, unknown>) => {
@@ -198,6 +214,275 @@ describe('CalendarPage', () => {
     show()
     expect(screen.getByText('month grid')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+  })
+
+  it('keys a copy still being written apart from the occurrence it copies, which can still be dragged', () => {
+    const start = Date.UTC(2026, 8, 16, 9) / 1000
+    const original = {
+      event: 'e1',
+      calendar: 'c1',
+      colour: '#000',
+      readonly: false,
+      uid: 'u1',
+      component: 'VEVENT',
+      summary: 'Standup',
+      location: '',
+      description: '',
+      status: '',
+      start,
+      finish: start + 3600,
+      allday: false,
+      recurring: false,
+    }
+    // Dropped on its own place, as a copy.
+    const copy = { ...original, readonly: true, key: `e1:${start}:copy1` }
+    state.query.data = { instances: [original, copy] }
+    mover.toDay.mockClear()
+    show()
+    const events = state.month.events as { key: string }[]
+    expect(events.map((event) => event.key)).toEqual([
+      `e1:${start}`,
+      `e1:${start}:copy1`,
+    ])
+    const move = state.month.onMove as (drop: {
+      key: string
+      day: string
+      copy: boolean
+    }) => void
+    move({ key: `e1:${start}`, day: '2026-09-17', copy: false })
+    expect(mover.toDay).toHaveBeenCalledWith(original, '2026-09-17', {
+      copy: false,
+    })
+  })
+
+  it('keys an override moved onto another occurrence by the occurrence it replaces, apart from the one it lands on', () => {
+    const start = Date.UTC(2026, 8, 17, 9) / 1000
+    const series = {
+      event: 'e1',
+      calendar: 'c1',
+      colour: '#000',
+      readonly: false,
+      uid: 'u1',
+      component: 'VEVENT',
+      summary: 'Standup',
+      location: '',
+      description: '',
+      status: '',
+      start,
+      finish: start + 3600,
+      allday: false,
+      recurring: true,
+    }
+    // The 16th's occurrence moved by "This event" onto the 17th's start.
+    const moved = {
+      ...series,
+      summary: 'Moved',
+      exception: true,
+      occurrence: start - 86400,
+    }
+    state.query.data = { instances: [series, moved] }
+    mover.toDay.mockClear()
+    show()
+    const events = state.month.events as { key: string }[]
+    expect(events.map((event) => event.key)).toEqual([
+      `e1:${start}`,
+      `e1:${start - 86400}`,
+    ])
+    const move = state.month.onMove as (drop: {
+      key: string
+      day: string
+      copy: boolean
+    }) => void
+    move({ key: `e1:${start - 86400}`, day: '2026-09-18', copy: false })
+    expect(mover.toDay).toHaveBeenCalledWith(moved, '2026-09-18', {
+      copy: false,
+    })
+    // Open in the editor, it is the one the grid tints.
+    cleanup()
+    state.editing = {
+      mode: 'edit',
+      event: 'e1',
+      start,
+      occurrence: start - 86400,
+    }
+    show()
+    expect(state.month.selected).toBe(`e1:${start - 86400}`)
+  })
+
+  it('names an override open in the editor in the address by the occurrence it replaces', () => {
+    const start = Date.UTC(2026, 8, 17, 9) / 1000
+    state.editing = {
+      mode: 'edit',
+      event: 'e1',
+      start,
+      occurrence: start - 86400,
+    }
+    try {
+      show()
+      const address = new URL(window.location.href).searchParams
+      expect(address.get('event')).toBe('e1')
+      expect(address.get('occurrence')).toBe(String(start - 86400))
+    } finally {
+      window.history.replaceState(null, '', '/')
+    }
+  })
+
+  it('names a read-only override open in its summary in the address by the occurrence it replaces', () => {
+    const start = Date.UTC(2026, 8, 17, 9) / 1000
+    const moved = {
+      event: 'e1',
+      calendar: 'c1',
+      colour: '#000',
+      readonly: true,
+      uid: 'u1',
+      component: 'VEVENT',
+      summary: 'Moved',
+      location: '',
+      description: '',
+      status: '',
+      start,
+      finish: start + 3600,
+      allday: false,
+      recurring: true,
+      exception: true,
+      occurrence: start - 86400,
+    }
+    state.query.data = { instances: [moved] }
+    try {
+      show()
+      const select = state.month.onSelect as (
+        key: string,
+        anchor: HTMLElement
+      ) => void
+      act(() => select(`e1:${start - 86400}`, document.body))
+      expect(new URL(window.location.href).searchParams.get('occurrence')).toBe(
+        String(start - 86400)
+      )
+    } finally {
+      window.history.replaceState(null, '', '/')
+    }
+  })
+
+  describe('an occurrence as the listing gives it', () => {
+    const start = Date.UTC(2026, 8, 17, 9) / 1000
+    const base = {
+      event: 'e1',
+      calendar: 'c1',
+      colour: '#000',
+      readonly: false,
+      uid: 'u1',
+      component: 'VEVENT',
+      summary: 'Standup',
+      location: '',
+      description: '',
+      status: '',
+      start,
+      finish: start + 3600,
+      allday: false,
+      recurring: false,
+    }
+    type Placed = { zone?: { start?: string; finish?: string } }
+
+    it("places an event written in UTC in the user's zone with events shown in their own, and one written elsewhere in its own", () => {
+      state.zones = true
+      state.query.data = {
+        instances: [
+          { ...base, zone: { start: 'UTC', finish: 'UTC' } },
+          {
+            ...base,
+            event: 'e2',
+            zone: { start: 'Europe/London', finish: 'Etc/UTC' },
+          },
+        ],
+      }
+      show()
+      const events = state.month.events as Placed[]
+      expect(events.map((event) => event.zone)).toEqual([
+        { start: undefined, finish: undefined },
+        { start: 'Europe/London', finish: undefined },
+      ])
+    })
+
+    it("gives the grids an all-day occurrence's own date, which places it there and not on the day its start reads", () => {
+      // Kiritimati skipped 31 December 1994 whole: the server lists that
+      // day's all-day occurrence from 10:00 UTC, which reads midnight on 1
+      // January 1995 there, and dates it the 31st.
+      const midnight = Date.UTC(1994, 11, 31, 10) / 1000
+      state.query.data = {
+        instances: [
+          {
+            ...base,
+            allday: true,
+            date: '1994-12-31',
+            start: midnight,
+            finish: midnight + 86400,
+          },
+        ],
+      }
+      show()
+      const [event] = state.month.events as Parameters<typeof coveredDays>[0][]
+      const kiritimati = (date: Date) => zonedDay(date, 'Pacific/Kiritimati')
+      expect(kiritimati(new Date(midnight * 1000))).toBe('1995-01-01')
+      expect(coveredDays(event, kiritimati)).toEqual({
+        start: '1994-12-31',
+        finish: '1994-12-31',
+      })
+    })
+
+    it.each([
+      [
+        'an occurrence of a series at the reading the listing gives it',
+        false,
+        '20240310T023000',
+      ],
+      ['an override without the reading of its own start', true, undefined],
+    ])('opens %s', (_, exception, reading) => {
+      const skipped = Date.parse('2024-03-10T07:30:00Z') / 1000
+      const listed = {
+        ...base,
+        recurring: true,
+        start: skipped,
+        finish: skipped + 3600,
+        reading: '20240310T023000',
+        ...(exception ? { exception: true, occurrence: skipped - 86400 } : {}),
+      }
+      state.query.data = { instances: [listed] }
+      show()
+      const select = state.month.onSelect as (key: string) => void
+      const key = `e1:${exception ? skipped - 86400 : skipped}`
+      act(() => select(key))
+      expect(state.setEditing).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'edit', event: 'e1', reading })
+      )
+      window.history.replaceState(null, '', '/')
+    })
+
+    it('opens an all-day occurrence of a series with the date the listing gives it', () => {
+      const midnight = 1710043200
+      state.query.data = {
+        instances: [
+          {
+            ...base,
+            recurring: true,
+            allday: true,
+            date: '2024-03-10',
+            start: midnight,
+            finish: midnight + 86400,
+          },
+        ],
+      }
+      show()
+      const select = state.month.onSelect as (key: string) => void
+      act(() => select(`e1:${midnight}`))
+      expect(state.setEditing).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mode: 'edit',
+          event: 'e1',
+          reading: '2024-03-10',
+        })
+      )
+      window.history.replaceState(null, '', '/')
+    })
   })
 
   it('numbers the weeks of the grid only when the preference says so', () => {
@@ -331,6 +616,51 @@ describe('CalendarPage', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('hands a block dropped in the week on to the move with the reading of the row it landed on', () => {
+    // 02:30 on New York's 10 March 2024, a reading the clocks skip, names
+    // 07:30Z, as 03:30 does.
+    const start = Date.parse('2024-03-10T13:00:00Z') / 1000
+    const instance = {
+      event: 'e1',
+      calendar: 'c1',
+      colour: '#000',
+      readonly: false,
+      uid: 'u1',
+      component: 'VEVENT',
+      summary: 'Standup',
+      location: '',
+      description: '',
+      status: '',
+      start,
+      finish: start + 3600,
+      allday: false,
+      recurring: false,
+      zone: { start: 'America/New_York', finish: 'America/New_York' },
+    }
+    state.view = 'week'
+    state.query.data = { instances: [instance] }
+    mover.toTime.mockClear()
+    show()
+    const move = state.time.onMove as (drop: Record<string, unknown>) => void
+    const drop = Date.parse('2024-03-10T07:30:00Z') / 1000
+    const zone = 'America/New_York'
+    const reading = { day: '2024-03-10', minutes: 150, zone }
+    move({
+      key: `e1:${start}`,
+      start: drop,
+      finish: drop + 3600,
+      reading,
+      copy: false,
+    })
+    expect(mover.toTime).toHaveBeenCalledWith(
+      instance,
+      drop,
+      drop + 3600,
+      { copy: false },
+      reading
+    )
   })
 
   it("opens a new all-day event over the days picked in the week's all-day band", () => {

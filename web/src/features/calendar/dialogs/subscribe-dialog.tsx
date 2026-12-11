@@ -228,13 +228,12 @@ export function SubscribeDialog({ open, onOpenChange, account }: Props) {
     }
   }
 
+  // The address goes as typed: the server reads webcal:// as https:// and
+  // gives an address with no scheme https://.
   const submitAddress = async () => {
     const trimmed = address.trim()
     if (!trimmed || subscribeMutation.isPending || asking !== null) return
-    const target = /^https?:\/\//i.test(trimmed)
-      ? trimmed
-      : `https://${trimmed}`
-    await subscribe(target)
+    await subscribe(trimmed)
   }
 
   const back = () => {

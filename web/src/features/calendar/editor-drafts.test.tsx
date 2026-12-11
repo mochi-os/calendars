@@ -4,10 +4,31 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { LocaleProvider } from '@mochi/web'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import type { Component } from '@/api/types/events'
-import { EventEditor } from './editor'
+import { editor } from './editor-part'
+import { EventEditor } from './event-editor'
+
+// The editor loads apart from its panel; loaded once here, so each test's
+// panel has it at once, as a settled page's does.
+beforeAll(() => editor.load(), 60_000)
 
 const { setEditing, noon, state } = vi.hoisted(() => ({
   setEditing: vi.fn(),
@@ -49,6 +70,12 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
       ? { status: 'blocked', proceed: router.proceed, reset: router.reset }
       : { status: 'idle' }
   },
+}))
+
+const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
+vi.mock('@mochi/web', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@mochi/web')>()),
+  toast: toasts,
 }))
 
 vi.mock('@/hooks/use-event-move', async (importOriginal) => {
@@ -210,6 +237,8 @@ async function untimed() {
 
 beforeEach(() => {
   setEditing.mockClear()
+  toasts.success.mockClear()
+  toasts.error.mockClear()
   state.editing = null
   state.event = undefined
   state.preferences = { hours: { start: 8, finish: 17 }, duration: 60 }
@@ -235,6 +264,13 @@ describe('EventEditor making an event', () => {
     expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+  })
+
+  // A new event starts at its title: the panel takes the focus as it opens,
+  // and the title as the fields show.
+  it('starts at the title', async () => {
+    show()
+    await waitFor(() => expect(document.activeElement).toBe(title()))
   })
 
   it('saves nothing while it is typed into', () => {
@@ -271,10 +307,14 @@ describe('EventEditor making an event', () => {
     expect(state.create).not.toHaveBeenCalled()
   })
 
+  // Safari marks the Enter that ends a composition by its keyCode alone.
   it('does not create on the Enter that ends an IME composition', () => {
     show()
     fireEvent.keyDown(title(), { key: 'Enter', isComposing: true })
+    fireEvent.keyDown(title(), { key: 'Enter', keyCode: 229 })
     expect(screen.queryByTestId('untitled')).toBeNull()
+    fireEvent.keyDown(title(), { key: 'Enter' })
+    expect(screen.getByTestId('untitled')).toBeInTheDocument()
   })
 
   it('closes untouched at once', () => {
@@ -320,6 +360,29 @@ describe('EventEditor making an event', () => {
     show()
     expect(screen.getByText('Colour')).toBeInTheDocument()
     expect(screen.getByLabelText('URL')).toBeInTheDocument()
+  })
+})
+
+// An event opened to read takes the focus on its panel, not in a field, so a
+// phone's keyboard does not come up over it.
+describe('EventEditor opening an event', () => {
+  it('focuses the panel, not its title', async () => {
+    // Opened from the page, as a click on the event leaves the focus there;
+    // with none, the panel's focus trap would take it whatever opening did.
+    const opener = document.createElement('button')
+    document.body.append(opener)
+    opener.focus()
+    try {
+      await stored()
+      show()
+      await screen.findByDisplayValue('Dentist')
+      const panel = screen.getByRole('dialog')
+      expect(document.activeElement).not.toBe(title())
+      expect(panel.contains(document.activeElement)).toBe(true)
+      expect(document.activeElement?.matches('input, textarea')).toBe(false)
+    } finally {
+      opener.remove()
+    }
   })
 })
 
@@ -504,7 +567,7 @@ describe('EventEditor turning all day off', () => {
     vi.setSystemTime(new Date('2026-09-15T14:37:00Z'))
     whole('2026-09-21', '2026-09-21')
     show()
-    expect(await untimed()).toEqual(['20260921T080000', '20260921T090000'])
+    expect(await untimed()).toEqual(['20260921T080000Z', '20260921T090000Z'])
   })
 
   it('starts today at the next whole hour, as a new event does', async () => {
@@ -512,7 +575,7 @@ describe('EventEditor turning all day off', () => {
     vi.setSystemTime(new Date('2026-09-21T14:37:00Z'))
     whole('2026-09-21', '2026-09-21')
     show()
-    expect(await untimed()).toEqual(['20260921T150000', '20260921T160000'])
+    expect(await untimed()).toEqual(['20260921T150000Z', '20260921T160000Z'])
   })
 
   it('keeps the days of an event across several, ending the default length after the start on the last', async () => {
@@ -520,7 +583,7 @@ describe('EventEditor turning all day off', () => {
     vi.setSystemTime(new Date('2026-09-15T14:37:00Z'))
     whole('2026-09-21', '2026-09-23')
     show()
-    expect(await untimed()).toEqual(['20260921T080000', '20260923T090000'])
+    expect(await untimed()).toEqual(['20260921T080000Z', '20260923T090000Z'])
   })
 
   it('reads the working hours and the default length from the preferences', async () => {
@@ -529,7 +592,7 @@ describe('EventEditor turning all day off', () => {
     state.preferences = { hours: { start: 9, finish: 17 }, duration: 30 }
     whole('2026-09-21', '2026-09-21')
     show()
-    expect(await untimed()).toEqual(['20260921T090000', '20260921T093000'])
+    expect(await untimed()).toEqual(['20260921T090000Z', '20260921T093000Z'])
   })
 
   it('gives back the times a timed event had when all day goes on and off again', async () => {
@@ -546,8 +609,8 @@ describe('EventEditor turning all day off', () => {
     const value = (name: string) =>
       request.components[0].properties.find((p) => p.name === name)?.value
     expect([value('DTSTART'), value('DTEND')]).toEqual([
-      '20260925T120000',
-      '20260925T130000',
+      '20260925T120000Z',
+      '20260925T130000Z',
     ])
   })
 })
@@ -593,8 +656,8 @@ describe('EventEditor saving a series', () => {
     expect(title()).toHaveValue('Standup')
   })
 
-  // The second week's occurrence, moved to the next day at 14:00; a core
-  // that does not name the occurrence lists it only there.
+  // The second week's occurrence, moved to the next day at 14:00, as the
+  // listing names it.
   it('opens a moved occurrence on its own override, and "This event" replaces it', async () => {
     const event = await stored(true)
     const zoned = (value: string) => ({
@@ -615,6 +678,7 @@ describe('EventEditor saving a series', () => {
       mode: 'edit',
       event: 'e1',
       start: Date.UTC(2026, 9, 3, 14) / 1000,
+      occurrence: Date.UTC(2026, 9, 2, 12) / 1000,
     }
     show()
     await waitFor(() => expect(title()).toHaveValue('Late'))
@@ -632,7 +696,337 @@ describe('EventEditor saving a series', () => {
     expect(titleOf(overrides)).toBe('Later')
     expect(
       overrides[0].properties.find((p) => p.name === 'RECURRENCE-ID')?.value
-    ).toBe('20261002T120000')
+    ).toBe('20261002T120000Z')
+  })
+
+  it("moves a rule's weekday with a start set to another day, and keeps it there at the next save", async () => {
+    // Fridays from 25 September 2026, the start set to Saturday the 26th.
+    const event = await stored(true)
+    event.components[0].properties = event.components[0].properties.map(
+      (item) =>
+        item.name === 'RRULE'
+          ? { ...item, value: 'FREQ=WEEKLY;BYDAY=FR' }
+          : item
+    )
+    const view = show()
+    const save = async (times: number) => {
+      leave(title())
+      fireEvent.click(await screen.findByRole('button', { name: 'All events' }))
+      await waitFor(() => expect(state.update).toHaveBeenCalledTimes(times))
+      // Let the save's answer settle, which the form goes on from.
+      await act(async () => {})
+      const { components } = state.update.mock.calls[times - 1][0] as {
+        components: Component[]
+      }
+      state.event = { ...event, components, etag: 'v2' }
+      return components[0].properties
+        .filter((p) => p.name === 'DTSTART' || p.name === 'RRULE')
+        .map((p) => p.value)
+    }
+    const start = document.getElementById('event-start') as HTMLInputElement
+    fireEvent.focus(start)
+    fireEvent.change(start, { target: { value: '2026-09-26' } })
+    fireEvent.blur(start)
+    const moved = ['20260926T120000Z', 'FREQ=WEEKLY;BYDAY=SA']
+    expect(await save(1)).toEqual(moved)
+    const calls = setEditing.mock.calls
+    state.editing = calls[calls.length - 1][0]
+    view.rerender(
+      <I18nProvider i18n={i18n}>
+        <EventEditor />
+      </I18nProvider>
+    )
+    fireEvent.change(title(), { target: { value: 'Standup' } })
+    expect(await save(2)).toEqual(moved)
+  })
+
+  it("copies a series whose start is set to another day with its rule's weekday moved", async () => {
+    // Fridays from 25 September 2026, the start set to Saturday the 26th
+    // and the whole series copied before it is saved.
+    const event = await stored(true)
+    event.components[0].properties = event.components[0].properties.map(
+      (item) =>
+        item.name === 'RRULE'
+          ? { ...item, value: 'FREQ=WEEKLY;BYDAY=FR' }
+          : item
+    )
+    show()
+    await screen.findByLabelText('Title')
+    const start = document.getElementById('event-start') as HTMLInputElement
+    fireEvent.focus(start)
+    fireEvent.change(start, { target: { value: '2026-09-26' } })
+    fireEvent.blur(start)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'All events' }))
+    const call = setEditing.mock.calls.find(
+      ([next]) => (next as { mode?: string } | null)?.mode === 'create'
+    )
+    expect(call).toBeDefined()
+    const { draft } = call![0] as {
+      draft: { start: string; repeat: { rule: string } }
+    }
+    expect([draft.start, draft.repeat.rule]).toEqual([
+      '2026-09-26',
+      'FREQ=WEEKLY;BYDAY=SA',
+    ])
+  })
+
+  it('goes on at the occurrence where the written series has it', async () => {
+    // The second Tuesday from 9 June 2026, July's, the 14th, set to
+    // Wednesday the 15th: the series goes to the third Wednesday, from
+    // June's, the 17th (#301), which July's is the 15th, and a later change
+    // leaves it there.
+    const event = await stored(true)
+    const values: Record<string, string> = {
+      RRULE: 'FREQ=MONTHLY;BYDAY=2TU',
+      DTSTART: '20260609T120000',
+      DTEND: '20260609T130000',
+    }
+    event.components[0].properties = event.components[0].properties.map(
+      (item) =>
+        item.name in values ? { ...item, value: values[item.name] } : item
+    )
+    state.editing = {
+      mode: 'edit',
+      event: 'e1',
+      start: Date.UTC(2026, 6, 14, 12) / 1000,
+    }
+    const view = show()
+    await screen.findByLabelText('Title')
+    const start = document.getElementById('event-start') as HTMLInputElement
+    fireEvent.focus(start)
+    fireEvent.change(start, { target: { value: '2026-07-15' } })
+    fireEvent.blur(start)
+    const save = async (times: number) => {
+      leave(title())
+      fireEvent.click(await screen.findByRole('button', { name: 'All events' }))
+      await waitFor(() => expect(state.update).toHaveBeenCalledTimes(times))
+      await act(async () => {})
+      const { components } = state.update.mock.calls[times - 1][0] as {
+        components: Component[]
+      }
+      state.event = { ...event, components, etag: 'v2' }
+      return components[0].properties
+        .filter((p) => p.name === 'DTSTART' || p.name === 'RRULE')
+        .map((p) => p.value)
+    }
+    const written = ['20260617T120000', 'FREQ=MONTHLY;BYDAY=3WE']
+    expect(await save(1)).toEqual(written)
+    const fifteenth = Date.UTC(2026, 6, 15, 12) / 1000
+    expect(setEditing).toHaveBeenLastCalledWith({
+      mode: 'edit',
+      event: 'e1',
+      start: fifteenth,
+      occurrence: fifteenth,
+    })
+    expect(start).toHaveValue('2026-07-15')
+    const calls = setEditing.mock.calls
+    state.editing = calls[calls.length - 1][0]
+    view.rerender(
+      <I18nProvider i18n={i18n}>
+        <EventEditor />
+      </I18nProvider>
+    )
+    fireEvent.change(title(), { target: { value: 'Standup' } })
+    expect(await save(2)).toEqual(written)
+  })
+
+  it('keeps what is typed while that save is made', async () => {
+    // As above: the title typed before the save is answered stays, and the
+    // form goes on at July's on the 15th.
+    const event = await stored(true)
+    const values: Record<string, string> = {
+      RRULE: 'FREQ=MONTHLY;BYDAY=2TU',
+      DTSTART: '20260609T120000',
+      DTEND: '20260609T130000',
+    }
+    event.components[0].properties = event.components[0].properties.map(
+      (item) =>
+        item.name in values ? { ...item, value: values[item.name] } : item
+    )
+    state.editing = {
+      mode: 'edit',
+      event: 'e1',
+      start: Date.UTC(2026, 6, 14, 12) / 1000,
+    }
+    let answer = () => {}
+    state.update = vi.fn().mockImplementation(
+      (written: object) =>
+        new Promise((resolve) => {
+          answer = () =>
+            resolve({ event: { ...event, ...written, etag: 'v2' } })
+        })
+    )
+    show()
+    await screen.findByLabelText('Title')
+    const start = document.getElementById('event-start') as HTMLInputElement
+    fireEvent.focus(start)
+    fireEvent.change(start, { target: { value: '2026-07-15' } })
+    fireEvent.blur(start)
+    leave(title())
+    fireEvent.click(await screen.findByRole('button', { name: 'All events' }))
+    await waitFor(() => expect(state.update).toHaveBeenCalledTimes(1))
+    fireEvent.change(title(), { target: { value: 'Standup' } })
+    await act(async () => answer())
+    await waitFor(() => expect(start).toHaveValue('2026-07-15'))
+    expect(title()).toHaveValue('Standup')
+  })
+
+  it('goes on as the one event a series made not to repeat for all its occurrences becomes', async () => {
+    // Weekly from Friday 25 September 2026, opened on the second week's and
+    // made not to repeat: the event is the first occurrence, which a later
+    // change writes alone, there, without asking which occurrences.
+    const event = await stored(true)
+    state.editing = { mode: 'edit', event: 'e1', start: noon + 7 * 86400 }
+    state.update = vi
+      .fn()
+      .mockImplementation(async (written: { components: Component[] }) => ({
+        event: {
+          ...event,
+          ...written,
+          etag: 'v2',
+          recurring: written.components[0].properties.some(
+            (p) => p.name === 'RRULE'
+          ),
+        },
+      }))
+    const view = show()
+    await screen.findByLabelText('Title')
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Repeat' }), {
+      key: 'ArrowDown',
+    })
+    fireEvent.keyDown(await screen.findByRole('option', { name: 'Never' }), {
+      key: 'Enter',
+    })
+    leave(title())
+    fireEvent.click(await screen.findByRole('button', { name: 'All events' }))
+    await waitFor(() => expect(state.update).toHaveBeenCalledTimes(1))
+    await act(async () => {})
+    // The editor's query holds what the save answered, as the app's does.
+    const answered = (await state.update.mock.results[0].value) as {
+      event: unknown
+    }
+    state.event = answered.event
+    const calls = setEditing.mock.calls
+    if (calls.length) state.editing = calls[calls.length - 1][0]
+    view.rerender(
+      <I18nProvider i18n={i18n}>
+        <EventEditor />
+      </I18nProvider>
+    )
+    fireEvent.change(title(), { target: { value: 'Standup' } })
+    leave(title())
+    await waitFor(() => expect(state.update).toHaveBeenCalledTimes(2))
+    expect(screen.queryByRole('button', { name: 'All events' })).toBeNull()
+    const dates = (call: number) =>
+      (
+        state.update.mock.calls[call][0] as { components: Component[] }
+      ).components.map((component) =>
+        component.properties
+          .filter((p) => ['DTSTART', 'RRULE', 'RECURRENCE-ID'].includes(p.name))
+          .map((p) => `${p.name} ${p.value}`)
+      )
+    expect(dates(0)).toEqual([['DTSTART 20260925T120000Z']])
+    expect(dates(1)).toEqual(dates(0))
+  })
+
+  describe('moved where its rule cannot carry it', () => {
+    // The 25th of each month from 25 September 2026, October's set to the
+    // 29th: past the 28 days every month has.
+    const refusal =
+      "This series can't be moved that way. Change its repeat in the editor."
+    async function monthly() {
+      const event = await stored(true)
+      event.components[0].properties = event.components[0].properties.map(
+        (item) =>
+          item.name === 'RRULE'
+            ? { ...item, value: 'FREQ=MONTHLY;BYMONTHDAY=25' }
+            : item
+      )
+      state.editing = {
+        mode: 'edit',
+        event: 'e1',
+        start: Date.UTC(2026, 9, 25, 12) / 1000,
+      }
+      show()
+      await screen.findByLabelText('Title')
+      const start = document.getElementById('event-start') as HTMLInputElement
+      fireEvent.focus(start)
+      fireEvent.change(start, { target: { value: '2026-10-29' } })
+      fireEvent.blur(start)
+      return start
+    }
+
+    it.each([['All events'], [/following/i]])(
+      'says so for %s, writes nothing and stays open',
+      async (scope) => {
+        const start = await monthly()
+        leave(title())
+        fireEvent.click(await screen.findByRole('button', { name: scope }))
+        await waitFor(() => expect(toasts.error).toHaveBeenCalledWith(refusal))
+        expect(state.update).not.toHaveBeenCalled()
+        expect(state.split).not.toHaveBeenCalled()
+        expect(setEditing).not.toHaveBeenCalled()
+        expect(start).toHaveValue('2026-10-29')
+      }
+    )
+
+    it('says so for a copy of every occurrence, and opens none', async () => {
+      await monthly()
+      fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'All events' }))
+      await waitFor(() => expect(toasts.error).toHaveBeenCalledWith(refusal))
+      expect(setEditing).not.toHaveBeenCalled()
+    })
+
+    it('says so on closing, and offers to discard the move, staying open', async () => {
+      await monthly()
+      close()
+      fireEvent.click(await screen.findByRole('button', { name: 'All events' }))
+      await waitFor(() => expect(toasts.error).toHaveBeenCalledWith(refusal))
+      expect(await screen.findByText('Discard draft?')).toBeInTheDocument()
+      expect(setEditing).not.toHaveBeenCalledWith(null)
+      expect(state.update).not.toHaveBeenCalled()
+    })
+  })
+
+  it('goes on at the day the form set where an ordinal save moves its series by months', async () => {
+    // The fourth Thursday from 28 May 2026; November's, the 26th, set to the
+    // 27th, the fourth Friday: the series is the fourth Friday from May's,
+    // the 22nd (#301), so November's is the 27th.
+    const event = await stored(true)
+    const values: Record<string, string> = {
+      RRULE: 'FREQ=MONTHLY;BYDAY=4TH',
+      DTSTART: '20260528T120000',
+      DTEND: '20260528T130000',
+    }
+    event.components[0].properties = event.components[0].properties.map(
+      (item) =>
+        item.name in values ? { ...item, value: values[item.name] } : item
+    )
+    state.editing = {
+      mode: 'edit',
+      event: 'e1',
+      start: Date.UTC(2026, 10, 26, 12) / 1000,
+    }
+    show()
+    await screen.findByLabelText('Title')
+    const start = document.getElementById('event-start') as HTMLInputElement
+    fireEvent.focus(start)
+    fireEvent.change(start, { target: { value: '2026-11-27' } })
+    fireEvent.blur(start)
+    leave(title())
+    fireEvent.click(await screen.findByRole('button', { name: 'All events' }))
+    await waitFor(() => expect(state.update).toHaveBeenCalledTimes(1))
+    await act(async () => {})
+    const next = Date.UTC(2026, 10, 27, 12) / 1000
+    expect(setEditing).toHaveBeenLastCalledWith({
+      mode: 'edit',
+      event: 'e1',
+      start: next,
+      occurrence: next,
+    })
+    expect(start).toHaveValue('2026-11-27')
   })
 
   it('goes on as the new series a change to this and the following occurrences makes', async () => {
@@ -757,6 +1151,1080 @@ describe('EventEditor copying', () => {
     expect(state.create).not.toHaveBeenCalled()
     expect(state.update).not.toHaveBeenCalled()
   })
+})
+
+// A daily series moved an hour on in the editor takes the dates it carries
+// along by the clock, as "All events" and "This and following" write them.
+// New York's clocks go from 02:00 to 03:00 on 10 March 2024, so no instant
+// reads 02:30 that day: the server places a date written then after the
+// gap, at 03:30 in summer time, as it places the series' own occurrence.
+// London's 01:00 to 02:00 comes round twice on 27 October 2024, and the
+// server takes the first, in summer time.
+describe('EventEditor moving a series with what it carries', () => {
+  const YORK = 'America/New_York'
+  const LONDON = 'Europe/London'
+  const tzid = (zone: string, name: string, value: string) => ({
+    name,
+    params: { TZID: [zone] },
+    value,
+  })
+  const plain = (name: string, value: string) => ({ name, params: {}, value })
+  const at = (text: string) => Date.parse(text) / 1000
+
+  /** A daily series in `zone` from `start` to `end`, with `extra` properties. */
+  function daily(
+    zone: string,
+    start: string,
+    end: string,
+    ...extra: Component['properties']
+  ): Component {
+    return {
+      name: 'VEVENT',
+      properties: [
+        plain('UID', 'uid-1@mochi'),
+        plain('SUMMARY', 'Night shift'),
+        tzid(zone, 'DTSTART', start),
+        tzid(zone, 'DTEND', end),
+        plain('RRULE', 'FREQ=DAILY'),
+        ...extra,
+      ],
+      components: [],
+    }
+  }
+
+  /** The override of the occurrence `named`, moved to `start` until `end`. */
+  function override(
+    zone: string,
+    named: string,
+    start: string,
+    end: string
+  ): Component {
+    return {
+      name: 'VEVENT',
+      properties: [
+        plain('UID', 'uid-1@mochi'),
+        plain('SUMMARY', 'Night shift, late'),
+        tzid(zone, 'RECURRENCE-ID', named),
+        tzid(zone, 'DTSTART', start),
+        tzid(zone, 'DTEND', end),
+      ],
+      components: [],
+    }
+  }
+
+  /**
+   * The stored series, opened on the occurrence at `opens`, with the
+   * reading the listing gives it where `reading` is given.
+   */
+  function series(components: Component[], opens: number, reading?: string) {
+    state.event = {
+      id: 'e1',
+      calendar: 'c1',
+      etag: 'v1',
+      recurring: true,
+      summary: 'Night shift',
+      updated: 1,
+      components,
+    }
+    state.editing = { mode: 'edit', event: 'e1', start: opens, reading }
+  }
+
+  // The 10th's occurrence of a New York series at 02:30 as the server lists
+  // it, after the gap with its reading, and as the editor goes on to one it
+  // saved there, with none, to be read from the series.
+  const TENTH = [
+    ['with its reading', '2024-03-10T07:30:00Z', '20240310T023000'],
+    ['with none, after a save', '2024-03-10T07:30:00Z', undefined],
+  ] as const
+
+  /** The start time typed as `time`. */
+  const typed = (time: string) => () => {
+    const field = document.querySelector<HTMLInputElement>(
+      '[aria-label="Start time"]'
+    )!
+    fireEvent.change(field, { target: { value: time } })
+    fireEvent.keyDown(field, { key: 'Enter' })
+  }
+
+  /** The start's zone, and the end's with it, set to `zone`. */
+  const zoned = (zone: string) => async () => {
+    fireEvent.click(screen.getByRole('combobox', { name: 'Start time zone' }))
+    fireEvent.change(await screen.findByPlaceholderText('Search time zone'), {
+      target: { value: zone.split('/')[1] },
+    })
+    const listed = await within(
+      screen.getByRole('dialog', { name: 'Start time zone' })
+    ).findByText(zone)
+    fireEvent.click(listed.closest('[cmdk-item]')!)
+    await waitFor(() =>
+      expect(screen.queryByPlaceholderText('Search time zone')).toBeNull()
+    )
+  }
+
+  /**
+   * What saving the series for `scope` writes once `change` is made in the
+   * editor: the new series' start and listed dates, and its override's
+   * RECURRENCE-ID, DTSTART and DTEND, each as its value and TZID. With
+   * `zone`, the user's own zone is that zone, which a floating series is
+   * read in; it is the device's while the preference is "auto".
+   */
+  async function saved(
+    change: () => unknown,
+    scope: string | RegExp = 'All events',
+    zone?: string
+  ) {
+    const device = process.env.TZ
+    if (zone) {
+      process.env.TZ = zone
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => ({ ok: false, json: async () => null }))
+      )
+      render(
+        <I18nProvider i18n={i18n}>
+          <LocaleProvider>
+            <EventEditor />
+          </LocaleProvider>
+        </I18nProvider>
+      )
+    } else {
+      show()
+    }
+    const components = await (async () => {
+      try {
+        await waitFor(() => expect(title()).toHaveValue('Night shift'))
+        await change()
+        leave(title())
+        fireEvent.click(await screen.findByRole('button', { name: scope }))
+        return await waitFor(() => {
+          if (scope === 'All events') {
+            expect(state.update).toHaveBeenCalledTimes(1)
+            return (
+              state.update.mock.calls[0][0] as { components: Component[] }
+            ).components
+          }
+          expect(state.split).toHaveBeenCalledTimes(1)
+          return (state.split.mock.calls[0][0] as { following: Component[] })
+            .following
+        })
+      } finally {
+        if (zone) {
+          if (device === undefined) delete process.env.TZ
+          else process.env.TZ = device
+          vi.unstubAllGlobals()
+        }
+      }
+    })()
+    const head = components.find(
+      (item) => !item.properties.some((p) => p.name === 'RECURRENCE-ID')
+    )!
+    const late = components.find((item) =>
+      item.properties.some((p) => p.name === 'RECURRENCE-ID')
+    )
+    const all = (item: Component | undefined, name: string) =>
+      (item?.properties ?? [])
+        .filter((p) => p.name === name)
+        .map((p) => [p.value, p.params.TZID?.[0] ?? null])
+    return {
+      start: all(head, 'DTSTART'),
+      excluded: all(head, 'EXDATE'),
+      added: all(head, 'RDATE'),
+      occurrence: all(late, 'RECURRENCE-ID'),
+      late: [...all(late, 'DTSTART'), ...all(late, 'DTEND')],
+    }
+  }
+
+  it.each([
+    ['All events', '2024-03-01T07:30:00Z', '20240301T033000'],
+    [/following/i, '2024-03-05T07:30:00Z', '20240305T033000'],
+  ])(
+    'carries dates written at a time the clocks skip by their readings, so each goes on naming its occurrence (%s)',
+    async (scope, opens, start) => {
+      // Daily at 02:30 from 1 March: the 10th's 02:30 is excluded, and 02:45
+      // is added and moved to 05:00, each written as it reads. Moved to
+      // 03:30, each moves an hour on its clock with the series.
+      series(
+        [
+          daily(
+            YORK,
+            '20240301T023000',
+            '20240301T033000',
+            tzid(YORK, 'EXDATE', '20240310T023000'),
+            tzid(YORK, 'RDATE', '20240310T024500')
+          ),
+          override(
+            YORK,
+            '20240310T024500',
+            '20240310T050000',
+            '20240310T060000'
+          ),
+        ],
+        at(opens)
+      )
+      expect(await saved(typed('03:30'), scope)).toEqual({
+        start: [[start, YORK]],
+        excluded: [['20240310T033000', YORK]],
+        added: [['20240310T034500', YORK]],
+        occurrence: [['20240310T034500', YORK]],
+        late: [
+          ['20240310T060000', YORK],
+          ['20240310T070000', YORK],
+        ],
+      })
+    }
+  )
+
+  it('keeps an override of an occurrence the clocks skip on that occurrence', async () => {
+    // The series' own 02:30 on the 10th, moved to 05:00.
+    series(
+      [
+        daily(YORK, '20240301T023000', '20240301T033000'),
+        override(YORK, '20240310T023000', '20240310T050000', '20240310T060000'),
+      ],
+      at('2024-03-01T07:30:00Z')
+    )
+    expect(await saved(typed('03:30'))).toEqual({
+      start: [['20240301T033000', YORK]],
+      excluded: [],
+      added: [],
+      occurrence: [['20240310T033000', YORK]],
+      late: [
+        ['20240310T060000', YORK],
+        ['20240310T070000', YORK],
+      ],
+    })
+  })
+
+  it.each(
+    TENTH.flatMap(
+      ([listed, opens, reading]) =>
+        [
+          [
+            '03:30',
+            listed,
+            opens,
+            reading,
+            '20240310T033000',
+            '20240312T033000',
+          ],
+          [
+            '02:45',
+            listed,
+            opens,
+            reading,
+            '20240310T024500',
+            '20240312T024500',
+          ],
+        ] as const
+    )
+  )(
+    'moves the dates after a cut at an occurrence the clocks skip by as far as its time of day moved, to %s, opened %s',
+    async (time, _, opens, reading, start, excluded) => {
+      // The 10th's occurrence, which the editor opens at the series' 02:30:
+      // moved to 03:30 the series goes an hour on, and to 02:45, a reading
+      // the clocks skip as well, a quarter of an hour, and the 12th's
+      // exclusion with it.
+      series(
+        [
+          daily(
+            YORK,
+            '20240301T023000',
+            '20240301T033000',
+            tzid(YORK, 'EXDATE', '20240312T023000')
+          ),
+        ],
+        at(opens),
+        reading
+      )
+      expect(await saved(typed(time), /following/i)).toEqual({
+        start: [[start, YORK]],
+        excluded: [[excluded, YORK]],
+        added: [],
+        occurrence: [],
+        late: [],
+      })
+    }
+  )
+
+  it.each([
+    [
+      'Havana, whose clocks go from midnight to 01:00 on 10 March 2024',
+      'America/Havana',
+      // Daily at 00:30: the server places the 10th's occurrence after the
+      // gap, at 01:30 that day.
+      ['20240301T003000', '20240301T013000', '20240312T003000'],
+      ['2024-03-10T05:30:00Z', '20240310T003000'],
+      ['00:45', '20240310T004500', '20240312T004500'],
+    ],
+    [
+      'Dhaka, whose clocks went from 23:00 to midnight on 19 June 2009',
+      'Asia/Dhaka',
+      // Daily at 23:30: the server places the 19th's occurrence at 00:30
+      // on the 20th, the day after its reading.
+      ['20090615T233000', '20090616T003000', '20090621T233000'],
+      ['2009-06-19T17:30:00Z', '20090619T233000'],
+      ['23:45', '20090619T234500', '20090621T234500'],
+    ],
+    [
+      'Dhaka, read from the series',
+      'Asia/Dhaka',
+      ['20090615T233000', '20090616T003000', '20090621T233000'],
+      ['2009-06-19T17:30:00Z', undefined],
+      ['23:45', '20090619T234500', '20090621T234500'],
+    ],
+  ] as const)(
+    'opens and cuts an occurrence by its reading in %s',
+    async (
+      _,
+      zone,
+      [first, end, exclusion],
+      [opens, reading],
+      [time, start, excluded]
+    ) => {
+      // Opened at the series' reading on the occurrence's own day, and moved
+      // a quarter of an hour on from there: the series goes a quarter of an
+      // hour on, and its exclusion two days later with it.
+      series(
+        [daily(zone, first, end, tzid(zone, 'EXDATE', exclusion))],
+        at(opens),
+        reading
+      )
+      expect(await saved(typed(time), /following/i)).toEqual({
+        start: [[start, zone]],
+        excluded: [[excluded, zone]],
+        added: [],
+        occurrence: [],
+        late: [],
+      })
+    }
+  )
+
+  // Kiritimati's clocks went from 23:59 on 30 December 1994 to midnight on
+  // 1 January 1995, and Apia's from 23:59 on 29 December 2011 to midnight on
+  // the 31st: each skipped a whole day, so 10:00 that day and 10:00 the next
+  // name one instant, which the server lists the skipped day's occurrence
+  // at. Which day it is the series' rule says.
+  it.each([
+    [
+      'on Tuesdays and Saturdays',
+      'Pacific/Kiritimati',
+      '19941213',
+      'FREQ=WEEKLY;BYDAY=TU,SA',
+      '1994-12-31T20:00:00Z',
+      '19941231T100000',
+    ],
+    [
+      'on Sundays',
+      'Pacific/Kiritimati',
+      '19941218',
+      'FREQ=WEEKLY',
+      '1994-12-31T20:00:00Z',
+      '19950101T100000',
+    ],
+    [
+      'on every other weekend, its weeks from Sunday',
+      'Pacific/Kiritimati',
+      '19941217',
+      'FREQ=WEEKLY;INTERVAL=2;BYDAY=SA,SU;WKST=SU',
+      '1994-12-31T20:00:00Z',
+      '19941231T100000',
+    ],
+    [
+      'yearly',
+      'Pacific/Kiritimati',
+      '19931231',
+      'FREQ=YEARLY',
+      '1994-12-31T20:00:00Z',
+      '19941231T100000',
+    ],
+    [
+      'weekly',
+      'Pacific/Apia',
+      '20111216',
+      'FREQ=WEEKLY',
+      '2011-12-30T20:00:00Z',
+      '20111230T100000',
+    ],
+    [
+      'monthly',
+      'Pacific/Apia',
+      '20111130',
+      'FREQ=MONTHLY',
+      '2011-12-30T20:00:00Z',
+      '20111230T100000',
+    ],
+    [
+      'every other day',
+      'Pacific/Apia',
+      '20111228',
+      'FREQ=DAILY;INTERVAL=2',
+      '2011-12-30T20:00:00Z',
+      '20111230T100000',
+    ],
+  ])(
+    'opens an occurrence of a series %s in %s around a whole day the clocks skip on the day its rule gives',
+    async (_, zone, first, rule, opens, start) => {
+      series(
+        [
+          {
+            name: 'VEVENT',
+            properties: [
+              plain('UID', 'uid-1@mochi'),
+              plain('SUMMARY', 'Night shift'),
+              tzid(zone, 'DTSTART', `${first}T100000`),
+              tzid(zone, 'DTEND', `${first}T110000`),
+              plain('RRULE', rule),
+            ],
+            components: [],
+          },
+        ],
+        at(opens)
+      )
+      const written = await saved(
+        () =>
+          fireEvent.change(title(), { target: { value: 'Night shift, late' } }),
+        /following/i
+      )
+      expect(written.start).toEqual([[start, zone]])
+    }
+  )
+
+  it('cuts a series of listed dates alone at the occurrence for "This and following"', async () => {
+    // From 22 September 2026 at 10:00 in London, with the 25th, the 29th
+    // and 6 October listed and no rule: cut at the 29th, the 25th stays with
+    // the series before, and the 29th and 6 October go on as the new one.
+    series(
+      [
+        {
+          name: 'VEVENT',
+          properties: [
+            plain('UID', 'uid-1@mochi'),
+            plain('SUMMARY', 'Night shift'),
+            tzid(LONDON, 'DTSTART', '20260922T100000'),
+            tzid(LONDON, 'DTEND', '20260922T110000'),
+            tzid(
+              LONDON,
+              'RDATE',
+              '20260925T100000,20260929T100000,20261006T100000'
+            ),
+          ],
+          components: [],
+        },
+      ],
+      at('2026-09-29T09:00:00Z')
+    )
+    show()
+    await waitFor(() => expect(title()).toHaveValue('Night shift'))
+    fireEvent.change(title(), { target: { value: 'Night shift, late' } })
+    leave(title())
+    fireEvent.click(await screen.findByRole('button', { name: /following/i }))
+    await waitFor(() => expect(state.split).toHaveBeenCalledTimes(1))
+    expect(state.update).not.toHaveBeenCalled()
+    const { components, following } = state.split.mock.calls[0][0] as {
+      components: Component[]
+      following: Component[]
+    }
+    const values = (item: Component, name: string) =>
+      item.properties.filter((p) => p.name === name).map((p) => p.value)
+    expect([
+      values(components[0], 'DTSTART'),
+      values(components[0], 'RDATE'),
+      values(components[0], 'RRULE'),
+      values(following[0], 'DTSTART'),
+      values(following[0], 'RDATE'),
+      values(following[0], 'RRULE'),
+    ]).toEqual([
+      ['20260922T100000'],
+      ['20260925T100000'],
+      [],
+      ['20260929T100000'],
+      ['20260929T100000', '20261006T100000'],
+      [],
+    ])
+  })
+
+  it('opens a date listed on a whole day the clocks skip on that date', async () => {
+    // From Saturday 24 December 1994, with Saturday the 31st listed: its
+    // copy opens on the 31st, not Sunday the 1st, whose 10:00 is the same
+    // instant.
+    const KIRITIMATI = 'Pacific/Kiritimati'
+    series(
+      [
+        {
+          name: 'VEVENT',
+          properties: [
+            plain('UID', 'uid-1@mochi'),
+            plain('SUMMARY', 'Night shift'),
+            tzid(KIRITIMATI, 'DTSTART', '19941224T100000'),
+            tzid(KIRITIMATI, 'DTEND', '19941224T110000'),
+            tzid(KIRITIMATI, 'RDATE', '19941231T100000'),
+          ],
+          components: [],
+        },
+      ],
+      at('1994-12-31T20:00:00Z')
+    )
+    show()
+    await waitFor(() => expect(title()).toHaveValue('Night shift'))
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'This event' }))
+    expect(setEditing).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: 'create',
+        draft: expect.objectContaining({ start: '1994-12-31', startTime: 600 }),
+      })
+    )
+  })
+
+  /** Daily at 02:30 from 1 March, with the 12th's excluded. */
+  const nightly = () =>
+    daily(
+      YORK,
+      '20240301T023000',
+      '20240301T033000',
+      tzid(YORK, 'EXDATE', '20240312T023000')
+    )
+
+  it.each(
+    TENTH.flatMap(
+      ([listed, opens, reading]) =>
+        [
+          ['All events', listed, opens, reading, '20240301T023000'],
+          [/following/i, listed, opens, reading, '20240310T023000'],
+        ] as const
+    )
+  )(
+    "opens a later occurrence the clocks skip at the series' reading, and saving only its title leaves the series there (%s, opened %s)",
+    async (scope, _, opens, reading, start) => {
+      // The 10th's occurrence opens at 02:30, as the series writes it.
+      series([nightly()], at(opens), reading)
+      expect(
+        await saved(() => {
+          expect(
+            document.querySelector('[aria-label="Start time"]')
+          ).toHaveValue('02:30')
+          fireEvent.change(title(), { target: { value: 'Night shift, late' } })
+        }, scope)
+      ).toEqual({
+        start: [[start, YORK]],
+        excluded: [['20240312T023000', YORK]],
+        added: [],
+        occurrence: [],
+        late: [],
+      })
+    }
+  )
+
+  it.each([
+    ['with its reading', '2024-03-10T07:00:00Z', '20240310T020000'],
+    ['with none, after a save', '2024-03-10T07:00:00Z', undefined],
+  ])(
+    "opens a later occurrence whose start and end the clocks both skip at the series' readings, opened %s",
+    async (_, opens, reading) => {
+      // Daily from 02:00 to 02:45, both readings the 10th skips: its
+      // occurrence opens at 02:00 to 02:45, and the series goes on so from
+      // it.
+      series(
+        [daily(YORK, '20240301T020000', '20240301T024500')],
+        at(opens),
+        reading
+      )
+      await saved(
+        () =>
+          fireEvent.change(title(), {
+            target: { value: 'Night shift, late' },
+          }),
+        /following/i
+      )
+      const { following } = state.split.mock.calls[0][0] as {
+        following: Component[]
+      }
+      expect(
+        following[0].properties
+          .filter((p) => p.name === 'DTSTART' || p.name === 'DTEND')
+          .map((p) => p.value)
+      ).toEqual(['20240310T020000', '20240310T024500'])
+    }
+  )
+
+  it.each(TENTH)(
+    "copies a later occurrence the clocks skip at the series' reading, opened %s",
+    async (_, opens, reading) => {
+      // 02:30 that day names 07:30Z, as 03:30 does, so the hour the
+      // occurrence lasts ends at 04:30.
+      series([nightly()], at(opens), reading)
+      show()
+      await waitFor(() => expect(title()).toHaveValue('Night shift'))
+      fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'This event' }))
+      expect(setEditing).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mode: 'create',
+          draft: expect.objectContaining({
+            start: '2024-03-10',
+            startTime: 150,
+            finish: '2024-03-10',
+            finishTime: 270,
+          }),
+        })
+      )
+    }
+  )
+
+  it.each(TENTH)(
+    'moves a series from the reading a later occurrence the clocks skip opens at, opened %s',
+    async (_, opens, reading) => {
+      // The 10th's occurrence, opened at 02:30 and moved to 03:30: the
+      // series goes an hour on, and the 12th's exclusion with it.
+      series([nightly()], at(opens), reading)
+      expect(await saved(typed('03:30'))).toEqual({
+        start: [['20240301T033000', YORK]],
+        excluded: [['20240312T033000', YORK]],
+        added: [],
+        occurrence: [],
+        late: [],
+      })
+    }
+  )
+
+  it('opens a date listed at another time the clocks skip at the reading the listing gives it, and moves the series from there', async () => {
+    // Daily at 09:00 from 1 March, with 02:30 on the 10th listed, which the
+    // server lists after the gap, at 03:30 in summer time: the series' own
+    // time of day does not find its reading, which the listing gives. Typed
+    // to 03:30, the series goes an hour on from it.
+    series(
+      [
+        daily(
+          YORK,
+          '20240301T090000',
+          '20240301T100000',
+          tzid(YORK, 'RDATE', '20240310T023000')
+        ),
+      ],
+      at('2024-03-10T07:30:00Z'),
+      '20240310T023000'
+    )
+    const written = await saved(() => {
+      expect(document.querySelector('[aria-label="Start time"]')).toHaveValue(
+        '02:30'
+      )
+      typed('03:30')()
+    })
+    expect(written.start).toEqual([['20240301T100000', YORK]])
+  })
+
+  it.each(TENTH)(
+    "opens and moves a floating series by its readings in the user's zone, opened %s",
+    async (_, opens, reading) => {
+      // Floating daily at 02:30, read in New York, the user's zone: on the
+      // 10th 01:45 is added and moved to 01:50 until 04:00, and the 12th's
+      // excluded. The 10th's occurrence opens at 02:30, and moved to 03:30
+      // each date goes an hour on its clock with the series, floating
+      // still, those landing on readings the 10th skips written at those
+      // readings.
+      series(
+        [
+          {
+            name: 'VEVENT',
+            properties: [
+              plain('UID', 'uid-1@mochi'),
+              plain('SUMMARY', 'Night shift'),
+              plain('DTSTART', '20240301T023000'),
+              plain('DTEND', '20240301T033000'),
+              plain('RRULE', 'FREQ=DAILY'),
+              plain('EXDATE', '20240312T023000'),
+              plain('RDATE', '20240310T014500'),
+            ],
+            components: [],
+          },
+          {
+            name: 'VEVENT',
+            properties: [
+              plain('UID', 'uid-1@mochi'),
+              plain('SUMMARY', 'Night shift, late'),
+              plain('RECURRENCE-ID', '20240310T014500'),
+              plain('DTSTART', '20240310T015000'),
+              plain('DTEND', '20240310T040000'),
+            ],
+            components: [],
+          },
+        ],
+        at(opens),
+        reading
+      )
+      expect(
+        await saved(
+          () => {
+            // On the clock the user's locale reads, 24-hour or 12.
+            expect(
+              document.querySelector<HTMLInputElement>(
+                '[aria-label="Start time"]'
+              )!.value
+            ).toMatch(/^0?2:30(\s?AM)?$/)
+            typed('03:30')()
+          },
+          'All events',
+          YORK
+        )
+      ).toEqual({
+        start: [['20240301T033000', null]],
+        excluded: [['20240312T033000', null]],
+        added: [['20240310T024500', null]],
+        occurrence: [['20240310T024500', null]],
+        late: [
+          ['20240310T025000', null],
+          ['20240310T050000', null],
+        ],
+      })
+    }
+  )
+
+  it('takes the dates along when a series at 01:30 on the day the clocks skip to 03:00 is typed to 02:30 there', async () => {
+    // Daily from 01:30 on the 10th, with the 12th's excluded. 02:30 that
+    // day names the instant 03:30 does, but the series is at 02:30 from
+    // the next day on, and its exclusion with it.
+    series(
+      [
+        daily(
+          YORK,
+          '20240310T013000',
+          '20240310T023000',
+          tzid(YORK, 'EXDATE', '20240312T013000')
+        ),
+      ],
+      at('2024-03-10T06:30:00Z')
+    )
+    expect(await saved(typed('02:30'))).toEqual({
+      start: [['20240310T023000', YORK]],
+      excluded: [['20240312T023000', YORK]],
+      added: [],
+      occurrence: [],
+      late: [],
+    })
+  })
+
+  it('writes dates moved onto a time the clocks skip at that reading, as the series is', async () => {
+    // Daily at 01:30 from 1 March: the 10th's 01:30 excluded, and 01:45
+    // added and moved to 01:50 until 04:00. Moved to 02:30, each date lands
+    // on a reading the 10th skips, which names the instant its occurrence
+    // is placed at and moves with the series from there next time.
+    series(
+      [
+        daily(
+          YORK,
+          '20240301T013000',
+          '20240301T023000',
+          tzid(YORK, 'EXDATE', '20240310T013000'),
+          tzid(YORK, 'RDATE', '20240310T014500')
+        ),
+        override(YORK, '20240310T014500', '20240310T015000', '20240310T040000'),
+      ],
+      at('2024-03-01T06:30:00Z')
+    )
+    expect(await saved(typed('02:30'))).toEqual({
+      start: [['20240301T023000', YORK]],
+      excluded: [['20240310T023000', YORK]],
+      added: [['20240310T024500', YORK]],
+      occurrence: [['20240310T024500', YORK]],
+      late: [
+        ['20240310T025000', YORK],
+        ['20240310T050000', YORK],
+      ],
+    })
+  })
+
+  it('carries dates written at a time the clocks skip by their readings into another zone', async () => {
+    // The 02:30 series moved to Phoenix, which keeps winter time all year,
+    // at 02:30 there: each date written in New York moves from its reading
+    // there to the same reading in Phoenix, and is written back in New York.
+    // The override lasts an hour, from 02:50, which names 07:50Z as 03:50
+    // does, to 04:50, and keeps it.
+    const PHOENIX = 'America/Phoenix'
+    series(
+      [
+        daily(
+          YORK,
+          '20240301T023000',
+          '20240301T033000',
+          tzid(YORK, 'EXDATE', '20240310T023000'),
+          tzid(YORK, 'RDATE', '20240310T024500')
+        ),
+        override(YORK, '20240310T024500', '20240310T025000', '20240310T045000'),
+      ],
+      at('2024-03-01T07:30:00Z')
+    )
+    expect(await saved(zoned(PHOENIX))).toEqual({
+      start: [['20240301T023000', PHOENIX]],
+      excluded: [['20240310T053000', YORK]],
+      added: [['20240310T054500', YORK]],
+      occurrence: [['20240310T024500', PHOENIX]],
+      late: [
+        ['20240310T055000', YORK],
+        ['20240310T065000', YORK],
+      ],
+    })
+  })
+
+  it.each(
+    TENTH.flatMap(
+      ([listed, opens, reading]) =>
+        [
+          [
+            'moved to 03:30',
+            listed,
+            opens,
+            reading,
+            typed('03:30'),
+            YORK,
+            '20240310T033000',
+            '20240312T033000',
+          ],
+          [
+            'moved to Phoenix',
+            listed,
+            opens,
+            reading,
+            zoned('America/Phoenix'),
+            'America/Phoenix',
+            '20240310T023000',
+            '20240312T053000',
+          ],
+        ] as const
+    )
+  )(
+    'moves a series written at a time the clocks skip from that reading when %s on its first occurrence, opened %s',
+    async (_, __, opens, reading, change, zone, start, excluded) => {
+      // Daily from 02:30 on the 10th, with the 12th's excluded.
+      series(
+        [
+          daily(
+            YORK,
+            '20240310T023000',
+            '20240310T033000',
+            tzid(YORK, 'EXDATE', '20240312T023000')
+          ),
+        ],
+        at(opens),
+        reading
+      )
+      expect(await saved(change)).toEqual({
+        start: [[start, zone]],
+        excluded: [[excluded, YORK]],
+        added: [],
+        occurrence: [],
+        late: [],
+      })
+    }
+  )
+
+  it('carries dates in the hour the clocks read twice, and those written in UTC or another zone, as before', async () => {
+    // Daily at 00:30 in London from 20 October 2024, moved to 01:30. On the
+    // 27th 01:30 is added and moved to 03:00, the 00:30 occurrence is
+    // excluded in UTC, and 00:30 UTC, the first 01:30, is added written in
+    // New York too. Each lands where it did before readings were kept: a
+    // reading the clocks read twice names the instant the server places it
+    // at, and the others move by their instants. The two added, which named
+    // one instant before, are left as they were, both written (#367).
+    series(
+      [
+        daily(
+          LONDON,
+          '20241020T003000',
+          '20241020T013000',
+          plain('EXDATE', '20241026T233000Z'),
+          tzid(LONDON, 'RDATE', '20241027T013000'),
+          tzid(YORK, 'RDATE', '20241026T203000')
+        ),
+        override(
+          LONDON,
+          '20241027T013000',
+          '20241027T030000',
+          '20241027T040000'
+        ),
+      ],
+      at('2024-10-19T23:30:00Z')
+    )
+    expect(await saved(typed('01:30'))).toEqual({
+      start: [['20241020T013000', LONDON]],
+      excluded: [['20241027T003000Z', null]],
+      added: [
+        ['20241027T023000', LONDON],
+        ['20241026T223000', YORK],
+      ],
+      occurrence: [['20241027T023000', LONDON]],
+      late: [
+        ['20241027T040000', LONDON],
+        ['20241027T050000', LONDON],
+      ],
+    })
+  })
+
+  it.each([
+    [
+      'Start time zone',
+      [
+        ['20241027T013000', 'Europe/Paris'],
+        ['20241027T023000', 'Europe/Paris'],
+      ],
+    ],
+    [
+      'End time zone',
+      [
+        ['20241027T013000', 'Europe/London'],
+        ['20241027T013000Z', null],
+      ],
+    ],
+  ])(
+    'moves an occurrence ending at the second 01:30 into another zone with the hour it lasts, by its %s',
+    async (picker, written) => {
+      // London's 01:00 to 02:00 comes round twice on 27 October 2024: the
+      // 27th's occurrence of a daily 01:30 to 02:30 runs from the first
+      // 01:30 to the second. Moved to Paris, which reads 01:30 once that
+      // day, it ends an hour after 01:30 there, at 02:30; its end alone
+      // moved there ends at 02:30 there, which Paris reads twice, at the
+      // second.
+      const PARIS = 'Europe/Paris'
+      series(
+        [daily(LONDON, '20241020T013000', '20241020T023000')],
+        at('2024-10-27T00:30:00Z')
+      )
+      show()
+      await waitFor(() => expect(title()).toHaveValue('Night shift'))
+      fireEvent.click(screen.getByRole('combobox', { name: picker }))
+      fireEvent.change(await screen.findByPlaceholderText('Search time zone'), {
+        target: { value: 'Paris' },
+      })
+      const listed = await within(
+        screen.getByRole('dialog', { name: picker })
+      ).findByText(PARIS)
+      fireEvent.click(listed.closest('[cmdk-item]')!)
+      await waitFor(() =>
+        expect(screen.queryByPlaceholderText('Search time zone')).toBeNull()
+      )
+      leave(title())
+      fireEvent.click(await screen.findByRole('button', { name: 'This event' }))
+      await waitFor(() => expect(state.update).toHaveBeenCalledTimes(1))
+      const { components } = state.update.mock.calls[0][0] as {
+        components: Component[]
+      }
+      const moved = components.find((item) =>
+        item.properties.some((p) => p.name === 'RECURRENCE-ID')
+      )!
+      expect(
+        moved.properties
+          .filter((p) => p.name === 'DTSTART' || p.name === 'DTEND')
+          .map((p) => [p.value, p.params.TZID?.[0] ?? null])
+      ).toEqual(written)
+    }
+  )
+
+  it('stays on a date listed at the second 01:30 saved there with "This event"', async () => {
+    // The 27th's second 01:30, 01:30Z, listed beside a daily 01:30, whose
+    // own 27th is the first, 00:30Z: saved alone, it has not moved.
+    series(
+      [
+        daily(
+          LONDON,
+          '20241020T013000',
+          '20241020T023000',
+          plain('RDATE', '20241027T013000Z')
+        ),
+      ],
+      at('2024-10-27T01:30:00Z')
+    )
+    show()
+    await waitFor(() => expect(title()).toHaveValue('Night shift'))
+    fireEvent.change(title(), { target: { value: 'Night shift, late' } })
+    leave(title())
+    fireEvent.click(await screen.findByRole('button', { name: 'This event' }))
+    await waitFor(() => expect(state.update).toHaveBeenCalledTimes(1))
+    // Let the save's answer settle, after which the editor would go on.
+    await act(async () => {})
+    expect(setEditing).not.toHaveBeenCalled()
+    const { components } = state.update.mock.calls[0][0] as {
+      components: Component[]
+    }
+    const value = (name: string) =>
+      components[1].properties.find((p) => p.name === name)?.value
+    expect([value('RECURRENCE-ID'), value('DTSTART')]).toEqual([
+      '20241027T013000Z',
+      '20241027T013000Z',
+    ])
+  })
+
+  it('goes on as the new series "This and following" begins at the second 01:30, there', async () => {
+    const second = at('2024-10-27T01:30:00Z')
+    series(
+      [
+        daily(
+          LONDON,
+          '20241020T013000',
+          '20241020T023000',
+          plain('RDATE', '20241027T013000Z')
+        ),
+      ],
+      second
+    )
+    show()
+    await waitFor(() => expect(title()).toHaveValue('Night shift'))
+    fireEvent.change(title(), { target: { value: 'Night shift, late' } })
+    leave(title())
+    fireEvent.click(await screen.findByRole('button', { name: /following/i }))
+    await waitFor(() => expect(setEditing).toHaveBeenCalled())
+    expect(setEditing.mock.calls[0][0]).toEqual({
+      mode: 'edit',
+      event: 'e7',
+      start: second,
+      occurrence: second,
+    })
+  })
+
+  it.each([
+    ['1994-12-31', '19941231'],
+    ['1995-01-01', '19950101'],
+  ])(
+    'deletes the all-day occurrence the listing dates %s, whose start the next day shares',
+    async (date, excluded) => {
+      // Kiritimati skipped 31 December 1994 whole: that day's midnight and
+      // 1 January's name one instant, and only the date the listing gives
+      // tells which occurrence of a daily series was opened.
+      const whole = (name: string, value: string) => ({
+        name,
+        params: { VALUE: ['DATE'] },
+        value,
+      })
+      series(
+        [
+          {
+            name: 'VEVENT',
+            properties: [
+              plain('UID', 'uid-1@mochi'),
+              plain('SUMMARY', 'Night shift'),
+              whole('DTSTART', '19941229'),
+              whole('DTEND', '19941230'),
+              plain('RRULE', 'FREQ=DAILY'),
+            ],
+            components: [],
+          },
+        ],
+        at('1994-12-31T10:00:00Z'),
+        date
+      )
+      show()
+      await waitFor(() => expect(title()).toHaveValue('Night shift'))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'This event' }))
+      await waitFor(() => expect(state.update).toHaveBeenCalledTimes(1))
+      const { components } = state.update.mock.calls[0][0] as {
+        components: Component[]
+      }
+      expect(
+        components[0].properties
+          .filter((p) => p.name === 'EXDATE')
+          .map((p) => p.value)
+      ).toEqual([excluded])
+    }
+  )
 })
 
 describe('EventEditor making an event from a series', () => {

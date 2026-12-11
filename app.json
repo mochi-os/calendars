@@ -5,7 +5,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 {
-	"version": "2.7",
+	"version": "2.10",
 	"label": "app.name",
 	"classes": ["calendar"],
 	"paths": ["calendars"],
@@ -15,10 +15,10 @@
 	"execute": ["calendars.star"],
 
 	// Set to "2.0" at release: the dev build reports the Makefile version.
-	"require": {"version": {"minimum": "2.0.9"}},
+	"require": {"version": {"minimum": "2.0.26"}},
 
 	"database": {
-		"schema": 11,
+		"schema": 20,
 		"file": "calendars.db",
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"},
@@ -66,8 +66,10 @@
 		"-/token/delete": {"function": "action_token_delete"},
 		// CalDAV, served by core's DAV engine over the dav/* functions below:
 		// public because the engine authenticates every request itself, with a
-		// token the token actions mint.
-		"caldav/*path": {"feature": "caldav", "public": true},
+		// token the token actions mint. Paged: dav/objects applies a query's
+		// start and finish when it lists names alone, so the engine reads a
+		// time range's content a page of names at a time.
+		"caldav/*path": {"feature": "caldav", "public": true, "paged": true},
 
 		// The ICS link others subscribe to: a plain path, as the git clone URL is,
 		// so the token is bound to this key and the SPA catch-all never sees it.
@@ -81,11 +83,11 @@
 	},
 
 	"functions": {
-		"dav/collections": {"function": "function_dav_collections", "permission": "calendars/read"},
-		"dav/collections/create": {"function": "function_dav_collection_create", "permission": "calendars/read"},
-		"dav/collections/delete": {"function": "function_dav_collection_delete", "permission": "calendars/read"},
-		"dav/objects": {"function": "function_dav_objects", "permission": "calendars/read"},
-		"dav/put": {"function": "function_dav_put", "permission": "calendars/read"},
-		"dav/delete": {"function": "function_dav_delete", "permission": "calendars/read"}
+		"dav/collections": {"function": "function_dav_collections"},
+		"dav/collections/create": {"function": "function_dav_collection_create"},
+		"dav/collections/delete": {"function": "function_dav_collection_delete"},
+		"dav/objects": {"function": "function_dav_objects"},
+		"dav/put": {"function": "function_dav_put"},
+		"dav/delete": {"function": "function_dav_delete"}
 	}
 }
