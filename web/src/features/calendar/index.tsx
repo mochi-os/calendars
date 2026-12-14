@@ -38,7 +38,7 @@ import { useCalendarContext } from '@/context/calendar-context'
 import { useCalendarShortcuts } from '@/hooks/use-calendar-shortcuts'
 import { useEventMove } from '@/hooks/use-event-move'
 import { useInstancesQuery } from '@/hooks/use-events'
-import { identity } from '@/hooks/use-previews'
+import { governor, identity } from '@/hooks/use-previews'
 import { useReminder } from '@/hooks/use-reminder'
 import { Agenda } from '@/features/calendar/components/agenda'
 import { EventSummaryPanel } from '@/features/calendar/components/event-summary'
@@ -251,6 +251,7 @@ export function CalendarPage() {
         reading: instance.exception
           ? undefined
           : (instance.reading ?? instance.date),
+        override: governor(instance),
       })
     }
   }

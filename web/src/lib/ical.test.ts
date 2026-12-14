@@ -1255,6 +1255,65 @@ describe('opening an occurrence of a series', () => {
     expect(read.startTime).toBe(14 * 60)
   })
 
+  // The 17th's occurrence and every later one moved to 10:00 and renamed by
+  // an override for this and future occurrences.
+  const second = at('20260917T090000')
+  const ranged = () =>
+    editedComponents(
+      [series],
+      draft({
+        title: 'Later',
+        start: '2026-09-17',
+        startTime: 10 * 60,
+        finish: '2026-09-17',
+        finishTime: 11 * 60,
+      }),
+      'one',
+      second,
+      ZONE
+    ).map((item) => ({
+      ...item,
+      properties: item.properties.map((entry) =>
+        entry.name === 'RECURRENCE-ID'
+          ? { ...entry, params: { ...entry.params, RANGE: ['THISANDFUTURE'] } }
+          : entry
+      ),
+    }))
+
+  it('reads an occurrence a range override governs from it, where it is listed', () => {
+    const governing = { override: second, start: at('20260918T100000') }
+    const read = openedDraft(ranged(), third, 'cal1', ZONE, true, undefined, governing)!
+    expect(read.title).toBe('Later')
+    expect(read.start).toBe('2026-09-18')
+    expect(read.startTime).toBe(10 * 60)
+    expect(read.finishTime).toBe(11 * 60)
+    expect(read.repeat.frequency).toBe('daily')
+    expect(openedDraft(ranged(), third, 'cal1', ZONE, true)!.title).not.toBe(
+      'Later'
+    )
+  })
+
+  it('keeps an override\'s range when a move of the series carries it', () => {
+    const first = at('20260916T090000')
+    const components = ranged()
+    const written = savedComponents(
+      components,
+      {
+        ...openedDraft(components, first, 'cal1', ZONE, true)!,
+        start: '2026-09-17',
+        finish: '2026-09-17',
+      },
+      'all',
+      first,
+      ZONE
+    )
+    const named = written
+      .flatMap((item) => item.properties)
+      .find((entry) => entry.name === 'RECURRENCE-ID')!
+    expect(named.value).toBe('20260918T090000')
+    expect(named.params?.RANGE).toEqual(['THISANDFUTURE'])
+  })
+
   it('reads an event that does not repeat as it is', () => {
     const single = draftComponent(draft())
     const read = openedDraft([single], third, 'cal1', ZONE, false)!

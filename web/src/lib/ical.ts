@@ -3211,7 +3211,12 @@ export function drawnDraft(
  * opened. An override carries no rule, so its draft takes the series' own,
  * which "All events" and "This and following" keep and "This event" drops.
  * An event that does not repeat reads as it is. `given` is the reading the
- * listing gives the occurrence (occurrenceDraft).
+ * listing gives the occurrence (occurrenceDraft). `governing` is, for an
+ * occurrence an override for this and future occurrences governs, that
+ * override's RECURRENCE-ID and where the listing places the occurrence
+ * (Instance.override, Instance.start): with no override of its own, it opens
+ * from that override moved there, not from the master, and "This event"
+ * writes its own override from it.
  */
 export function openedDraft(
   components: Component[],
@@ -3219,17 +3224,22 @@ export function openedDraft(
   calendar: string,
   timezone: string,
   recurring: boolean,
-  given?: string
+  given?: string,
+  governing?: { override: number; start: number }
 ): EventDraft | null {
   const master = masterComponent(components)
   if (!master) return null
   if (!recurring) return componentDraft(master, calendar, timezone)
+  const repeat = componentDraft(master, calendar, timezone).repeat
   const own = overrideComponent(components, start, timezone)
-  if (!own) return occurrenceDraft(master, start, calendar, timezone, given)
-  return {
-    ...componentDraft(own, calendar, timezone),
-    repeat: componentDraft(master, calendar, timezone).repeat,
+  if (own) return { ...componentDraft(own, calendar, timezone), repeat }
+  const ruling = governing
+    ? overrideComponent(components, governing.override, timezone)
+    : undefined
+  if (governing && ruling) {
+    return { ...drawnDraft(ruling, governing.start, calendar, timezone), repeat }
   }
+  return occurrenceDraft(master, start, calendar, timezone, given)
 }
 
 /**
@@ -4231,6 +4241,22 @@ export function splitSeries(
 }
 
 /**
+ * `written`, a RECURRENCE-ID naming a moved occurrence, with the parameters
+ * of `named`, the one it replaces, other than its own form's (TZID, VALUE):
+ * RANGE=THISANDFUTURE among them, without which an override governing every
+ * later occurrence would govern its own alone.
+ */
+function kept(written: Property, named: Property): Property {
+  const params = Object.fromEntries(
+    Object.entries(named.params ?? {}).filter(
+      ([key]) => key.toUpperCase() !== 'TZID' && key.toUpperCase() !== 'VALUE'
+    )
+  )
+  if (Object.keys(params).length === 0) return written
+  return { ...written, params: { ...written.params, ...params } }
+}
+
+/**
  * The overrides of occurrences at or after `from`, following a master that
  * moved as `shift` moves a date (shifting): each keeps its own title and
  * zones, moves by the same shift, its start and its end each, one all day
@@ -4340,7 +4366,7 @@ function carriedOverrides(
       ...rewritten,
       properties: [
         ...rewritten.properties.filter((entry) => !series.has(entry.name)),
-        recurrenceIdentifier(head, occurrence, timezone, named),
+        kept(recurrenceIdentifier(head, occurrence, timezone, named), id),
       ],
     })
   }

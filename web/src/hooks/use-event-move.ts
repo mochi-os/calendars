@@ -60,6 +60,7 @@ import {
   useUpdateEventMutation,
 } from '@/hooks/use-events'
 import {
+  governor,
   hold,
   identity,
   overlay,
@@ -715,6 +716,9 @@ export function useEventMove({
       const given = instance.exception
         ? undefined
         : (instance.reading ?? instance.date)
+      // An occurrence an override for this and future occurrences governs
+      // is dragged as that override places it.
+      const ruling = governor(instance)
       const opened =
         openedDraft(
           event.components,
@@ -722,7 +726,10 @@ export function useEventMove({
           target,
           zone,
           event.recurring,
-          given
+          given,
+          ruling === undefined
+            ? undefined
+            : { override: ruling, start: instance.start }
         ) ?? componentDraft(master, target, zone)
       // The occurrence dragged on its series' clock, as the series names it.
       const slot = situated(event.components, start, zone, given) ?? {

@@ -58,6 +58,13 @@ type Editing =
        * for an all-day one its date (Instance.date).
        */
       reading?: string
+      /**
+       * The override for this and future occurrences that governs the
+       * occurrence, by its RECURRENCE-ID (Instance.override), where it is
+       * not the occurrence's own: the editor opens it from that override, at
+       * `start`.
+       */
+      override?: number
     }
 
 interface CalendarContextValue {

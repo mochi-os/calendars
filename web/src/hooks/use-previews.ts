@@ -185,6 +185,20 @@ export function identity(instance: Instance): string {
 }
 
 /**
+ * The override for this and future occurrences that governs `instance`, by
+ * its RECURRENCE-ID as the listing gives it (Instance.override), where it
+ * names an earlier occurrence than this one: the occurrence opens, and is
+ * rewritten, from it. Undefined for one of the series' own or an override's
+ * own occurrence.
+ */
+export function governor(instance: Instance): number | undefined {
+  const occurrence = instance.occurrence ?? instance.start
+  return instance.override !== undefined && instance.override !== occurrence
+    ? instance.override
+    : undefined
+}
+
+/**
  * `data`, a listing fetched for `listing`, with `previews` drawn over it in
  * turn: each takes away what it covers, unless it is a copy, and adds each
  * occurrence it takes, listed there or among its sources from outside the

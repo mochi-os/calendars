@@ -173,6 +173,15 @@ export function EditorContent({
   // from, or an all-day one's date (Instance.date), which names it; the
   // series is read for it without one.
   const given = editing?.mode === 'edit' ? editing.reading : undefined
+  // The override for this and future occurrences governing it, which it
+  // opens from at the place it is listed (openedDraft).
+  const governed = editing?.mode === 'edit' ? editing.override : undefined
+  const placed = editing?.mode === 'edit' ? editing.start : 0
+  const governing = useMemo(
+    () =>
+      governed === undefined ? undefined : { override: governed, start: placed },
+    [governed, placed]
+  )
 
   const [draft, setDraft] = useState<EventDraft | null>(null)
   const [custom, setCustom] = useState(false)
@@ -279,7 +288,8 @@ export function EditorContent({
       event.calendar,
       format.timezone,
       event.recurring,
-      given
+      given,
+      governing
     )
     if (!opened) return
     // An all-day event holds beneath it the times turning all-day off gives:
@@ -292,7 +302,7 @@ export function EditorContent({
     setUntitled(false)
     setDraft(read)
     setCustom(customised(read.repeat))
-  }, [editing, event, occurrence, given, format.timezone, timed, dirty])
+  }, [editing, event, occurrence, given, governing, format.timezone, timed, dirty])
 
   const close = () => setEditing(null)
 

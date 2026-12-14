@@ -62,6 +62,14 @@ export interface Instance {
    * is.
    */
   occurrence?: number
+  /**
+   * The override that governs the occurrence, by its RECURRENCE-ID given as
+   * `start` is: an override's own, and on each later occurrence an override
+   * for this and future occurrences takes, that override's, where
+   * `occurrence` is the series occurrence it stands for. Absent on the
+   * series' own occurrences, and from a core that predates it.
+   */
+  override?: number
   /** The occurrence carries a reminder of its own. */
   alarm?: boolean
   /**
