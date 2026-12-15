@@ -9,8 +9,7 @@ import {
   SidePanelBody,
   SidePanelHeader,
   SidePanelTitle,
-  connectionErrorMessage,
-  toast,
+  reportPartFailure,
   useLazyPart,
   usePreloadWhenIdle,
 } from '@mochi/web'
@@ -29,10 +28,13 @@ export function EventEditor() {
 
   // The panel cannot work without its editor. It closes and says why, and
   // the next open asks for it again.
-  const loadFailed = useCallback(() => {
-    setEditing(null)
-    toast.error(connectionErrorMessage())
-  }, [setEditing])
+  const loadFailed = useCallback(
+    (error: unknown) => {
+      setEditing(null)
+      void reportPartFailure(error)
+    },
+    [setEditing]
+  )
   const loaded = useLazyPart(editor, editing !== null, loadFailed)
 
   // X, Escape and a click outside ask the editor, which may save on the way
