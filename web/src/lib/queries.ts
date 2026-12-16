@@ -18,7 +18,7 @@ import type { PreferencesResponse } from '@/api/types/preferences'
 // while it is this fresh rather than ask again. Only that long, so a page
 // opened later reads its data afresh, as it did before the loaders. Writes
 // refetch whatever they change however fresh it is.
-export const LOADED_FRESH = 3_000
+const LOADED_FRESH = 3_000
 
 export const calendarKeys = {
   all: () => ['calendars'] as const,

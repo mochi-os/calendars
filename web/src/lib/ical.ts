@@ -4836,6 +4836,9 @@ export function formCopy(
   return { ...moved, repeat: { ...moved.repeat, weekdays } }
 }
 
+// regional's answer for each zone name it has been asked about.
+const regionalAnswers = new Map<string, string | undefined>()
+
 /**
  * The zone an end of an occurrence as the listing gives it (Instance.zone)
  * is shown in apart from the user's own: the one it was written in, unless
@@ -4846,12 +4849,19 @@ export function formCopy(
  */
 export function regional(zone: string | undefined): string | undefined {
   if (!zone) return undefined
+  // The answer for a name never changes within a page, and building a
+  // formatter costs far more than looking it up: the listing asks for both
+  // ends of every occurrence on each render.
+  if (regionalAnswers.has(zone)) return regionalAnswers.get(zone)
+  let answer: string | undefined
   try {
     const named = new Intl.DateTimeFormat('en-US', { timeZone: zone }) // i18n-format-ok: resolves the zone's name, formats nothing
-    return named.resolvedOptions().timeZone === 'UTC' ? undefined : zone
+    answer = named.resolvedOptions().timeZone === 'UTC' ? undefined : zone
   } catch {
-    return zone
+    answer = zone
   }
+  regionalAnswers.set(zone, answer)
+  return answer
 }
 
 /**

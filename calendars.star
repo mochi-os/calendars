@@ -1359,17 +1359,9 @@ def alarm_offset(alarm, occurrence):
 		return occurrence["finish"] + alarm["offset"]
 	return occurrence["start"] + alarm["offset"]
 
-# reminder_due(occurrence, fired) -> int: when the alarm of the occurrence
-# whose reminder fired at fired falls due: fired itself for a reminder keyed
-# by its due, the due of the alarm it is the offset of for one an older core
-# keyed by its offset (alarm_offset). The occurrence is listed with its alarms.
-def reminder_due(occurrence, fired):
-	alarm = reminder_alarm(occurrence, fired)
-	return alarm_due(alarm, occurrence) if alarm else fired
-
 # reminder_alarm(occurrence, fired) -> dict or None: the alarm of the
 # occurrence whose reminder fired at fired, by its due or, for one an older
-# core keyed by its offset, by that offset (reminder_due); None when the
+# core keyed by its offset, by that offset (alarm_offset); None when the
 # occurrence has no such alarm.
 def reminder_alarm(occurrence, fired):
 	alarms = occurrence.get("alarms") or []
@@ -2603,11 +2595,11 @@ def linked_notify(event, outcome):
 	shown = row or event
 	zone = reminder_zone()
 	url = "/calendars/"
-	found = mochi.ical.instances(shown["ics"], shown["start"] - _ZONE_OFFSET, shown["start"] + _ZONE_OFFSET + 1, timezone=zone) if shown["start"] else []
+	found = linked_occurrence(shown, zone)
 	if found:
-		url = "/calendars/?view=day&date=" + (found[0].get("date") or mochi.time.local(found[0]["start"], "date", timezone=zone))
+		url = "/calendars/?view=day&date=" + (found.get("date") or mochi.time.local(found["start"], "date", timezone=zone))
 		if row:
-			url += "&event=" + row["id"] + "&occurrence=" + str(found[0].get("occurrence", found[0]["start"]))
+			url += "&event=" + row["id"] + "&occurrence=" + str(found.get("occurrence", found["start"]))
 	title = event["summary"] or mochi.app.label("notifications.reminder.untitled")
 	body = mochi.app.label("notifications.refusal.body")
 	if outcome == "changed":
@@ -2616,6 +2608,28 @@ def linked_notify(event, outcome):
 		body = mochi.app.label("notifications.refusal.deleted")
 	mochi.service.call("notifications", "send", "refusal", event["id"], title, body, url,
 		mochi.app.label("notifications.topic.refusal"), event=event["id"] + ":" + event["etag"])
+
+# linked_occurrence(event, zone) -> dict or None: the occurrence of the event
+# (a row of events) that a notice about it opens at. For a series, the one
+# under way or next from now, as a reminder names; once the series is over,
+# its last; its first only when neither is found, as for an event that does
+# not repeat. Each window is bounded as reminders_add reads a series.
+def linked_occurrence(event, zone):
+	if not event["start"]:
+		return None
+	text = event["ics"]
+	if event.get("recurring") == 1 or recurs(mochi.ical.parse(text) or {}):
+		now = mochi.time.now()
+		for reach in (_REMINDER_WINDOW, _REMINDER_REACH):
+			found = mochi.ical.instances(text, now, now + reach, timezone=zone)
+			if found:
+				return found[0]
+		for reach in (_REMINDER_WINDOW, _REMINDER_REACH):
+			found = mochi.ical.instances(text, now - reach, now, timezone=zone)
+			if found:
+				return found[-1]
+	found = mochi.ical.instances(text, event["start"] - _ZONE_OFFSET, event["start"] + _ZONE_OFFSET + 1, timezone=zone)
+	return found[0] if found else None
 
 # linked_pull(row, pushed=None) -> (bool, bool) or string: bring the
 # collection's objects in: fetch those whose version moved or that are new,

@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { addDays, timestampAt, zonedDay, zonedMinutes } from '@mochi/web'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Component, Property } from '@/api/types/events'
 import {
   alarmMinutes,
@@ -38,6 +38,7 @@ import {
   property,
   propertyInstant,
   propertyValue,
+  regional,
   REMEMBERED,
   remembered,
   reminderTrigger,
@@ -60,6 +61,30 @@ import {
 } from './ical'
 
 const ZONE = 'Europe/London'
+
+describe('regional', () => {
+  it('builds one formatter per zone name, however often it is asked', () => {
+    const built = vi.spyOn(Intl, 'DateTimeFormat')
+    try {
+      expect(regional('Asia/Kathmandu')).toBe('Asia/Kathmandu')
+      expect(regional('Asia/Kathmandu')).toBe('Asia/Kathmandu')
+      expect(built).toHaveBeenCalledTimes(1)
+    } finally {
+      built.mockRestore()
+    }
+  })
+
+  it('answers no zone for UTC under any of its names, asked again too', () => {
+    for (const zone of ['UTC', 'Etc/UTC', 'Etc/Zulu', 'UTC', 'Etc/Zulu'])
+      expect(regional(zone)).toBeUndefined()
+    expect(regional(undefined)).toBeUndefined()
+  })
+
+  it('keeps a zone the runtime does not know, asked again too', () => {
+    expect(regional('Nowhere/Atlantis')).toBe('Nowhere/Atlantis')
+    expect(regional('Nowhere/Atlantis')).toBe('Nowhere/Atlantis')
+  })
+})
 
 /** Every EXDATE of a component, in order. */
 function exdates(component: Component): Property[] {
