@@ -89,9 +89,11 @@ export interface EventDraft {
    */
   carried?: { from: string; to: string }
   /**
-   * The zone a floating event, one whose times name no zone, was read in: an
-   * end still in it is written floating again, and one moved to another zone
-   * is pinned there. Left out for any other event.
+   * The zone a floating event, one whose times name no zone, was read in:
+   * while both ends are still in it the event is written floating again, and
+   * once either is moved to another zone both are pinned, the other under
+   * this zone, as an event floats at both ends or at neither. Left out for
+   * any other event.
    */
   floating?: string
   location: string
@@ -576,7 +578,7 @@ function bare(draft: EventDraft): boolean {
   return (
     Boolean(draft.repeat.rule) ||
     draft.repeat.frequency !== 'never' ||
-    floats(draft, draft.zone.start)
+    floats(draft)
   )
 }
 
@@ -586,6 +588,27 @@ function bare(draft: EventDraft): boolean {
  */
 export function lone(draft: EventDraft): EventDraft {
   return { ...draft, repeat: emptyRepeat() }
+}
+
+/**
+ * `draft` made all day, or timed again, as the editor's switch makes it. An
+ * all-day draft's days are the user's, `timezone`'s, as componentDraft reads
+ * them and the listing places them, so both its zones become the user's and
+ * its midnights (draftInstants, savedStart) are where the listing has its
+ * days; made timed again, it takes back the zones it had, `aside`, with the
+ * times it kept beneath.
+ */
+export function alldayDraft(
+  draft: EventDraft,
+  allday: boolean,
+  timezone: string,
+  aside?: { start: string; finish: string }
+): EventDraft {
+  if (allday === draft.allday) return draft
+  if (allday) {
+    return { ...draft, allday, zone: { start: timezone, finish: timezone } }
+  }
+  return { ...draft, allday, zone: aside ?? draft.zone }
 }
 
 /**
@@ -740,14 +763,23 @@ export function draftInstants(draft: EventDraft): {
 
 // --- Draft to components ---
 
-/** Whether an end still in `zone` floats: the draft's times were read floating there. */
-function floats(draft: EventDraft, zone: string): boolean {
-  return Boolean(draft.floating) && draft.floating === zone
+/**
+ * Whether the draft is written floating: its times were read floating, and
+ * both its ends are still in the zone they were read in. Floating is the
+ * event's, not an end's (RFC 5545 3.8.2.2: DTEND floats if and only if
+ * DTSTART does), so one end moved to another zone pins both.
+ */
+function floats(draft: EventDraft): boolean {
+  return (
+    Boolean(draft.floating) &&
+    draft.zone.start === draft.floating &&
+    draft.zone.finish === draft.floating
+  )
 }
 
 /**
  * A timed end of the draft, `name`, at `minutes` on `day` in `zone`: floating
- * while the draft's times float there; in UTC form, which needs no zone of
+ * while the draft floats (floats); in UTC form, which needs no zone of
  * its own, in UTC; at `instant`, in UTC form, for an end at the second time
  * its reading comes round (held), which its TZID and reading would name the
  * first of, though the zone it is shown in is lost, as UTC form does not say
@@ -763,7 +795,7 @@ function stamped(
   seconds = 0
 ): Property {
   const value = `${dateTimeValue(day, minutes).slice(0, -2)}${pad(seconds)}`
-  if (floats(draft, zone)) return { name, params: {}, value }
+  if (floats(draft)) return { name, params: {}, value }
   if (instant !== undefined) {
     return { name, params: {}, value: utcValue(instant) }
   }
@@ -811,7 +843,7 @@ function finishProperty(draft: EventDraft): Property {
   const instant = held(own, 'finish')
   if (
     instant !== undefined &&
-    (floats(own, own.zone.finish) ||
+    (floats(own) ||
       currentZone(own.zone.finish) === currentZone(own.zone.start))
   ) {
     return {
@@ -868,7 +900,7 @@ export function draftComponent(
     draft.repeat,
     draft.zone.start,
     draft.allday,
-    floats(draft, draft.zone.start)
+    floats(draft)
   )
   // A series made not to repeat leaves its rule's exclusions and listed
   // dates behind, which would otherwise go on making it one. A series of
@@ -1247,7 +1279,9 @@ export class Unmovable extends Error {}
  * keeps any overrides while it repeats; "This event" leaves the master alone
  * and writes an override for the one occurrence, replacing an earlier override
  * of it. `given` is what the listing gives the occurrence
- * (recurrenceIdentifier).
+ * (recurrenceIdentifier). An occurrence an override for this and future
+ * occurrences governs, `governing`, keeps what the draft does not hold from
+ * that override (governedDraft).
  */
 export function editedComponents(
   components: Component[],
@@ -1255,7 +1289,8 @@ export function editedComponents(
   scope: Scope,
   start: number,
   timezone: string,
-  given?: string
+  given?: string,
+  governing?: { override: number }
 ): Component[] {
   const master = masterComponent(components)
   if (!master) return [draftComponent(draft)]
@@ -1334,8 +1369,10 @@ export function editedComponents(
     ]
   }
   const existing = overrideComponent(components, start, timezone)
+  const ruling =
+    governing && overrideComponent(components, governing.override, timezone)
   // An override carries no rule of its own: it describes one occurrence.
-  const single = draftComponent(lone(draft), existing ?? master)
+  const single = draftComponent(lone(draft), existing ?? ruling ?? master)
   const identifier = recurrenceIdentifier(master, start, timezone, null, given)
   // An override describes one occurrence: the series' own rule and the dates
   // it adds or excludes belong to the master alone.
@@ -1347,14 +1384,21 @@ export function editedComponents(
       identifier,
     ],
   }
+  // An override for this and future occurrences found here goes on
+  // governing the later ones from the next (reanchored).
   const rest = components.filter((item) => item !== existing)
-  return [...rest, override]
+  const onward = existing
+    ? reanchored(components, master, existing, start, timezone)
+    : null
+  return [...rest, override, ...(onward ? [onward] : [])]
 }
 
 /**
  * The component list to send when one occurrence of a series is deleted: the
- * master gains an exception for it and any override of it is dropped.
- * `given` is what the listing gives the occurrence (recurrenceIdentifier).
+ * master gains an exception for it and any override of it is dropped, but
+ * an override for this and future occurrences, which goes on governing the
+ * later ones from the next (reanchored). `given` is what the listing gives
+ * the occurrence (recurrenceIdentifier).
  */
 export function deletedOccurrence(
   components: Component[],
@@ -1365,11 +1409,84 @@ export function deletedOccurrence(
   const master = masterComponent(components)
   if (!master) return null
   const existing = overrideComponent(components, start, timezone)
-  return components
-    .filter((item) => item !== existing)
-    .map((item) =>
-      item === master ? withException(item, start, timezone, given) : item
-    )
+  const onward = existing
+    ? reanchored(components, master, existing, start, timezone)
+    : null
+  return [
+    ...components
+      .filter((item) => item !== existing)
+      .map((item) =>
+        item === master ? withException(item, start, timezone, given) : item
+      ),
+    ...(onward ? [onward] : []),
+  ]
+}
+
+/** Whether an override's RECURRENCE-ID carries RANGE=THISANDFUTURE. */
+function ranged(component: Component): boolean {
+  const range = property(component, 'RECURRENCE-ID')?.params?.RANGE?.[0]
+  return range?.toUpperCase() === 'THISANDFUTURE'
+}
+
+/**
+ * `found`, the override of the occurrence at `start`, where it is one for
+ * this and future occurrences, moved on to the next occurrence it governs:
+ * the series' next after `start` that no override names, its RECURRENCE-ID
+ * and its own start and end moved on the series' clock as far as that
+ * occurrence is from this one, its RANGE kept (carriedOverrides), so every
+ * later occurrence is listed as before while this one is written alone.
+ * Null for an override of this occurrence alone, and where the override
+ * governs none after it: the series ends first, or another override for
+ * this and future occurrences takes over first. A series whose rule this
+ * client does not read finds no next occurrence, so the override goes with
+ * this one, as it did before. The Android client does the same.
+ */
+function reanchored(
+  components: Component[],
+  master: Component,
+  found: Component,
+  start: number,
+  timezone: string
+): Component | null {
+  if (!ranged(found)) return null
+  const dtstart = property(master, 'DTSTART')
+  const zone = repeats(dtstart, timezone)
+  const named = (item: Component) => {
+    const id = property(item, 'RECURRENCE-ID')
+    return id ? (propertyInstant(id, timezone)?.seconds ?? null) : null
+  }
+  let next = start
+  for (let tries = 0; tries <= components.length; tries++) {
+    const after = following(master, next, zone, timezone)
+    if (after <= next) return null
+    next = after
+    if (!overrideComponent(components, next, timezone)) break
+  }
+  if (next === start || overrideComponent(components, next, timezone))
+    return null
+  const taken = components.some((item) => {
+    if (item === found || item.name !== 'VEVENT' || !ranged(item)) return false
+    const at = named(item)
+    return at !== null && at > start && at <= next
+  })
+  if (taken) return null
+  const step = shifting(
+    start,
+    next,
+    { source: zone, target: zone },
+    timezone,
+    { whole: /^\d{8}$/.test(dtstart?.value.trim() ?? '') }
+  )
+  const [moved] = carriedOverrides(
+    [found],
+    master,
+    master,
+    -Infinity,
+    step,
+    '',
+    timezone
+  )
+  return moved ?? null
 }
 
 // --- Splitting a series ---
@@ -2802,7 +2919,61 @@ function motion(
     { from, to, whole, allday: made },
     map
   )
+  // A rule kept as read moves its end with the series, so a moved series
+  // keeps the occurrences it had, as one with a COUNT does: an UNTIL left
+  // where it was would let in an occurrence the move brings before it, such
+  // as the one a cut ended the series a second before (truncatedSeries), or
+  // leave out the last. The form's last day is read again from it.
+  if (own.repeat.rule && !shift.still) {
+    const rule = untilMoved(own.repeat.rule, shift, timezone, zone.target)
+    if (rule !== own.repeat.rule) {
+      const until = ruleRepeat(
+        rule,
+        zone.target,
+        own.allday ? undefined : begins
+      ).until
+      own = { ...own, repeat: { ...own.repeat, rule, until } }
+    }
+  }
   return { draft: own, shift, zone, begins, mapped: Boolean(map) }
+}
+
+/**
+ * `rule` with its UNTIL moved as `shift` moves the series' dates (motion),
+ * written back in the form it had: a date for a series of whole days, as
+ * the clock reads on the zone the series now repeats in, `target`, for a
+ * floating one, and in UTC otherwise. As it is where it names no UNTIL, or
+ * one that does not read.
+ */
+function untilMoved(
+  rule: string,
+  shift: Shift,
+  timezone: string,
+  target: string
+): string {
+  const until = /(^|;)(\s*UNTIL\s*=)([^;]*)/i.exec(rule)
+  if (!until) return rule
+  const value = until[3].trim()
+  const item: Property = { name: 'UNTIL', params: {}, value }
+  const instant = propertyInstant(item, timezone)
+  if (!instant) return rule
+  const landed = shift(instant.seconds, item)
+  let moved: string
+  if (instant.allday) {
+    moved = dateValue(dated(landed, timezone))
+  } else if (/Z$/i.test(value)) {
+    moved = utcValue(landed)
+  } else {
+    const clock = shift.clock(instant.seconds, item)
+    moved = clock
+      ? readingValue(clock)
+      : readingValue({
+          day: zonedDay(new Date(landed * 1000), target),
+          minutes: zonedMinutes(new Date(landed * 1000), target),
+          seconds: ((landed % 60) + 60) % 60,
+        })
+  }
+  return rule.replace(until[0], `${until[1]}${until[2]}${moved}`)
 }
 
 /**
@@ -3233,13 +3404,130 @@ export function openedDraft(
   const repeat = componentDraft(master, calendar, timezone).repeat
   const own = overrideComponent(components, start, timezone)
   if (own) return { ...componentDraft(own, calendar, timezone), repeat }
-  const ruling = governing
-    ? overrideComponent(components, governing.override, timezone)
-    : undefined
-  if (governing && ruling) {
-    return { ...drawnDraft(ruling, governing.start, calendar, timezone), repeat }
+  return (
+    governedDraft(components, start, calendar, timezone, governing) ??
+    occurrenceDraft(master, start, calendar, timezone, given)
+  )
+}
+
+/**
+ * The draft of the occurrence at `start` an override for this and future
+ * occurrences governs, `governing` (openedDraft): that override moved onto
+ * where the listing places the occurrence, with the series' repeat. The
+ * editor opens it and a drag starts from it. Undefined where the occurrence
+ * has an override of its own, or the override governing it is not found.
+ */
+export function governedDraft(
+  components: Component[],
+  start: number,
+  calendar: string,
+  timezone: string,
+  governing?: { override: number; start: number }
+): EventDraft | undefined {
+  const master = masterComponent(components)
+  if (!master || !governing) return undefined
+  if (overrideComponent(components, start, timezone)) return undefined
+  const ruling = overrideComponent(components, governing.override, timezone)
+  if (!ruling) return undefined
+  return {
+    ...drawnDraft(ruling, governing.start, calendar, timezone),
+    repeat: componentDraft(master, calendar, timezone).repeat,
   }
-  return occurrenceDraft(master, start, calendar, timezone, given)
+}
+
+// The fields of a draft that place it in time, which move together.
+const TIMING: (keyof EventDraft)[] = [
+  'allday',
+  'start',
+  'startTime',
+  'finish',
+  'finishTime',
+  'zone',
+  'instants',
+  'seconds',
+  'floating',
+  'carried',
+]
+
+/**
+ * `draft`, the editor's draft of an occurrence an override for this and
+ * future occurrences governs, opened from that override as `opened`
+ * (governedDraft), as "All events" writes it onto the series: the master's
+ * own draft of the occurrence, `placed` (occurrenceDraft), with each field
+ * the form changed from `opened` taken from the form, and its ends moved as
+ * far as the form moved them, so a save that changed nothing writes the
+ * series as it was, and the override keeps its own title, details and
+ * time. A form made all day or timed, or moved to another zone, keeps its
+ * times as given, moved as far as the override placed the occurrence from
+ * the series' own place.
+ */
+function rebased(
+  draft: EventDraft,
+  opened: EventDraft,
+  placed: EventDraft
+): EventDraft {
+  const same = (key: keyof EventDraft) =>
+    JSON.stringify(draft[key]) === JSON.stringify(opened[key])
+  const fields = Object.fromEntries(
+    (Object.keys(draft) as (keyof EventDraft)[])
+      .filter((key) => !TIMING.includes(key) && !same(key))
+      .map((key) => [key, draft[key]])
+  ) as Partial<EventDraft>
+  // The rich copy of the description goes with it.
+  if (!same('description') || !same('original')) {
+    fields.description = draft.description
+    fields.original = draft.original
+  }
+  const own = { ...placed, ...fields }
+  if (TIMING.every(same)) return own
+  const from = draftInstants(opened)
+  const to = draftInstants(draft)
+  if (same('allday') && same('zone') && same('floating')) {
+    return shiftedDraft(
+      own,
+      (seconds) => seconds + to.start - from.start,
+      (seconds) => seconds + to.finish - from.finish
+    )
+  }
+  const times = movedDraft(
+    draft,
+    draftInstants(placed).start - from.start
+  )
+  return {
+    ...own,
+    ...Object.fromEntries(TIMING.map((key) => [key, times[key]])),
+  }
+}
+
+/**
+ * The editor's draft of the occurrence at `start` as "All events" reads it:
+ * as it is, but for one an override for this and future occurrences
+ * governs, `governing`, which the form opened from that override
+ * (governedDraft) and whose changes go onto the master's own draft of the
+ * occurrence (rebased).
+ */
+function seriesForm(
+  components: Component[],
+  draft: EventDraft,
+  start: number,
+  timezone: string,
+  given?: string,
+  governing?: { override: number; start: number }
+): EventDraft {
+  const master = masterComponent(components)
+  const opened = governedDraft(
+    components,
+    start,
+    draft.calendar,
+    timezone,
+    governing
+  )
+  if (!master || !opened) return draft
+  return rebased(
+    draft,
+    opened,
+    occurrenceDraft(master, start, draft.calendar, timezone, given)
+  )
 }
 
 /**
@@ -3278,7 +3566,10 @@ export function situated(
  * the form puts this occurrence, measured from its place in the series. The
  * draft also replaces the occurrence's own override, if it had one, rather
  * than leaving it over the series. `given` is the reading the listing gives
- * the occurrence (occurred), or an all-day one's date (dated).
+ * the occurrence (occurred), or an all-day one's date (dated). An
+ * occurrence an override for this and future occurrences governs,
+ * `governing`, opened from that override, writes onto the series what the
+ * form changed (seriesForm).
  */
 export function savedComponents(
   components: Component[],
@@ -3286,13 +3577,28 @@ export function savedComponents(
   scope: Scope,
   start: number,
   timezone: string,
-  given?: string
+  given?: string,
+  governing?: { override: number; start: number }
 ): Component[] {
   const master = masterComponent(components)
   if (scope !== 'all' || !master) {
-    return editedComponents(components, draft, scope, start, timezone, given)
+    return editedComponents(
+      components,
+      draft,
+      scope,
+      start,
+      timezone,
+      given,
+      governing
+    )
   }
-  const written = seriesDraft(draft, master, start, timezone, given)
+  const written = seriesDraft(
+    seriesForm(components, draft, start, timezone, given, governing),
+    master,
+    start,
+    timezone,
+    given
+  )
   return editedComponents(
     replaced(components, start, timezone),
     written,
@@ -3308,21 +3614,24 @@ export function savedComponents(
  * was opened on, which the new series' first occurrence now describes. Null
  * on the series' first occurrence, as splitSeries. `given` is the reading
  * the listing gives the occurrence (occurred), or an all-day one's date
- * (dated).
+ * (dated). `governing` is the override for this and future occurrences
+ * the draft was opened from (splitSeries).
  */
 export function savedSplit(
   components: Component[],
   draft: EventDraft,
   start: number,
   timezone: string,
-  given?: string
+  given?: string,
+  governing?: { override: number; start: number }
 ): { before: Component[]; after: Component[] } | null {
   return splitSeries(
     replaced(components, start, timezone),
     draft,
     start,
     timezone,
-    given
+    given,
+    governing
   )
 }
 
@@ -3334,18 +3643,24 @@ export function savedSplit(
  * or the one event a series made not to repeat becomes, at its start. A
  * move its rule cannot carry throws Unmovable, as saving it does. The
  * form goes on from there, so the next save moves nothing it did not move.
- * `given` is the reading the listing gives the occurrence (occurred).
+ * `given` is the reading the listing gives the occurrence (occurred). One
+ * an override for this and future occurrences governs, `governing`, goes
+ * on as far from where the series has it as the override, which moves with
+ * the series, places it.
  */
 export function savedDraft(
   components: Component[],
   draft: EventDraft,
   start: number,
   timezone: string,
-  given?: string
+  given?: string,
+  governing?: { override: number; start: number }
 ): EventDraft {
   const master = masterComponent(components)
   if (!master) return draft
-  const written = seriesDraft(draft, master, start, timezone, given)
+  const form = seriesForm(components, draft, start, timezone, given, governing)
+  const offset = draftInstants(draft).start - draftInstants(form).start
+  const written = seriesDraft(form, master, start, timezone, given)
   if (!recurs(draftComponent(written, master))) return written
   const move = motion(master, written, timezone)
   // The occurrence read as the series writes it: at the reading the listing
@@ -3357,24 +3672,63 @@ export function savedDraft(
   // One its rule now gives no day goes on at the written series' next
   // occurrence after it, or at its start where none follows.
   const lands =
-    move.shift.lands(start, read) ??
-    following(
-      editedComponents(
-        replaced(components, start, timezone),
-        written,
-        'all',
+    (move.shift.lands(start, read) ??
+      following(
+        editedComponents(
+          replaced(components, start, timezone),
+          written,
+          'all',
+          start,
+          timezone
+        )[0],
         start,
+        move.zone.target,
         timezone
-      )[0],
-      start,
-      move.zone.target,
-      timezone
-    )
+      )) + offset
   if (lands === draftInstants(draft).start) return draft
   const minutes = draft.allday
     ? draft.startTime
     : zonedMinutes(new Date(lands * 1000), move.zone.target)
   return shiftedStart(draft, dated(lands, move.zone.target), minutes)
+}
+
+/**
+ * Where an "All events" save leaves the occurrence at `start` an override
+ * for this and future occurrences governs, `governing`, once the series is
+ * written as `written`, as the listing then gives it: the occurrence of the
+ * written series it is, short of `placed`, where the save drew it
+ * (savedDraft), by as far as the override puts it from the series' place,
+ * and the override governing it there, by its RECURRENCE-ID: the last one
+ * for this and future occurrences written before it. The editor goes on
+ * from them, so the next save is made from that override again
+ * (governedDraft). Undefined where none governs it.
+ */
+export function savedGovernor(
+  components: Component[],
+  written: Component[],
+  draft: EventDraft,
+  start: number,
+  placed: number,
+  timezone: string,
+  given?: string,
+  governing?: { override: number; start: number }
+): { occurrence: number; override: number } | undefined {
+  if (!governing) return undefined
+  const form = seriesForm(components, draft, start, timezone, given, governing)
+  const occurrence =
+    placed - (draftInstants(draft).start - draftInstants(form).start)
+  const ruling = written
+    .filter((item) => item.name === 'VEVENT' && ranged(item))
+    .map(
+      (item) =>
+        propertyInstant(property(item, 'RECURRENCE-ID'), timezone)?.seconds
+    )
+    .filter(
+      (seconds): seconds is number =>
+        seconds !== undefined && seconds < occurrence
+    )
+  if (ruling.length === 0) return undefined
+  return { occurrence, override: Math.max(...ruling) }
 }
 
 /**
@@ -3922,12 +4276,25 @@ export function truncatedSeries(
   const zone = dtstart.params?.TZID?.[0] ?? ''
   // UNTIL is inclusive, and takes the form of DTSTART: the day before for
   // a whole-day series, otherwise the second before, in UTC, or as the
-  // clock reads for a floating series, whose UNTIL must float too.
+  // clock reads for a floating series, whose UNTIL must float too. The
+  // server bounds a floating series by the readings it builds at, so its
+  // UNTIL is the second before the reading the occurrence cut at is written
+  // at, where that is known (occurred), as for 02:30 on a day the clocks
+  // skip it, placed at 03:30, whose second before is 02:29:59, not 03:29:59;
+  // else the last reading placed before it (floatingBefore).
+  const written = isFloating(dtstart)
+    ? occurred(master, start, timezone, timezone, given)
+    : undefined
   const until = /^\d{8}$/.test(dtstart.value)
     ? dateValue(addDays(dated(start, zone || timezone, given), -1))
-    : isFloating(dtstart)
-      ? floatingBefore(start, timezone)
-      : utcValue(start - 1)
+    : written !== undefined
+      ? readingValue({
+          ...parted(written - 1),
+          seconds: (((written - 1) % 60) + 60) % 60,
+        })
+      : isFloating(dtstart)
+        ? floatingBefore(start, timezone)
+        : utcValue(start - 1)
   const parts = rule.split(';').filter((part) => !/^(UNTIL|COUNT)=/i.test(part))
   parts.push(`UNTIL=${until}`)
   const { before } = cutDates(
@@ -4125,18 +4492,49 @@ function raised(rule: string): string {
  * the occurrence is the series' first,
  * which makes the edit one of the whole series. `given` is the reading the
  * listing gives the occurrence (occurred), or an all-day one's date (dated).
+ * A draft opened from the override for this and future occurrences that
+ * governs the occurrence, `governing` (governedDraft), begins the new series
+ * where that override placed it: the overrides carried name their
+ * occurrences moved as far as the series' are, but their own times move by
+ * as far as the draft was moved from there alone.
  */
 export function splitSeries(
   components: Component[],
   draft: EventDraft,
   start: number,
   timezone: string,
-  given?: string
+  given?: string,
+  governing?: { override: number; start: number }
 ): { before: Component[]; after: Component[] } | null {
   const before = truncatedSeries(components, start, timezone, given)
   const master = masterComponent(components)
   const move = master && motion(master, draft, timezone, { start, given })
   if (!before || !master || !move) return null
+  // How far the governing override placed the occurrence from its place in
+  // the series, on the series' clock, which the overrides carried do not
+  // move by.
+  const governed = governedDraft(
+    components,
+    start,
+    draft.calendar,
+    timezone,
+    governing
+  )
+  const slot = governed && situated(components, start, timezone, given)
+  const offset =
+    governed && slot
+      ? (() => {
+          const placed = reading(
+            draftInstants(governed).start,
+            move.zone.source
+          )
+          const from = clocked(slot.day, slot.minutes)
+          return {
+            clock: placed - from,
+            days: daysBetween(slot.day, parted(placed).day),
+          }
+        })()
+      : undefined
   // Measured from the occurrence's reading in the series to the new
   // series' start as it is written, as editedComponents measures a move
   // (motion).
@@ -4211,7 +4609,9 @@ export function splitSeries(
     start,
     shift,
     draft.calendar,
-    timezone
+    timezone,
+    undefined,
+    offset
   )
   // An exclusion or an override that, moved, names no occurrence of the new
   // series, as one of a day a rule set to repeat less often leaves out, goes:
@@ -4267,6 +4667,9 @@ function kept(written: Property, named: Property): Property {
  * where it is written in the zone the series now repeats in. A move taking
  * overrides of two occurrences onto one is refused (Unmovable): either
  * would lose the other's changes. Copies of one override move together.
+ * `offset`, on the series' clock and in days, is how much of the shift the
+ * overrides' own times do not move by, as for a new series begun where an
+ * override for this and future occurrences placed its first (splitSeries).
  */
 function carriedOverrides(
   components: Component[],
@@ -4276,7 +4679,8 @@ function carriedOverrides(
   shift: Shift,
   calendar: string,
   timezone: string,
-  keep?: (from: number, to: number) => boolean
+  keep?: (from: number, to: number) => boolean,
+  offset: { clock: number; days: number } = { clock: 0, days: 0 }
 ): Component[] {
   const series = new Set(['RECURRENCE-ID', 'RRULE', 'RDATE', 'EXDATE'])
   const out: Component[] = []
@@ -4322,11 +4726,11 @@ function carriedOverrides(
     // or less far, than the series' start (motion). One all day moves by
     // the whole days its occurrence's day moves, so it stays as many days
     // from it.
-    const along = shift.along(shift.by(instant.seconds, id))
+    const along = shift.along(shift.by(instant.seconds, id) - offset.clock)
     const moved = read.allday
       ? shiftedStart(
           read,
-          addDays(read.start, shift.days(instant.seconds, id)),
+          addDays(read.start, shift.days(instant.seconds, id) - offset.days),
           read.startTime
         )
       : shiftedDraft(

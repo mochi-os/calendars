@@ -831,6 +831,113 @@ describe('EventEditor saving a series', () => {
     expect(await save(2)).toEqual(written)
   })
 
+  it('goes on from the override that governs an occurrence once All events has moved it', async () => {
+    // Fridays at 12:00 UTC from 25 September 2026; from 2 October on, an
+    // override for this and future occurrences moves them to 14:00 and
+    // names them Later. The 9th, drawn at 14:00, moved to 15:00 for All
+    // events moves the series and the override an hour: the 9th is then the
+    // series' 13:00 occurrence, still governed by the override, now named
+    // at 13:00, and a later This event names the 9th's 13:00.
+    const event = await stored(true)
+    const at = (day: number, hour: number) =>
+      Date.UTC(2026, 9, day, hour) / 1000
+    const line = (
+      name: string,
+      value: string,
+      range = false
+    ): Component['properties'][number] => ({
+      name,
+      params: range ? { RANGE: ['THISANDFUTURE'] } : {},
+      value,
+    })
+    event.components = [
+      {
+        name: 'VEVENT',
+        properties: [
+          line('UID', 'u1'),
+          line('SUMMARY', 'Dentist'),
+          line('DTSTART', '20260925T120000Z'),
+          line('DTEND', '20260925T130000Z'),
+          line('RRULE', 'FREQ=WEEKLY'),
+        ],
+        components: [],
+      },
+      {
+        name: 'VEVENT',
+        properties: [
+          line('UID', 'u1'),
+          line('SUMMARY', 'Later'),
+          line('RECURRENCE-ID', '20261002T120000Z', true),
+          line('DTSTART', '20261002T140000Z'),
+          line('DTEND', '20261002T150000Z'),
+        ],
+        components: [],
+      },
+    ]
+    state.editing = {
+      mode: 'edit',
+      event: 'e1',
+      start: at(9, 14),
+      occurrence: at(9, 12),
+      override: at(2, 12),
+    }
+    const view = show()
+    await waitFor(() => expect(title()).toHaveValue('Later'))
+    const time = document.querySelector<HTMLInputElement>(
+      '[aria-label="Start time"]'
+    )!
+    fireEvent.change(time, { target: { value: '15:00' } })
+    fireEvent.keyDown(time, { key: 'Enter' })
+    leave(title())
+    fireEvent.click(await screen.findByRole('button', { name: 'All events' }))
+    await waitFor(() => expect(state.update).toHaveBeenCalledTimes(1))
+    await act(async () => {})
+    const { components } = state.update.mock.calls[0][0] as {
+      components: Component[]
+    }
+    expect(
+      components.map((component) =>
+        ['RECURRENCE-ID', 'DTSTART', 'SUMMARY'].map(
+          (name) => component.properties.find((p) => p.name === name)?.value
+        )
+      )
+    ).toEqual([
+      [undefined, '20260925T130000Z', 'Dentist'],
+      ['20261002T130000Z', '20261002T150000Z', 'Later'],
+    ])
+    expect(setEditing).toHaveBeenLastCalledWith({
+      mode: 'edit',
+      event: 'e1',
+      start: at(9, 15),
+      occurrence: at(9, 13),
+      override: at(2, 13),
+    })
+    state.event = { ...event, components, etag: 'v2' }
+    const calls = setEditing.mock.calls
+    state.editing = calls[calls.length - 1][0]
+    view.rerender(
+      <I18nProvider i18n={i18n}>
+        <EventEditor />
+      </I18nProvider>
+    )
+    fireEvent.change(title(), { target: { value: 'Just this once' } })
+    leave(title())
+    fireEvent.click(await screen.findByRole('button', { name: 'This event' }))
+    await waitFor(() => expect(state.update).toHaveBeenCalledTimes(2))
+    const second = (
+      state.update.mock.calls[1][0] as { components: Component[] }
+    ).components.find((component) =>
+      component.properties.some(
+        (p) => p.name === 'SUMMARY' && p.value === 'Just this once'
+      )
+    )
+    expect(
+      ['RECURRENCE-ID', 'DTSTART'].map(
+        (name) => second?.properties.find((p) => p.name === name)?.value
+      )
+    ).toEqual(['20261009T130000Z', '20261009T150000Z'])
+  })
+
   it('keeps what is typed while that save is made', async () => {
     // As above: the title typed before the save is answered stays, and the
     // form goes on at July's on the 15th.

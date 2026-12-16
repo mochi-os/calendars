@@ -34,6 +34,7 @@ import {
   drawnDraft,
   droppedDraft,
   editedComponents,
+  governedDraft,
   landing,
   lone,
   masterComponent,
@@ -146,7 +147,10 @@ export function leavesSeries(
  * series then fails to save, so the occurrence is never left in both
  * calendars. Answers the copy and the series as written, and when the
  * series' write was answered (see stamp). `given` is what the listing gives
- * the occurrence (deletedOccurrence).
+ * the occurrence (deletedOccurrence). The copy keeps what the form does not
+ * hold from the occurrence's own override, else from the override for this
+ * and future occurrences governing it, `governing` (governedDraft), else
+ * from the master.
  */
 export function useOccurrenceMove() {
   const createMutation = useCreateEventMutation()
@@ -158,12 +162,17 @@ export function useOccurrenceMove() {
     draft: EventDraft,
     target: string,
     zone: string,
-    given?: string
+    given?: string,
+    governing?: { override: number }
   ) => {
     const master = masterComponent(event.components)
     const components = deletedOccurrence(event.components, start, zone, given)
     if (!master || !components) throw new Error()
-    const own = overrideComponent(event.components, start, zone) ?? master
+    const own =
+      overrideComponent(event.components, start, zone) ??
+      (governing &&
+        overrideComponent(event.components, governing.override, zone)) ??
+      master
     const { event: created } = await createMutation.mutateAsync({
       calendar: target,
       components: [single(draft, own)],
@@ -706,7 +715,6 @@ export function useEventMove({
       // one it replaces, wherever it was moved to.
       const start = instance.occurrence ?? instance.start
       const override = overrideComponent(event.components, start, zone)
-      const own = override ?? master
       const target = options.calendar ?? event.calendar
       // The occurrence dragged as the editor opens it, at its reading in the
       // series, which a move of the series is measured from.
@@ -717,8 +725,25 @@ export function useEventMove({
         ? undefined
         : (instance.reading ?? instance.date)
       // An occurrence an override for this and future occurrences governs
-      // is dragged as that override places it.
+      // is dragged as that override places it, and "This event" and "This
+      // and following" start from it there (governedDraft), as the editor
+      // opens it.
       const ruling = governor(instance)
+      const governing =
+        ruling === undefined
+          ? undefined
+          : { override: ruling, start: instance.start }
+      const governed = event.recurring
+        ? governedDraft(event.components, start, target, zone, governing)
+        : undefined
+      // The component a write of this occurrence alone keeps what the draft
+      // does not hold from.
+      const own =
+        override ??
+        (governed && governing
+          ? overrideComponent(event.components, governing.override, zone)
+          : undefined) ??
+        master
       const opened =
         openedDraft(
           event.components,
@@ -727,9 +752,7 @@ export function useEventMove({
           zone,
           event.recurring,
           given,
-          ruling === undefined
-            ? undefined
-            : { override: ruling, start: instance.start }
+          governing
         ) ?? componentDraft(master, target, zone)
       // The occurrence dragged on its series' clock, as the series names it.
       const slot = situated(event.components, start, zone, given) ?? {
@@ -758,11 +781,18 @@ export function useEventMove({
       // a day-drag of one the clocks skip keeps the series' time of day.
       if (scope === 'following' && event.recurring) {
         const draft = change(
-          occurrenceDraft(master, start, target, zone, given),
+          governed ?? occurrenceDraft(master, start, target, zone, given),
           opened,
           slot
         )
-        const split = splitSeries(event.components, draft, start, zone, given)
+        const split = splitSeries(
+          event.components,
+          draft,
+          start,
+          zone,
+          given,
+          governed && governing
+        )
         if (split) {
           // The series drawn where the write puts it, which may not be as
           // far as the occurrence dragged (landing).
@@ -798,12 +828,16 @@ export function useEventMove({
       // a day or an hour lands where the occurrence is drawn rather than
       // where the series began: alone, so one drawn at the second time its
       // reading comes round is there, where its series would be at the first.
+      // One an override for this and future occurrences governs starts from
+      // that override where it is drawn, and is written as its own.
       const base =
         scope === 'all' || !event.recurring
           ? componentDraft(master, target, zone)
           : override
             ? componentDraft(override, target, zone)
-            : lone(drawnDraft(master, start, target, zone, given))
+            : governed
+              ? lone(governed)
+              : lone(drawnDraft(master, start, target, zone, given))
       const draft = change(base, opened, slot)
       if (scope === 'all' && event.recurring) {
         held?.land(landing(event.components, draft, 'all', start, zone))
@@ -832,7 +866,8 @@ export function useEventMove({
           draft,
           target,
           zone,
-          given
+          given,
+          governed && governing
         )
         saved(t`Event moved`, async () => {
           await remove(created)
@@ -842,7 +877,15 @@ export function useEventMove({
       }
 
       const components = event.recurring
-        ? editedComponents(event.components, draft, scope, start, zone, given)
+        ? editedComponents(
+            event.components,
+            draft,
+            scope,
+            start,
+            zone,
+            given,
+            governed && governing
+          )
         : [draftComponent(draft, own)]
       const result = await updateMutation.mutateAsync({
         event: event.id,

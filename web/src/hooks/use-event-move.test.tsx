@@ -241,6 +241,70 @@ describe('useEventMove', () => {
     })
   })
 
+  describe('an occurrence an override for this and future ones governs', () => {
+    // From the 17th, 10:00 to 11:00 and called Later.
+    const series = draftComponent(draft({ repeat: daily }))
+    const later: Component = {
+      name: 'VEVENT',
+      properties: [
+        { name: 'UID', params: {}, value: propertyValue(series, 'UID') },
+        { name: 'SUMMARY', params: {}, value: 'Later' },
+        {
+          name: 'RECURRENCE-ID',
+          params: { RANGE: ['THISANDFUTURE'] },
+          value: '20260917T090000Z',
+        },
+        { name: 'DTSTART', params: {}, value: '20260917T100000Z' },
+        { name: 'DTEND', params: {}, value: '20260917T110000Z' },
+      ],
+      components: [],
+    }
+    // The 18th, listed where the override puts it.
+    const governed: Instance = {
+      ...occurrence(at('20260918T100000'), true),
+      summary: 'Later',
+      exception: true,
+      occurrence: at('20260918T090000'),
+      override: at('20260917T090000'),
+    }
+
+    it('is dragged for "This event" as the override has it, by as far as it was dropped', async () => {
+      api.get.mockResolvedValue(stored([series, later], true))
+      const { current } = mover()
+      await act(() =>
+        current.toTime(
+          governed,
+          at('20260918T110000'),
+          at('20260918T120000')
+        )('one')
+      )
+      const written = api.update.mock.calls[0][0].components as Component[]
+      const single = written.find(
+        (item) => read(item, 'RECURRENCE-ID') === '20260918T090000'
+      )!
+      expect(propertyValue(single, 'SUMMARY')).toBe('Later')
+      expect(read(single, 'DTSTART')).toBe('20260918T110000')
+      expect(read(single, 'DTEND')).toBe('20260918T120000')
+      expect(written).toContainEqual(later)
+    })
+
+    it('starts "This and following" from the override, where it was dropped', async () => {
+      api.get.mockResolvedValue(stored([series, later], true))
+      const { current } = mover()
+      await act(() =>
+        current.toTime(
+          governed,
+          at('20260918T110000'),
+          at('20260918T120000')
+        )('following')
+      )
+      const split = api.split.mock.calls[0][0]
+      expect(propertyValue(split.following[0], 'SUMMARY')).toBe('Later')
+      expect(read(split.following[0], 'DTSTART')).toBe('20260918T110000')
+      expect(read(split.following[0], 'DTEND')).toBe('20260918T120000')
+    })
+  })
+
   it('shifts a whole series by as much as the occurrence moved, keeping its first day', async () => {
     const series = draftComponent(draft({ repeat: daily }))
     api.get.mockResolvedValue(stored([series], true))

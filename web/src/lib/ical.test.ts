@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import type { Component, Property } from '@/api/types/events'
 import {
   alarmMinutes,
+  alldayDraft,
   beneath,
   carriedDraft,
   clockedDraft,
@@ -1312,6 +1313,252 @@ describe('opening an occurrence of a series', () => {
       .find((entry) => entry.name === 'RECURRENCE-ID')!
     expect(named.value).toBe('20260918T090000')
     expect(named.params?.RANGE).toEqual(['THISANDFUTURE'])
+  })
+
+  /** Each override's RECURRENCE-ID with its RANGE, start, end and title. */
+  const overrides = (components: Component[]) =>
+    components
+      .filter((item) => property(item, 'RECURRENCE-ID'))
+      .map((item) => {
+        const id = property(item, 'RECURRENCE-ID')!
+        return [
+          id.value,
+          id.params?.RANGE?.[0] ?? '',
+          propertyValue(item, 'DTSTART'),
+          propertyValue(item, 'DTEND'),
+          propertyValue(item, 'SUMMARY'),
+        ]
+      })
+  /** `components` with the master's rule replaced by `rule`. */
+  const ruled = (components: Component[], rule: string) =>
+    components.map((item) =>
+      property(item, 'RECURRENCE-ID')
+        ? item
+        : {
+            ...item,
+            properties: item.properties.map((entry) =>
+              entry.name === 'RRULE' ? { ...entry, value: rule } : entry
+            ),
+          }
+    )
+
+  it('writes "This event" of an occurrence whose override governs those after it for that one alone, the range going on from the next', () => {
+    const written = editedComponents(
+      ranged(),
+      { ...openedDraft(ranged(), second, 'cal1', ZONE, true)!, title: 'Once' },
+      'one',
+      second,
+      ZONE
+    )
+    expect(overrides(written)).toEqual([
+      ['20260917T090000', '', '20260917T100000', '20260917T110000', 'Once'],
+      [
+        '20260918T090000',
+        'THISANDFUTURE',
+        '20260918T100000',
+        '20260918T110000',
+        'Later',
+      ],
+    ])
+  })
+
+  it('deletes an occurrence whose override governs those after it alone, the range going on from the next', () => {
+    const written = deletedOccurrence(ranged(), second, ZONE)!
+    expect(propertyValue(written[0], 'EXDATE')).toBe('20260917T090000')
+    expect(overrides(written)).toEqual([
+      [
+        '20260918T090000',
+        'THISANDFUTURE',
+        '20260918T100000',
+        '20260918T110000',
+        'Later',
+      ],
+    ])
+  })
+
+  it('moves the range past an occurrence an override of its own names', () => {
+    const own = editedComponents(
+      ranged(),
+      draft({
+        title: 'Alone',
+        start: '2026-09-18',
+        startTime: 12 * 60,
+        finish: '2026-09-18',
+        finishTime: 13 * 60,
+      }),
+      'one',
+      third,
+      ZONE
+    )
+    const written = deletedOccurrence(own, second, ZONE)!
+    expect(overrides(written)).toEqual([
+      ['20260918T090000', '', '20260918T120000', '20260918T130000', 'Alone'],
+      [
+        '20260919T090000',
+        'THISANDFUTURE',
+        '20260919T100000',
+        '20260919T110000',
+        'Later',
+      ],
+    ])
+  })
+
+  it('drops the range where the series has no occurrence after it', () => {
+    const ended = ruled(ranged(), 'FREQ=DAILY;COUNT=2')
+    expect(overrides(deletedOccurrence(ended, second, ZONE)!)).toEqual([])
+  })
+
+  describe('an occurrence a range override governs, saved for "All events"', () => {
+    const governing = { override: second, start: at('20260918T100000') }
+    const opened = () =>
+      openedDraft(ranged(), third, 'cal1', ZONE, true, undefined, governing)!
+    const save = (draft: EventDraft) =>
+      savedComponents(ranged(), draft, 'all', third, ZONE, undefined, governing)
+
+    it('writes the series as it was when nothing was changed', () => {
+      expect(save(opened())).toEqual(ranged())
+      expect(
+        savedDraft(ranged(), opened(), third, ZONE, undefined, governing)
+      ).toEqual(opened())
+    })
+
+    it('moves the series and the range as far as the form moved, once', () => {
+      const written = save({
+        ...opened(),
+        startTime: 11 * 60,
+        finishTime: 12 * 60,
+      })
+      expect(propertyValue(written[0], 'DTSTART')).toBe('20260916T100000')
+      expect(propertyValue(written[0], 'SUMMARY')).toBe('Standup')
+      expect(overrides(written)).toEqual([
+        [
+          '20260917T100000',
+          'THISANDFUTURE',
+          '20260917T110000',
+          '20260917T120000',
+          'Later',
+        ],
+      ])
+    })
+
+    it('takes a field the form changed onto the series, and leaves the rest', () => {
+      const written = save({ ...opened(), title: 'Renamed' })
+      expect(propertyValue(written[0], 'SUMMARY')).toBe('Renamed')
+      expect(propertyValue(written[0], 'DTSTART')).toBe('20260916T090000')
+      expect(overrides(written)).toEqual([
+        [
+          '20260917T090000',
+          'THISANDFUTURE',
+          '20260917T100000',
+          '20260917T110000',
+          'Later',
+        ],
+      ])
+    })
+  })
+
+  it.each([
+    ['as it was opened', 10, '20260919T100000', '20260919T140000'],
+    ['moved an hour later', 11, '20260919T110000', '20260919T150000'],
+  ])(
+    'writes "This and following" of a governed occurrence %s from the range override, an override after it keeping its own time but for the move',
+    (_, hour, named, starts) => {
+      // The 19th's own override, at 14:00.
+      const own = editedComponents(
+        ranged(),
+        draft({
+          title: 'Afternoon',
+          start: '2026-09-19',
+          startTime: 14 * 60,
+          finish: '2026-09-19',
+          finishTime: 15 * 60,
+        }),
+        'one',
+        at('20260919T090000'),
+        ZONE
+      )
+      const governing = { override: second, start: at('20260918T100000') }
+      const opened = openedDraft(
+        own,
+        third,
+        'cal1',
+        ZONE,
+        true,
+        undefined,
+        governing
+      )!
+      const split = savedSplit(
+        own,
+        { ...opened, startTime: hour * 60, finishTime: (hour + 1) * 60 },
+        third,
+        ZONE,
+        undefined,
+        governing
+      )!
+      expect([
+        propertyValue(split.after[0], 'DTSTART'),
+        propertyValue(split.after[0], 'SUMMARY'),
+      ]).toEqual([`20260918T${hour}0000`, 'Later'])
+      expect(overrides(split.after)).toEqual([
+        [named, '', starts, starts.replace(/T(\d\d)/, (_, h) => `T${Number(h) + 1}`), 'Afternoon'],
+      ])
+    }
+  )
+
+  it('writes "This event" of a governed occurrence keeping what its form does not hold from the range override', () => {
+    const tagged = ranged().map((item) =>
+      property(item, 'RECURRENCE-ID')
+        ? {
+            ...item,
+            properties: [
+              ...item.properties,
+              { name: 'CATEGORIES', params: {}, value: 'Late' },
+            ],
+          }
+        : item
+    )
+    const governing = { override: second, start: at('20260918T100000') }
+    const opened = openedDraft(
+      tagged,
+      third,
+      'cal1',
+      ZONE,
+      true,
+      undefined,
+      governing
+    )!
+    const written = savedComponents(
+      tagged,
+      opened,
+      'one',
+      third,
+      ZONE,
+      undefined,
+      governing
+    )
+    const single = written.find(
+      (item) => propertyValue(item, 'RECURRENCE-ID') === '20260918T090000'
+    )!
+    expect(propertyValue(single, 'SUMMARY')).toBe('Later')
+    expect(propertyValue(single, 'CATEGORIES')).toBe('Late')
+    expect(propertyValue(single, 'DTSTART')).toBe('20260918T100000')
+  })
+
+  it('leaves an override of one occurrence to that one', () => {
+    const single = editedComponents(
+      [series],
+      draft({
+        title: 'Once',
+        start: '2026-09-17',
+        startTime: 10 * 60,
+        finish: '2026-09-17',
+        finishTime: 11 * 60,
+      }),
+      'one',
+      second,
+      ZONE
+    )
+    expect(overrides(deletedOccurrence(single, second, ZONE)!)).toEqual([])
   })
 
   it('reads an event that does not repeat as it is', () => {
@@ -3223,6 +3470,46 @@ describe('a floating series on the day the clocks go back', () => {
   })
 })
 
+describe('a floating series on the day the clocks go forward', () => {
+  const YORK = 'America/New_York'
+  const daily: Component = {
+    name: 'VEVENT',
+    properties: [
+      { name: 'UID', params: {}, value: 'uid-1@mochi' },
+      { name: 'SUMMARY', params: {}, value: 'Night shift' },
+      { name: 'DTSTART', params: {}, value: '20240305T023000' },
+      { name: 'DTEND', params: {}, value: '20240305T033000' },
+      { name: 'RRULE', params: {}, value: 'FREQ=DAILY' },
+    ],
+    components: [],
+  }
+  // 02:30 on 10 March 2024 is skipped in New York and placed at 03:30 EDT.
+  const skipped = Date.parse('2024-03-10T07:30:00Z') / 1000
+
+  it.each([
+    ['given its reading', '20240310T023000'],
+    ['read from the series', undefined],
+  ])(
+    'ends a cut at the occurrence written at the skipped reading before that reading (%s)',
+    (_, given) => {
+      // UNTIL 03:29:59, the second before the instant, would still let in
+      // the 02:30 the server builds the occurrence at.
+      const cut = truncatedSeries([daily], skipped, YORK, given)!
+      expect(propertyValue(cut[0], 'RRULE')).toBe(
+        'FREQ=DAILY;UNTIL=20240310T022959'
+      )
+    }
+  )
+
+  it('ends a cut on an ordinary day the second before', () => {
+    const day = Date.parse('2024-03-09T07:30:00Z') / 1000
+    const cut = truncatedSeries([daily], day, YORK)!
+    expect(propertyValue(cut[0], 'RRULE')).toBe(
+      'FREQ=DAILY;UNTIL=20240309T022959'
+    )
+  })
+})
+
 describe('a series whose rule names its weekdays, moved to another day', () => {
   const zoned = (name: string, value: string): Property => ({
     name,
@@ -3352,11 +3639,11 @@ describe('a series whose rule names its weekdays, moved to another day', () => {
       'FREQ=WEEKLY;BYDAY=TH,SA,MO;BYSETPOS=1;WKST=TH',
     ],
     [
-      'one with an end, which stays',
+      'one with an end, which moves with it',
       'FREQ=WEEKLY;UNTIL=20241231T235959Z;BYDAY=MO',
       '20241021',
       '2024-10-22',
-      'FREQ=WEEKLY;UNTIL=20241231T235959Z;BYDAY=TU',
+      'FREQ=WEEKLY;UNTIL=20250101T235959Z;BYDAY=TU',
     ],
     [
       'a daily one',
@@ -4795,19 +5082,41 @@ describe('a cut in a series with a COUNT', () => {
     expect(propertyValue(split.after[0], 'RRULE')).toBe('FREQ=DAILY;COUNT=20')
   })
 
+  it.each(['FREQ=DAILY', 'FREQ=WEEKLY;BYDAY=MO'])(
+    'leaves a rule without one as it is (%s)',
+    (rule) => {
+      for (const [master, when] of [
+        [nine(rule, other(sunday('1500'))), '2024-10-27T15:00:00Z'],
+        [early(rule), '2024-10-27T01:30:00Z'],
+      ] as const) {
+        const at = Date.parse(when) / 1000
+        expect(propertyValue(cut(master, at).after[0], 'RRULE')).toBe(rule)
+      }
+    }
+  )
+
   it.each([
-    'FREQ=DAILY',
-    'FREQ=WEEKLY;BYDAY=MO',
-    'FREQ=DAILY;UNTIL=20241130T235959Z',
-  ])('leaves a rule without one as it is (%s)', (rule) => {
-    for (const [master, when] of [
-      [nine(rule, other(sunday('1500'))), '2024-10-27T15:00:00Z'],
-      [early(rule), '2024-10-27T01:30:00Z'],
-    ] as const) {
+    // From 09:00 to 15:00, six hours on, as the start moves.
+    [
+      'a date at a later time of day',
+      nine('FREQ=DAILY;UNTIL=20241130T235959Z', other(sunday('1500'))),
+      '2024-10-27T15:00:00Z',
+      'FREQ=DAILY;UNTIL=20241201T055959Z',
+    ],
+    // The second 01:30 reads as the series' own, so nothing moves.
+    [
+      'the second time its own time of day comes round',
+      early('FREQ=DAILY;UNTIL=20241130T235959Z'),
+      '2024-10-27T01:30:00Z',
+      'FREQ=DAILY;UNTIL=20241130T235959Z',
+    ],
+  ])(
+    'moves the end of a rule without one as its start moves, from %s',
+    (_, master, when, rule) => {
       const at = Date.parse(when) / 1000
       expect(propertyValue(cut(master, at).after[0], 'RRULE')).toBe(rule)
     }
-  })
+  )
 })
 
 describe('a series made not to repeat', () => {
@@ -6215,6 +6524,38 @@ describe('a floating event, whose times name no zone', () => {
     expect(property(written, 'DTSTART')?.params).toEqual({ TZID: [ZONE] })
   })
 
+  it('pins both ends once its end alone is given another zone', () => {
+    const read = componentDraft(floating(), 'cal1', YORK)
+    const written = draftComponent(
+      { ...read, zone: { start: YORK, finish: ZONE } },
+      floating()
+    )
+    expect(property(written, 'DTSTART')).toEqual({
+      name: 'DTSTART',
+      params: { TZID: [YORK] },
+      value: '20260922T100000',
+    })
+    expect(property(written, 'DTEND')).toEqual({
+      name: 'DTEND',
+      params: { TZID: [ZONE] },
+      value: '20260922T110000',
+    })
+  })
+
+  it('stays pinned at both ends when its end is set back to the zone it was read in', () => {
+    const read = componentDraft(floating(), 'cal1', YORK)
+    const written = draftComponent(
+      { ...read, zone: { start: ZONE, finish: YORK } },
+      floating()
+    )
+    expect(property(written, 'DTSTART')?.params).toEqual({ TZID: [ZONE] })
+    expect(property(written, 'DTEND')).toEqual({
+      name: 'DTEND',
+      params: { TZID: [YORK] },
+      value: '20260922T110000',
+    })
+  })
+
   it('names its occurrences floating, and a cut ends it floating', () => {
     const series = floating('FREQ=WEEKLY')
     const read = openedDraft([series], next, 'cal1', YORK, true)!
@@ -6425,6 +6766,84 @@ describe('a series moved, as both clients rewrite it', () => {
     const opened = openedDraft(components, start, 'cal1', zone, true)!
     return savedSplit(components, change(opened), start, zone)!
   }
+  /** Every occurrence `master`'s series has, as following finds them. */
+  const occurrences = (master: Component, zone = ZONE) => {
+    const found: number[] = []
+    let after = propertyInstant(property(master, 'DTSTART')!, zone)!.seconds - 1
+    for (let next = following(master, after, zone, zone); next > after; ) {
+      found.push(next)
+      after = next
+      next = following(master, after, zone, zone)
+    }
+    return found
+  }
+
+  describe('keeps the occurrences of one with an end, which moves with it', () => {
+    // Wednesdays at 09:00 in London from 2 September 2026, cut where the
+    // fifth, on the 30th, begins: four in all.
+    const cut = truncatedSeries(
+      [series('FREQ=WEEKLY', '20260902T090000', '20260902T100000')],
+      at('20260930T090000'),
+      ZONE
+    )![0]
+    // Ending on the 30th as the form gives the day, at its last second.
+    const ending = series(
+      'FREQ=WEEKLY;UNTIL=20260930T225959Z',
+      '20260902T090000',
+      '20260902T100000'
+    )
+    it.each([
+      ['a cut one an hour earlier', cut, '2026-09-02', 8 * 60, 'FREQ=WEEKLY;UNTIL=20260930T065959Z', 4],
+      ['a cut one a day earlier', cut, '2026-09-01', 9 * 60, 'FREQ=WEEKLY;UNTIL=20260929T075959Z', 4],
+      ['a cut one a day later', cut, '2026-09-03', 9 * 60, 'FREQ=WEEKLY;UNTIL=20261001T075959Z', 4],
+      ['one ending on a day, a day later', ending, '2026-09-03', 9 * 60, 'FREQ=WEEKLY;UNTIL=20261001T225959Z', 5],
+    ])('%s', (_, master, day, minutes, rule, count) => {
+      expect(occurrences(master)).toHaveLength(count)
+      const written = whole([master], (read) => shiftedStart(read, day, minutes))[0]
+      expect(propertyValue(written, 'RRULE')).toBe(rule)
+      expect(occurrences(written)).toHaveLength(count)
+    })
+
+    it('reads its last day again from the moved end', () => {
+      const read = componentDraft(ending, 'cal1', ZONE)
+      expect(read.repeat.until).toBe('2026-09-30')
+      const written = whole([ending], (draft) => shiftedStart(draft, '2026-09-03', 9 * 60))[0]
+      expect(componentDraft(written, 'cal1', ZONE).repeat.until).toBe('2026-10-01')
+    })
+
+    it('moves a floating end on the clock, and a date by days', () => {
+      const floating: Component = {
+        ...cut,
+        properties: [
+          plain('UID', 'uid-2@mochi'),
+          plain('DTSTART', '20260902T090000'),
+          plain('DTEND', '20260902T100000'),
+          plain('RRULE', 'FREQ=WEEKLY;UNTIL=20260930T085959'),
+        ],
+      }
+      expect(
+        propertyValue(
+          whole([floating], (read) => shiftedStart(read, '2026-09-03', 8 * 60))[0],
+          'RRULE'
+        )
+      ).toBe('FREQ=WEEKLY;UNTIL=20261001T075959')
+      const days: Component = {
+        ...cut,
+        properties: [
+          plain('UID', 'uid-3@mochi'),
+          dated('DTSTART', '20260902'),
+          dated('DTEND', '20260903'),
+          plain('RRULE', 'FREQ=WEEKLY;UNTIL=20260929'),
+        ],
+      }
+      expect(
+        propertyValue(
+          whole([days], (read) => shiftedStart(read, '2026-09-04', read.startTime))[0],
+          'RRULE'
+        )
+      ).toBe('FREQ=WEEKLY;UNTIL=20261001')
+    })
+  })
 
   it("counts a cut of an hourly series at an hour of its own as the rule's, and moves what it carries as far", () => {
     const master = series(
@@ -8067,6 +8486,83 @@ describe('a series moved, as both clients rewrite it', () => {
           BERLIN
         )
         expect(propertyValue(written[0], 'DTSTART')).toBe('20260105')
+      })
+    })
+
+    describe('a series in a zone east of the user made all day', () => {
+      // Daily at 09:00 in Tokyo from Monday 5 January 2026, midnight in
+      // London, opened there on Wednesday's and made all day with the
+      // editor's switch.
+      const TOKYO = 'Asia/Tokyo'
+      const daily = series(
+        'FREQ=DAILY',
+        '20260105T090000',
+        '20260105T100000',
+        TOKYO
+      )
+      const start = at('20260107T090000', TOKYO)
+      const made = (draft: EventDraft) => alldayDraft(draft, true, ZONE)
+      const midnight = timestampAt('2026-01-07', 0, ZONE)
+
+      it("names the occurrence at the user's midnight of its day", () => {
+        const opened = made(openedDraft([daily], start, 'cal1', ZONE, true)!)
+        expect([savedStart(opened, 'one'), savedStart(opened, 'all')]).toEqual(
+          [midnight, midnight]
+        )
+      })
+
+      it('goes on at that day, which "This event" then names', () => {
+        const { written, saved } = later(
+          [daily],
+          '20260107T090000',
+          made,
+          TOKYO
+        )
+        expect([propertyValue(written[0], 'DTSTART'), saved.start]).toEqual([
+          '20260105',
+          '2026-01-07',
+        ])
+        const moved = savedStart(saved, 'all')
+        expect(moved).toBe(midnight)
+        const once = editedComponents(
+          written,
+          { ...saved, title: 'Once' },
+          'one',
+          moved,
+          ZONE
+        )
+        expect(propertyValue(once[1], 'RECURRENCE-ID')).toBe('20260107')
+      })
+
+      it('keeps one written in UTC on its day for a user in New York', () => {
+        const master: Component = {
+          name: 'VEVENT',
+          properties: [
+            plain('UID', 'uid-1@mochi'),
+            plain('SUMMARY', 'Standup'),
+            plain('DTSTART', '20260105T150000Z'),
+            plain('DTEND', '20260105T160000Z'),
+            plain('RRULE', 'FREQ=DAILY'),
+          ],
+          components: [],
+        }
+        const opened = openedDraft(
+          [master],
+          Date.parse('2026-01-07T15:00:00Z') / 1000,
+          'cal1',
+          YORK,
+          true
+        )!
+        expect(savedStart(alldayDraft(opened, true, YORK), 'one')).toBe(
+          timestampAt('2026-01-07', 0, YORK)
+        )
+      })
+
+      it('takes back its zones and times when made timed again', () => {
+        const opened = openedDraft([daily], start, 'cal1', ZONE, true)!
+        expect(
+          alldayDraft(made(opened), false, ZONE, opened.zone)
+        ).toEqual(opened)
       })
     })
 

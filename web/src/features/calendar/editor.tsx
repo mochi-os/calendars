@@ -61,6 +61,7 @@ import {
 } from 'lucide-react'
 import type { Component, Event } from '@/api/types/events'
 import {
+  alldayDraft,
   componentDraft,
   copyDraft,
   formCopy,
@@ -75,6 +76,7 @@ import {
   openedDraft,
   savedComponents,
   savedDraft,
+  savedGovernor,
   savedSplit,
   savedStart,
   underneath,
@@ -224,6 +226,9 @@ export function EditorContent({
   // A save was refused because the event changed elsewhere: nothing more is
   // written over it until Reload reads it again.
   const refused = useRef(false)
+  // The zones the draft had while timed, which it takes back when All day is
+  // turned off again (alldayDraft).
+  const aside = useRef<{ start: string; finish: string } | null>(null)
 
   const dirty = useCallback(
     () =>
@@ -257,6 +262,7 @@ export function EditorContent({
       seeded.current = null
       stored.current = null
       base.current = null
+      aside.current = null
       setUntitled(false)
       setDraft(null)
       setAsking(null)
@@ -269,6 +275,7 @@ export function EditorContent({
       seeded.current = editing
       stored.current = null
       base.current = null
+      aside.current = null
       setUntitled(false)
       setDraft(editing.draft)
       setCustom(customised(editing.draft.repeat))
@@ -299,6 +306,7 @@ export function EditorContent({
     stored.current = event
     base.current = JSON.stringify(read)
     latest.current = read
+    aside.current = null
     setUntitled(false)
     setDraft(read)
     setCustom(customised(read.repeat))
@@ -308,9 +316,22 @@ export function EditorContent({
 
   // The panel goes on as the event a save made or moved, at the occurrence's
   // new start. Another event is read afresh; the same one keeps the form. An
-  // occurrence "This event" moved goes on as the one its override replaces.
-  const follow = (id: string, start: number, opened = start) =>
-    setEditing({ mode: 'edit', event: id, start, occurrence: opened })
+  // occurrence "This event" moved goes on as the one its override replaces,
+  // and one an override for this and future occurrences governs, as that
+  // override, wherever "All events" moved it, still governs it.
+  const follow = (
+    id: string,
+    start: number,
+    opened = start,
+    override?: number
+  ) =>
+    setEditing({
+      mode: 'edit',
+      event: id,
+      start,
+      occurrence: opened,
+      ...(override === undefined ? {} : { override }),
+    })
 
   const recurring = Boolean(event?.recurring) && editing?.mode === 'edit'
 
@@ -332,7 +353,14 @@ export function EditorContent({
       // the write may put elsewhere than the form did (savedDraft).
       const saved =
         event.recurring && scope === 'all'
-          ? savedDraft(event.components, current, start, format.timezone, given)
+          ? savedDraft(
+              event.components,
+              current,
+              start,
+              format.timezone,
+              given,
+              governing
+            )
           : current
       const moved = savedStart(saved, event.recurring ? scope : 'all')
       const master = masterComponent(event.components)
@@ -345,7 +373,8 @@ export function EditorContent({
           current,
           start,
           format.timezone,
-          given
+          given,
+          governing
         )
         if (split) {
           const result = await splitMutation.mutateAsync({
@@ -373,7 +402,8 @@ export function EditorContent({
           current,
           current.calendar,
           format.timezone,
-          given
+          given,
+          governing
         )
         reveal(current.calendar)
         follow(created.id, moved)
@@ -386,7 +416,8 @@ export function EditorContent({
             scope,
             start,
             format.timezone,
-            given
+            given,
+            governing
           )
         : [draftComponent(current, master ?? undefined)]
       const result = await updateMutation.mutateAsync({
@@ -420,10 +451,26 @@ export function EditorContent({
       }
       reveal(current.calendar)
       if (moved !== editing.start) {
+        const ruled =
+          event.recurring && scope === 'all'
+            ? savedGovernor(
+                event.components,
+                components,
+                current,
+                start,
+                moved,
+                format.timezone,
+                given,
+                governing
+              )
+            : undefined
         follow(
           event.id,
           moved,
-          event.recurring && scope === 'one' ? start : moved
+          event.recurring && scope === 'one'
+            ? start
+            : (ruled?.occurrence ?? moved),
+          ruled?.override
         )
       }
       return true
@@ -676,6 +723,7 @@ export function EditorContent({
             else void save()
           }}
           creating={editing?.mode === 'create'}
+          aside={aside}
           setDraft={changeDraft}
           custom={custom}
           setCustom={setCustom}
@@ -834,6 +882,7 @@ function EditorFields({
   untitled,
   onSave,
   creating,
+  aside,
 }: {
   draft: EventDraft
   setDraft: React.Dispatch<React.SetStateAction<EventDraft | null>>
@@ -848,6 +897,8 @@ function EditorFields({
   onSave: () => void
   /** A new event, which starts at its title. */
   creating: boolean
+  /** The zones the draft had while timed, which All day keeps aside. */
+  aside: React.RefObject<{ start: string; finish: string } | null>
 }) {
   const { t } = useLingui()
   const format = useFormat()
@@ -1006,7 +1057,15 @@ function EditorFields({
           id='event-allday'
           checked={draft.allday}
           onCheckedChange={(value) =>
-            edit((current) => ({ ...current, allday: value }))
+            edit((current) => {
+              if (value && !current.allday) aside.current = current.zone
+              return alldayDraft(
+                current,
+                value,
+                format.timezone,
+                aside.current ?? undefined
+              )
+            })
           }
         />
         <Label
