@@ -23,6 +23,8 @@ const state = vi.hoisted(() => ({
   /** How many times the anchor the list already had was asked for. */
   returning: 0,
   first: 0,
+  /** Whether a page before the first is still being read. */
+  loading: false,
   failed: false,
   truncated: false,
   retry: vi.fn(),
@@ -41,6 +43,7 @@ beforeEach(() => {
   state.date = '2026-09-22'
   state.returning = 0
   state.first = 0
+  state.loading = false
   state.failed = false
   state.truncated = false
   state.retry.mockReset()
@@ -142,7 +145,7 @@ vi.mock('@/hooks/use-events', () => ({
       ...state.extra,
     ],
     truncated: state.truncated,
-    pending: false,
+    pending: state.loading && pages.length > 1,
     failed: state.failed,
     retry: state.retry,
     }
@@ -288,6 +291,18 @@ describe('Agenda anchor', () => {
     rerender(view())
     expect(state.pages).toHaveLength(1)
     expect(state.pages[0].start).toBe(opened)
+  })
+
+  it('lets an earlier page still being read go when it starts again, and does not ask for it again', () => {
+    state.first = -1_000_000_000
+    state.date = '1970-02-01'
+    state.loading = true
+    const { rerender } = render(view())
+    fireEvent.click(screen.getByText('Earlier events'))
+    expect(state.pages).toHaveLength(2)
+    state.returning = 1
+    rerender(view())
+    expect(state.pages).toHaveLength(1)
   })
 
   it('opens a new anchor at its top, though the list was scrolled and the page already held', () => {

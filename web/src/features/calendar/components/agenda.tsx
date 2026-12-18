@@ -324,6 +324,10 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
     box.scrollTop = 0
     // Not the reader reaching the top, which asks for an earlier page.
     lastTop.current = 0
+    // Nor an earlier page still being read when it started again: the pages
+    // it let go would otherwise read as one that brought nothing, and be
+    // asked for again.
+    seeking.current = null
   }, [span.anchor, span.returning])
 
   // Days arriving or going move what is at the top as much as a scroll does,
