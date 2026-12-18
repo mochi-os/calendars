@@ -147,6 +147,26 @@ describe('CalendarProvider list', () => {
     rerender(tree())
     expect(seen.current?.listed).toBeUndefined()
   })
+
+  it('sends the list back to the anchor it already has when that day is asked for again, and only the list', () => {
+    state.search = { view: 'list', date: '2026-09-22' }
+    const seen = provide()
+    expect(seen.current?.returning).toBe(0)
+    // Another day is a new anchor, which the list opens on as it is.
+    act(() => seen.current?.setDate('2026-10-12'))
+    expect(seen.current?.returning).toBe(0)
+    act(() => seen.current?.setDate('2026-09-22'))
+    expect(seen.current?.returning).toBe(1)
+    act(() => seen.current?.setDate('2026-09-22'))
+    expect(seen.current?.returning).toBe(2)
+  })
+
+  it('sends no grid back to the anchor it already has, which it cannot have left', () => {
+    state.search = { view: 'month', date: '2026-09-22' }
+    const seen = provide()
+    act(() => seen.current?.setDate('2026-09-22'))
+    expect(seen.current?.returning).toBe(0)
+  })
 })
 
 describe('CalendarProvider', () => {

@@ -61,8 +61,17 @@ interface Props {
 export function Agenda({ selected, onSelect, onTop }: Props) {
   const { t } = useLingui()
   const format = useFormat()
-  const { date, today, calendars, preferences, search, hidden, none, settled } =
-    useCalendarContext()
+  const {
+    date,
+    returning,
+    today,
+    calendars,
+    preferences,
+    search,
+    hidden,
+    none,
+    settled,
+  } = useCalendarContext()
 
   /**
    * A day as the list writes one, in its headings and at each end of a span
@@ -84,11 +93,18 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
     eventStatus(instance.status) === 'cancelled' ||
     finished(instance, Date.now() / 1000, today, format.zonedDay)
 
-  // Pages before and after the anchor day; a new anchor starts again.
-  const [span, setSpan] = useState({ anchor: date, before: 0, after: 1 })
+  // Pages before and after the anchor day; a new anchor starts again, and so
+  // does the anchor asked for again, which the list may have scrolled far
+  // from without moving it.
+  const [span, setSpan] = useState({
+    anchor: date,
+    returning,
+    before: 0,
+    after: 1,
+  })
   useEffect(() => {
-    setSpan({ anchor: date, before: 0, after: 1 })
-  }, [date])
+    setSpan({ anchor: date, returning, before: 0, after: 1 })
+  }, [date, returning])
 
   const pages = useMemo(() => {
     const out: { start: number; finish: number }[] = []
@@ -299,6 +315,16 @@ export function Agenda({ selected, onSelect, onTop }: Props) {
       held.current = null
     }
   }, [instances])
+
+  // A list that starts again starts at its top: pages already held would
+  // otherwise leave it as far down as the last one was scrolled.
+  useLayoutEffect(() => {
+    const box = scroller.current
+    if (!box) return
+    box.scrollTop = 0
+    // Not the reader reaching the top, which asks for an earlier page.
+    lastTop.current = 0
+  }, [span.anchor, span.returning])
 
   // Days arriving or going move what is at the top as much as a scroll does,
   // and a new anchor wants telling afresh.
