@@ -37,9 +37,11 @@ const endpoints = {
     list: action('events'),
     bounds: action('events/bounds'),
     get: action('events/get'),
+    open: action('events/open'),
+    save: action('events/save'),
+    move: action('events/move'),
     create: action('events/create'),
     update: action('events/update'),
-    split: action('events/split'),
     delete: action('events/delete'),
   },
   link: {

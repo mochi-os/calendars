@@ -43,29 +43,13 @@ const stored: Event = {
   created: 0,
   updated: 0,
   ics: '',
-  components: [
-    {
-      name: 'VEVENT',
-      properties: [
-        { name: 'UID', params: {}, value: 'u1' },
-        { name: 'SUMMARY', params: {}, value: 'Launch party' },
-        { name: 'DTSTART', params: {}, value: '20260925T120000Z' },
-        { name: 'DTEND', params: {}, value: '20260925T130000Z' },
-      ],
-      components: [],
-    },
-  ],
+  components: [],
 }
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-router')>()),
   useBlocker: () => ({ status: 'idle' }),
 }))
-vi.mock('@/hooks/use-event-move', async (importOriginal) => {
-  const original =
-    await importOriginal<typeof import('@/hooks/use-event-move')>()
-  return { ...original, useOccurrenceMove: () => vi.fn() }
-})
 vi.mock('@mochi/web', async (importOriginal) => {
   const original = await importOriginal<typeof import('@mochi/web')>()
   return { ...original, useScreenSize: () => ({ isMobile: false }) }
@@ -89,13 +73,14 @@ vi.mock('@/context/calendar-context', () => ({
   }),
 }))
 vi.mock('@/hooks/use-events', () => ({
-  useEventQuery: () => state.query,
-  useCreateEventMutation: () => ({
+  useEventOpenQuery: () => state.query,
+  useEventQuery: () => ({ data: undefined }),
+  useSaveEventMutation: () => ({
     mutateAsync: state.create,
     isPending: false,
   }),
+  useCreateEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdateEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useSplitEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useDeleteEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
 // The menu's own wiring is share-event.test.tsx's; here it says only which
@@ -120,25 +105,23 @@ describe('Sharing from the event editor', () => {
     i18n.activate('en')
     state.kind = 'own'
     state.create = vi.fn().mockResolvedValue({ event: stored })
+    const { newDraft } =
+      await vi.importActual<typeof import('@/lib/ical')>('@/lib/ical')
+    const draft = newDraft(noon, noon + 3600, {
+      allday: false,
+      calendar: 'c1',
+      reminder: -1,
+      user: 'UTC',
+      zone: { start: 'UTC', finish: 'UTC' },
+    })
     state.query = {
-      data: { event: stored },
+      data: { event: stored, draft: { ...draft, title: 'Launch party' } },
       isLoading: false,
       isError: false,
       error: null,
       refetch: vi.fn(),
     }
-    const { newDraft } =
-      await vi.importActual<typeof import('@/lib/ical')>('@/lib/ical')
-    state.editing = {
-      mode: 'create',
-      draft: newDraft(noon, noon + 3600, {
-        allday: false,
-        calendar: 'c1',
-        reminder: -1,
-        user: 'UTC',
-        zone: { start: 'UTC', finish: 'UTC' },
-      }),
-    }
+    state.editing = { mode: 'create', draft }
   })
 
   it('offers no Share on a new event', async () => {

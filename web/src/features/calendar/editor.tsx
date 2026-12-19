@@ -59,28 +59,18 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import type { Component, Event } from '@/api/types/events'
+import { eventsApi, type OpenEvent } from '@/api/events'
+import { unmovable } from '@/api/request'
+import type { Event } from '@/api/types/events'
 import {
   alldayDraft,
-  componentDraft,
-  copyDraft,
-  formCopy,
-  draftComponent,
   draftInstants,
   endAfterStart,
   startZone,
   expressible,
   emptyRepeat,
-  masterComponent,
   nextReminder,
-  openedDraft,
-  savedComponents,
-  savedDraft,
-  savedGovernor,
-  savedSplit,
-  savedStart,
   underneath,
-  Unmovable,
   zonedDraft,
   type EventDraft,
   type Frequency,
@@ -89,13 +79,7 @@ import {
   shiftedStart,
 } from '@/lib/ical'
 import { useCalendarContext } from '@/context/calendar-context'
-import { leavesSeries, useOccurrenceMove } from '@/hooks/use-event-move'
-import {
-  useCreateEventMutation,
-  useEventQuery,
-  useSplitEventMutation,
-  useUpdateEventMutation,
-} from '@/hooks/use-events'
+import { useEventOpenQuery, useSaveEventMutation } from '@/hooks/use-events'
 import { reminderChoices } from '@/hooks/use-options'
 import { useRuleSummary } from '@/hooks/use-rule-summary'
 import { CountInput } from '@/features/calendar/components/count-input'
@@ -161,11 +145,6 @@ export function EditorContent({
     reveal,
   } = useCalendarContext()
 
-  const editingEvent = editing?.mode === 'edit' ? editing.event : null
-  const { data, isLoading, isError, error, refetch } =
-    useEventQuery(editingEvent)
-  const event = data?.event
-
   // The occurrence open, as its series names it: an override's is the one it
   // replaces.
   const occurrence =
@@ -176,7 +155,7 @@ export function EditorContent({
   // series is read for it without one.
   const given = editing?.mode === 'edit' ? editing.reading : undefined
   // The override for this and future occurrences governing it, which it
-  // opens from at the place it is listed (openedDraft).
+  // opens from at the place it is listed.
   const governed = editing?.mode === 'edit' ? editing.override : undefined
   const placed = editing?.mode === 'edit' ? editing.start : 0
   const governing = useMemo(
@@ -184,6 +163,25 @@ export function EditorContent({
       governed === undefined ? undefined : { override: governed, start: placed },
     [governed, placed]
   )
+
+  // The form the server reads the occurrence open into, with its event.
+  const editingEvent = editing?.mode === 'edit' ? editing.event : null
+  const opening = useMemo<OpenEvent | null>(
+    () =>
+      editingEvent === null
+        ? null
+        : {
+            event: editingEvent,
+            occurrence,
+            ...(given === undefined ? {} : { given }),
+            ...(governing ? { governing } : {}),
+            timezone: format.timezone,
+          },
+    [editingEvent, occurrence, given, governing, format.timezone]
+  )
+  const { data, isLoading, isError, error, refetch, isPlaceholderData } =
+    useEventOpenQuery(opening)
+  const event = data?.event
 
   const [draft, setDraft] = useState<EventDraft | null>(null)
   const [custom, setCustom] = useState(false)
@@ -196,11 +194,10 @@ export function EditorContent({
   // Closing with a change that cannot be saved: no title, or an end before
   // the start.
   const [discarding, setDiscarding] = useState(false)
+  // A copy's form being read.
+  const [copying, setCopying] = useState(false)
 
-  const createMutation = useCreateEventMutation()
-  const updateMutation = useUpdateEventMutation()
-  const splitMutation = useSplitEventMutation()
-  const moveOccurrence = useOccurrenceMove()
+  const saveMutation = useSaveEventMutation()
 
   const writable = useMemo(
     () => listed.filter((calendar) => !calendar.readonly),
@@ -253,10 +250,10 @@ export function EditorContent({
     [format, preferences.hours, preferences.duration]
   )
 
-  // A create opens on the draft it was given. An edit waits for the stored
-  // event, then reads the occurrence's own component where it has one. The
-  // same event read again, written here or changed elsewhere, replaces the
-  // form only while it holds nothing unsaved.
+  // A create opens on the draft it was given. An edit waits for the form the
+  // server reads the occurrence into. The same event read again, written
+  // here or changed elsewhere, replaces the form only while it holds nothing
+  // unsaved.
   useEffect(() => {
     if (!editing) {
       seeded.current = null
@@ -281,36 +278,28 @@ export function EditorContent({
       setCustom(customised(editing.draft.repeat))
       return
     }
-    if (!event || event.id !== editing.event) return
+    // The answer for another occurrence, standing in while this one is read,
+    // is from before the save that moved the form here: it seeds nothing.
+    if (!data || data.event.id !== editing.event || isPlaceholderData) return
     const same =
       seeded.current?.mode === 'edit' && seeded.current.event === editing.event
     if (same) {
       seeded.current = editing
-      if (stored.current?.etag === event.etag) return
+      if (stored.current?.etag === data.event.etag) return
       if (dirty()) return
     }
-    const opened = openedDraft(
-      event.components,
-      occurrence,
-      event.calendar,
-      format.timezone,
-      event.recurring,
-      given,
-      governing
-    )
-    if (!opened) return
     // An all-day event holds beneath it the times turning all-day off gives:
     // where a new event on its first day would start, for the default length.
-    const read = timed(opened)
+    const read = timed(data.draft)
     seeded.current = editing
-    stored.current = event
+    stored.current = data.event
     base.current = JSON.stringify(read)
     latest.current = read
     aside.current = null
     setUntitled(false)
     setDraft(read)
     setCustom(customised(read.repeat))
-  }, [editing, event, occurrence, given, governing, format.timezone, timed, dirty])
+  }, [editing, data, isPlaceholderData, timed, dirty])
 
   const close = () => setEditing(null)
 
@@ -324,14 +313,17 @@ export function EditorContent({
     start: number,
     opened = start,
     override?: number
-  ) =>
-    setEditing({
-      mode: 'edit',
+  ) => {
+    const next = {
+      mode: 'edit' as const,
       event: id,
       start,
       occurrence: opened,
       ...(override === undefined ? {} : { override }),
-    })
+    }
+    setEditing(next)
+    return next
+  }
 
   const recurring = Boolean(event?.recurring) && editing?.mode === 'edit'
 
@@ -342,90 +334,51 @@ export function EditorContent({
     : true
 
   // Whether the save was made, or refused as a move the series' rule cannot
-  // carry.
+  // carry. The server writes the form over the occurrence it is open on, and
+  // says where that occurrence now is.
   const write = async (scope: Scope): Promise<boolean | 'refused'> => {
     const current = latest.current
     const event = stored.current
     if (!current || !event || editing?.mode !== 'edit') return false
-    const start = occurrence
     try {
-      // The form as "All events" leaves the occurrence it is open on, which
-      // the write may put elsewhere than the form did (savedDraft).
-      const saved =
-        event.recurring && scope === 'all'
-          ? savedDraft(
-              event.components,
-              current,
-              start,
-              format.timezone,
-              given,
-              governing
-            )
-          : current
-      const moved = savedStart(saved, event.recurring ? scope : 'all')
-      const master = masterComponent(event.components)
-      // This occurrence and the ones after it become a series of their own,
-      // starting where this one now falls. The first occurrence has nothing
-      // before it, so that is the whole series.
-      if (event.recurring && scope === 'following' && master) {
-        const split = savedSplit(
-          event.components,
-          current,
-          start,
-          format.timezone,
-          given,
-          governing
-        )
-        if (split) {
-          const result = await splitMutation.mutateAsync({
-            event: event.id,
-            etag: event.etag,
-            start,
-            components: split.before,
-            following: split.after,
-            calendar: current.calendar,
-          })
-          reveal(current.calendar)
-          follow(result.following.id, moved)
-          return true
-        }
-        scope = 'all'
-      }
-      // One occurrence taken to another calendar leaves the series behind
-      // and becomes an event of its own there.
-      if (
-        leavesSeries(event.recurring, scope, event.calendar, current.calendar)
-      ) {
-        const { created } = await moveOccurrence(
-          event,
-          start,
-          current,
-          current.calendar,
-          format.timezone,
-          given,
-          governing
-        )
-        reveal(current.calendar)
-        follow(created.id, moved)
-        return true
-      }
-      const components: Component[] = event.recurring
-        ? savedComponents(
-            event.components,
-            current,
-            scope,
-            start,
-            format.timezone,
-            given,
-            governing
-          )
-        : [draftComponent(current, master ?? undefined)]
-      const result = await updateMutation.mutateAsync({
+      const result = await saveMutation.mutateAsync({
         event: event.id,
         etag: event.etag,
         calendar: current.calendar,
-        components,
+        draft: current,
+        scope: event.recurring ? scope : 'all',
+        occurrence,
+        ...(given === undefined ? {} : { given }),
+        ...(governing ? { governing } : {}),
+        timezone: format.timezone,
       })
+      reveal(current.calendar)
+      // This occurrence and the ones after it became a series of their own,
+      // or the occurrence alone an event of its own in another calendar: the
+      // form goes on as that event, where the occurrence now is.
+      const own = result.following ?? result.event
+      if (own.id !== event.id) {
+        const start = result.start ?? editing.start
+        const next = follow(
+          own.id,
+          start,
+          result.occurrence ?? start,
+          result.override
+        )
+        // The new event's form comes with the save, so the next save is made
+        // over that event at once, as reading it would. A field changed
+        // meanwhile keeps what was typed.
+        if (result.draft) {
+          const read = timed(result.draft)
+          seeded.current = next
+          stored.current = own
+          base.current = JSON.stringify(read)
+          aside.current = null
+          setDraft((draft) => draft && kept(draft, current, read))
+          setCustom(customised(read.repeat))
+        }
+        return true
+      }
       stored.current = result.event
       base.current = JSON.stringify(current)
       // The form goes on as reading the event again would give it: with the
@@ -433,51 +386,27 @@ export function EditorContent({
       // the occurrence where the written series has it, or as the one event
       // a series made not to repeat becomes. A field changed meanwhile keeps
       // what was typed.
-      const head = masterComponent(components)
-      if (event.recurring && scope === 'all' && head) {
-        const repeat = componentDraft(
-          head,
-          current.calendar,
-          format.timezone
-        ).repeat
-        const changed = current.repeat.rule
-          ? repeat.rule !== current.repeat.rule
-          : repeat.weekdays.join() !== current.repeat.weekdays.join()
-        const next = changed ? { ...saved, repeat } : saved
-        if (next !== current) {
-          base.current = JSON.stringify(next)
-          setDraft((draft) => draft && kept(draft, current, next))
-        }
+      const next = result.draft
+      if (next && JSON.stringify(next) !== base.current) {
+        base.current = JSON.stringify(next)
+        setDraft((draft) => draft && kept(draft, current, next))
       }
-      reveal(current.calendar)
-      if (moved !== editing.start) {
-        const ruled =
-          event.recurring && scope === 'all'
-            ? savedGovernor(
-                event.components,
-                components,
-                current,
-                start,
-                moved,
-                format.timezone,
-                given,
-                governing
-              )
-            : undefined
+      // "This event" goes on as the occurrence its override replaces, and
+      // one an override for this and future occurrences governs, as that
+      // override, wherever "All events" moved it, still governs it.
+      if (result.start !== undefined && result.start !== editing.start) {
         follow(
           event.id,
-          moved,
-          event.recurring && scope === 'one'
-            ? start
-            : (ruled?.occurrence ?? moved),
-          ruled?.override
+          result.start,
+          result.occurrence ?? result.start,
+          result.override
         )
       }
       return true
     } catch (error) {
       // A move the series' rule cannot carry writes nothing; the form stays
       // open with it, for its repeat to be changed, or the move discarded.
-      if (error instanceof Unmovable) {
+      if (unmovable(error)) {
         toast.error(
           t`This series can't be moved that way. Change its repeat in the editor.`
         )
@@ -582,9 +511,10 @@ export function EditorContent({
     }
     if (!ordered) return
     try {
-      await createMutation.mutateAsync({
+      await saveMutation.mutateAsync({
         calendar: current.calendar,
-        components: [draftComponent(current)],
+        draft: current,
+        timezone: format.timezone,
       })
       remember(current)
       reveal(current.calendar)
@@ -597,61 +527,48 @@ export function EditorContent({
     }
   }
 
-  // A copy opens as a new event, in the calendar the form shows, made by
-  // Create as any new event is. A change not yet saved goes into the copy
-  // rather than being dropped, and closing asks before it is lost; a series
+  // A copy opens as a new event, made by Create as any new event is, on the
+  // form the server reads the occurrence, or the whole series, into. A
+  // change not yet saved goes into the copy rather than being dropped, as
+  // the server copies the form, and closing asks before it is lost. A series
   // asks which of it to copy.
-  const duplicate = (scope: 'one' | 'all') => {
+  const duplicate = async (scope: 'one' | 'all') => {
     const current = latest.current
     const event = stored.current
     if (!current || !event || editing?.mode !== 'edit') return
-    const plain = copyDraft(
-      event.components,
+    const request: OpenEvent = {
+      event: event.id,
       occurrence,
-      current.calendar,
-      format.timezone,
-      scope,
-      given
-    )
-    let copied: EventDraft | null
+      ...(given === undefined ? {} : { given }),
+      copy: scope,
+      timezone: format.timezone,
+    }
+    setCopying(true)
     try {
-      copied = dirty()
-        ? formCopy(
-            current,
-            event.components,
-            occurrence,
-            format.timezone,
-            scope,
-            event.recurring,
-            given
-          )
+      const { draft: plain } = await eventsApi.open(request)
+      const copied = dirty()
+        ? (await eventsApi.open({ ...request, form: current })).draft
         : plain
+      setEditing({ mode: 'create', draft: timed(copied), base: timed(plain) })
     } catch (error) {
       // A copy of the series moved where its rule cannot carry it is not
       // made, as a save of it is not.
-      if (!(error instanceof Unmovable)) throw error
       toast.error(
-        t`This series can't be moved that way. Change its repeat in the editor.`
+        unmovable(error)
+          ? t`This series can't be moved that way. Change its repeat in the editor.`
+          : getErrorMessage(error, t`Failed to copy the event`)
       )
-      return
+    } finally {
+      setCopying(false)
     }
-    if (!copied) return
-    setEditing({
-      mode: 'create',
-      draft: timed(copied),
-      base: plain ? timed(plain) : undefined,
-    })
   }
 
   const copy = () => {
     if (recurring) setAsking('copy')
-    else duplicate('one')
+    else void duplicate('one')
   }
 
-  const pending =
-    createMutation.isPending ||
-    updateMutation.isPending ||
-    splitMutation.isPending
+  const pending = saveMutation.isPending || copying
 
   const open = editing !== null
   // A new event typed into and not created, or a series' change not yet
@@ -838,7 +755,7 @@ export function EditorContent({
         }}
         onChoose={(scope) => {
           setAsking(null)
-          duplicate(scope === 'all' ? 'all' : 'one')
+          void duplicate(scope === 'all' ? 'all' : 'one')
         }}
       />
 

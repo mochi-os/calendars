@@ -6,7 +6,7 @@ import { useRef } from 'react'
 import { useLingui } from '@lingui/react/macro'
 import { GeneralError, getErrorMessage, toast, useFormat } from '@mochi/web'
 import { Trash2 } from 'lucide-react'
-import { deletedOccurrence, truncatedSeries, type Scope } from '@/lib/ical'
+import type { Scope } from '@/lib/ical'
 import {
   useCreateEventMutation,
   useDeleteEventMutation,
@@ -33,9 +33,10 @@ interface Props {
 }
 
 /**
- * Deletes an event, asking first whether one occurrence or the whole series is
- * meant. Removing one occurrence is an edit of the series: the master gains an
- * exception for it.
+ * Deletes an event, asking first whether one occurrence, it and the ones
+ * after it, or the whole series is meant. The server removes the occurrences
+ * from the series, which it answers as written, or deletes the event where
+ * nothing of it is left.
  */
 export function DeleteEventDialog({
   event,
@@ -76,45 +77,32 @@ export function DeleteEventDialog({
     if (!stored || running.current) return
     running.current = true
     try {
-      // The series ending before this occurrence, or nothing at all when
-      // this is its first, which makes the deletion one of the whole series.
-      const shortened =
-        scope === 'following' && stored.recurring
-          ? truncatedSeries(stored.components, start, format.timezone, given)
-          : null
-      if (
-        scope === 'all' ||
-        !stored.recurring ||
-        (scope === 'following' && !shortened)
-      ) {
-        await deleteMutation.mutateAsync({
-          event: stored.id,
-          etag: stored.etag,
-        })
-        deleted(() =>
-          createMutation.mutateAsync({
-            calendar: stored.calendar,
-            components: stored.components,
-          })
-        )
-      } else {
-        const components =
-          shortened ??
-          deletedOccurrence(stored.components, start, format.timezone, given)
-        if (!components) return
-        const { event: changed } = await updateMutation.mutateAsync({
-          event: stored.id,
-          etag: stored.etag,
-          components,
-        })
-        deleted(() =>
-          updateMutation.mutateAsync({
-            event: changed.id,
-            etag: changed.etag,
-            components: stored.components,
-          })
-        )
-      }
+      const { event: changed } = await deleteMutation.mutateAsync({
+        event: stored.id,
+        etag: stored.etag,
+        ...(stored.recurring && scope !== 'all'
+          ? {
+              scope: {
+                scope,
+                occurrence: start,
+                ...(given ? { given } : {}),
+                timezone: format.timezone,
+              },
+            }
+          : {}),
+      })
+      deleted(() =>
+        changed
+          ? updateMutation.mutateAsync({
+              event: changed.id,
+              etag: changed.etag,
+              components: stored.components,
+            })
+          : createMutation.mutateAsync({
+              calendar: stored.calendar,
+              components: stored.components,
+            })
+      )
       onClose()
       onDeleted?.()
     } catch (failure) {

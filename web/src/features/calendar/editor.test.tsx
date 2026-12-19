@@ -6,7 +6,8 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Component, Event } from '@/api/types/events'
+import type { Event } from '@/api/types/events'
+import { emptyRepeat, type EventDraft, type Repeat } from '@/lib/ical'
 import { editor } from './editor-part'
 import { EventEditor } from './event-editor'
 
@@ -16,23 +17,8 @@ beforeAll(() => editor.load(), 60_000)
 
 const START = Date.UTC(2026, 8, 16, 9) / 1000
 
-function stored(
-  title: string,
-  rule = 'FREQ=WEEKLY;UNTIL=20261231T235959Z'
-): Event {
-  const components: Component[] = [
-    {
-      name: 'VEVENT',
-      properties: [
-        { name: 'UID', params: {}, value: 'u1' },
-        { name: 'SUMMARY', params: {}, value: title },
-        { name: 'DTSTART', params: {}, value: '20260916T090000Z' },
-        { name: 'DTEND', params: {}, value: '20260916T100000Z' },
-        { name: 'RRULE', params: {}, value: rule },
-      ],
-      components: [],
-    },
-  ]
+// A weekly series until the end of the year, as the server stores it.
+function stored(title: string, recurring = true): Event {
   return {
     id: 'e1',
     calendar: 'c1',
@@ -44,36 +30,72 @@ function stored(
     start: START,
     finish: START + 3600,
     allday: false,
-    recurring: true,
+    recurring,
     created: 0,
     updated: 0,
     ics: '',
-    components,
+    components: [],
   }
 }
 
-// What the editor is given: the event being edited as the query answers it,
-// and the mutation it saves through.
+const weekly: Repeat = {
+  ...emptyRepeat(),
+  frequency: 'weekly',
+  ending: 'until',
+  until: '2026-12-31',
+  rule: 'FREQ=WEEKLY;UNTIL=20261231T235959Z',
+}
+
+// The form the server reads the series' first occurrence into.
+function form(overrides: Partial<EventDraft> = {}): EventDraft {
+  return {
+    title: 'Standup',
+    calendar: 'c1',
+    allday: false,
+    start: '2026-09-16',
+    startTime: 9 * 60,
+    finish: '2026-09-16',
+    finishTime: 10 * 60,
+    zone: { start: 'UTC', finish: 'UTC' },
+    location: '',
+    colour: '',
+    url: '',
+    tentative: false,
+    description: '',
+    original: '',
+    repeat: weekly,
+    reminders: [],
+    ...overrides,
+  }
+}
+
+// What the editor is given: the form and event being edited as the query
+// answers them, and the mutation it saves through.
 const state = vi.hoisted(() => ({
   editing: { mode: 'edit', event: 'e1', start: 0 } as unknown,
   setEditing: vi.fn(),
   query: {} as Record<string, unknown>,
-  update: vi.fn(),
+  save: vi.fn(),
 }))
 
-beforeEach(() => {
-  state.editing = { mode: 'edit', event: 'e1', start: START }
-  state.setEditing = vi.fn()
-  state.update = vi.fn().mockImplementation(async (written) => ({
-    event: { ...stored('Standup'), ...written, etag: 'x2' },
-  }))
-  state.query = {
-    data: { event: stored('Standup') },
+/** The query answering the open with `draft`, for `event`. */
+function opened(draft: EventDraft, event = stored('Standup')) {
+  return {
+    data: { event, draft },
     isLoading: false,
     isError: false,
     error: null,
     refetch: vi.fn(),
   }
+}
+
+beforeEach(() => {
+  state.editing = { mode: 'edit', event: 'e1', start: START }
+  state.setEditing = vi.fn()
+  state.save = vi.fn().mockResolvedValue({
+    event: { ...stored('Standup'), etag: 'x2' },
+  })
+  state.query = opened(form())
 })
 
 vi.mock('@/context/calendar-context', () => ({
@@ -87,20 +109,13 @@ vi.mock('@/context/calendar-context', () => ({
   }),
 }))
 vi.mock('@/hooks/use-events', () => ({
-  useEventQuery: () => state.query,
+  useEventOpenQuery: () => state.query,
+  useEventQuery: () => ({ data: undefined }),
+  useSaveEventMutation: () => ({ mutateAsync: state.save, isPending: false }),
   useCreateEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useUpdateEventMutation: () => ({
-    mutateAsync: state.update,
-    isPending: false,
-  }),
-  useSplitEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useDeleteEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
-vi.mock('@/hooks/use-event-move', async (importOriginal) => {
-  const original =
-    await importOriginal<typeof import('@/hooks/use-event-move')>()
-  return { ...original, useOccurrenceMove: () => vi.fn() }
-})
 vi.mock('@mochi/web', async (importOriginal) => {
   const original = await importOriginal<typeof import('@mochi/web')>()
   return { ...original, useScreenSize: () => ({ isMobile: false }) }
@@ -119,32 +134,17 @@ function show() {
   )
 }
 
-function rule(components: Component[]) {
-  const master = components.find((component) =>
-    component.properties.every((property) => property.name !== 'RECURRENCE-ID')
-  )
-  return master?.properties.find((property) => property.name === 'RRULE')?.value
-}
-
-function statuses(components: Component[]) {
-  return components.flatMap((component) =>
-    component.properties
-      .filter((property) => property.name === 'STATUS')
-      .map((property) => property.value)
-  )
-}
-
 /**
  * Saves the form as leaving a field for another place in the panel does, for
- * the whole series where it asks.
+ * the whole series where it asks, giving the form the save sent.
  */
 async function save() {
   fireEvent.focusOut(screen.getByLabelText('Title'), {
     relatedTarget: screen.getByRole('button', { name: 'Close' }),
   })
   fireEvent.click(await screen.findByRole('button', { name: 'All events' }))
-  await waitFor(() => expect(state.update).toHaveBeenCalledTimes(1))
-  return state.update.mock.calls[0][0] as { components: Component[] }
+  await waitFor(() => expect(state.save).toHaveBeenCalledTimes(1))
+  return (state.save.mock.calls[0][0] as { draft: EventDraft }).draft
 }
 
 describe('EventEditor', () => {
@@ -153,7 +153,7 @@ describe('EventEditor', () => {
     const tentative = await screen.findByRole('switch', { name: 'Tentative' })
     expect(tentative).not.toBeChecked()
     fireEvent.click(tentative)
-    expect(statuses((await save()).components)).toEqual(['TENTATIVE'])
+    expect((await save()).tentative).toBe(true)
   })
 
   it('puts the tentative switch on the all-day row, after the all-day switch', async () => {
@@ -169,19 +169,13 @@ describe('EventEditor', () => {
     ).toBeTruthy()
   })
 
-  it('opens a tentative event with the switch on, and turning it off saves no status', async () => {
-    const event = stored('Standup')
-    event.components[0].properties.push({
-      name: 'STATUS',
-      params: {},
-      value: 'TENTATIVE',
-    })
-    state.query = { ...state.query, data: { event } }
+  it('opens a tentative event with the switch on, and turning it off saves it not tentative', async () => {
+    state.query = opened(form({ tentative: true }))
     show()
     const tentative = await screen.findByRole('switch', { name: 'Tentative' })
     expect(tentative).toBeChecked()
     fireEvent.click(tentative)
-    expect(statuses((await save()).components)).toEqual([])
+    expect((await save()).tentative).toBe(false)
   })
 
   it('keeps the last day of a repeat when the field is cleared', async () => {
@@ -193,7 +187,10 @@ describe('EventEditor', () => {
     fireEvent.change(screen.getByLabelText('Title'), {
       target: { value: 'Retro' },
     })
-    expect(rule((await save()).components)).toContain('UNTIL=')
+    expect((await save()).repeat).toMatchObject({
+      ending: 'until',
+      until: '2026-12-31',
+    })
   })
 
   it('lets the repeat interval be emptied to type a new number', async () => {
@@ -204,10 +201,16 @@ describe('EventEditor', () => {
   })
 
   it('says a rule it cannot edit in words, never as its RRULE text', async () => {
-    state.query = {
-      ...state.query,
-      data: { event: stored('Standup', 'FREQ=MONTHLY;BYDAY=2TU') },
-    }
+    state.query = opened(
+      form({
+        repeat: {
+          ...emptyRepeat(),
+          frequency: 'monthly',
+          weekdays: [2],
+          rule: 'FREQ=MONTHLY;BYDAY=2TU',
+        },
+      })
+    )
     show()
     expect(await screen.findByTestId('kept-rule')).toHaveTextContent(
       'Every month, on the second Tuesday'
@@ -215,12 +218,16 @@ describe('EventEditor', () => {
   })
 
   it('says nothing of a rule it cannot put into words', async () => {
-    state.query = {
-      ...state.query,
-      data: {
-        event: stored('Standup', 'FREQ=MONTHLY;BYSETPOS=-1;BYDAY=MO,TU,WE'),
-      },
-    }
+    state.query = opened(
+      form({
+        repeat: {
+          ...emptyRepeat(),
+          frequency: 'monthly',
+          weekdays: [1, 2, 3],
+          rule: 'FREQ=MONTHLY;BYSETPOS=-1;BYDAY=MO,TU,WE',
+        },
+      })
+    )
     show()
     await screen.findByLabelText('Title')
     expect(screen.queryByTestId('kept-rule')).toBeNull()
@@ -405,22 +412,10 @@ describe('EventEditor', () => {
   it('tabs from the start date straight to the end date when all day is on', async () => {
     // A one-off event: moving a series' start asks which occurrences it
     // moves, and that question would take the focus.
-    const single = stored('Standup')
-    state.query = {
-      ...state.query,
-      data: {
-        event: {
-          ...single,
-          recurring: false,
-          components: single.components.map((component) => ({
-            ...component,
-            properties: component.properties.filter(
-              (property) => property.name !== 'RRULE'
-            ),
-          })),
-        },
-      },
-    }
+    state.query = opened(
+      form({ repeat: emptyRepeat() }),
+      stored('Standup', false)
+    )
     show()
     await screen.findByLabelText('Title')
     fireEvent.click(screen.getByLabelText('All day'))
@@ -503,7 +498,7 @@ describe('EventEditor', () => {
     const view = show()
     const title = await screen.findByLabelText('Title')
     fireEvent.change(title, { target: { value: 'Typed' } })
-    state.query = { ...state.query, data: { event: stored('Standup') } }
+    state.query = opened(form(), { ...stored('Standup'), etag: 'x9' })
     view.rerender(
       <I18nProvider i18n={i18n}>
         <EventEditor />

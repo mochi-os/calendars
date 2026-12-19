@@ -13,3 +13,21 @@ export const form = {
 
 export const body = (fields: Record<string, string>) =>
   new URLSearchParams(fields).toString()
+
+/**
+ * Whether a save, a drag or a copy was refused as a move the series' rule
+ * cannot carry, by the label the refusal names.
+ */
+export function unmovable(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  const { data, response } = error as {
+    data?: unknown
+    response?: { data?: unknown }
+  }
+  return [data, response?.data].some(
+    (answer) =>
+      !!answer &&
+      typeof answer === 'object' &&
+      (answer as { label?: unknown }).label === 'errors.event_unmovable'
+  )
+}

@@ -14,7 +14,11 @@ import { calendarsApi } from '@/api/calendars'
 import {
   eventsApi,
   type CreateEvent,
-  type SplitEvent,
+  type DeleteScope,
+  type MoveEvent,
+  type OpenEvent,
+  type OpenResponse,
+  type SaveEvent,
   type UpdateEvent,
 } from '@/api/events'
 import type {
@@ -269,6 +273,25 @@ export const useEventQuery = (event: string | null) =>
   })
 
 /**
+ * The editor's form for an event or one occurrence of it, read by the server
+ * from the stored event, with the event. Kept under the event's key, so a
+ * write refreshes it as it does the event. Another occurrence of the same
+ * event, which a save goes on at, is read with the event already held
+ * standing in for it meanwhile.
+ */
+export const useEventOpenQuery = (request: OpenEvent | null) =>
+  useQuery<OpenResponse>({
+    placeholderData: (previous) =>
+      previous && previous.event.id === request?.event ? previous : undefined,
+    queryKey: [...eventKeys.event(request?.event ?? ''), 'open', request],
+    queryFn: () => eventsApi.open(request as OpenEvent),
+    enabled:
+      request !== null &&
+      Boolean(request.event) &&
+      !request.event.startsWith('birthday-'),
+  })
+
+/**
  * A mutation over events, refreshing the instances, the events and the bounds
  * when it lands. A deletion names the event it removed, which is left out of
  * the refresh: the dialog that deleted it still holds its query while it
@@ -276,13 +299,13 @@ export const useEventQuery = (event: string | null) =>
  */
 function useEventMutation<TVariables, TResult>(
   action: (variables: TVariables) => Promise<TResult>,
-  deleted?: (variables: TVariables) => string
+  deleted?: (variables: TVariables, result: TResult) => string | undefined
 ) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: action,
-    onSuccess: (_, variables) => {
-      const removed = deleted?.(variables)
+    onSuccess: (result, variables) => {
+      const removed = deleted?.(variables, result)
       refresh(queryClient)
       queryClient.invalidateQueries({
         queryKey: ['event'],
@@ -307,7 +330,7 @@ function useWritten() {
 }
 
 // Each write's answer is stamped as it arrives (see stamp), before the
-// refresh its mutation then starts: a move's preview is drawn only over the
+// refresh its mutation then starts: a drag's preview is drawn only over the
 // listings whose fetch began before the answer.
 export const useCreateEventMutation = () => {
   const written = useWritten()
@@ -329,22 +352,60 @@ export const useUpdateEventMutation = () => {
   )
 }
 
-export const useSplitEventMutation = () => {
+/** The editor's save: its form written by the server (see SaveEvent). */
+export const useSaveEventMutation = () => {
   const written = useWritten()
-  return useEventMutation((event: SplitEvent) =>
-    eventsApi.split(event).then((result) => {
-      written(result.event, result.following)
+  return useEventMutation((event: SaveEvent) =>
+    eventsApi.save(event).then((result) => {
+      written(
+        ...[result.event, result.following].filter(
+          (each): each is Event => each !== undefined
+        )
+      )
+      return result
+    })
+  )
+}
+
+/** A drag written by the server (see MoveEvent). */
+export const useMoveEventMutation = () => {
+  const written = useWritten()
+  return useEventMutation((event: MoveEvent) =>
+    eventsApi.move(event).then((result) => {
+      written(
+        ...[result.event, result.following, result.created].filter(
+          (each): each is Event => each !== undefined
+        )
+      )
       return stamp(result)
     })
   )
 }
 
-export const useDeleteEventMutation = () =>
-  useEventMutation(
-    ({ event, etag }: { event: string; etag?: string }) =>
-      eventsApi.delete(event, etag),
-    ({ event }) => event
+/**
+ * Deletes an event, or with `scope` one occurrence of a series or it and
+ * every one after it, which the server answers with the series as written.
+ * Only an event deleted whole is left out of the refresh.
+ */
+export const useDeleteEventMutation = () => {
+  const written = useWritten()
+  return useEventMutation(
+    ({
+      event,
+      etag,
+      scope,
+    }: {
+      event: string
+      etag?: string
+      scope?: DeleteScope
+    }) =>
+      eventsApi.delete(event, etag, scope).then((result) => {
+        if (result.event) written(result.event)
+        return result
+      }),
+    ({ event }, result) => (result.event ? undefined : event)
   )
+}
 
 /** What a whole import wrote, summed over its rounds. */
 export interface ImportTotals {

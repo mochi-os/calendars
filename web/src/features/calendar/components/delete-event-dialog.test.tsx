@@ -49,14 +49,27 @@ vi.mock('@/hooks/use-events', () => ({
   useCreateEventMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
 
-function show(start = 0) {
+function show(start = 0, given?: string) {
   const onClose = vi.fn()
   render(
     <I18nProvider i18n={i18n}>
-      <DeleteEventDialog event='e1' start={start} onClose={onClose} />
+      <DeleteEventDialog
+        event='e1'
+        start={start}
+        given={given}
+        onClose={onClose}
+      />
     </I18nProvider>
   )
   return onClose
+}
+
+// A series, which asks which of it the delete is for.
+function series() {
+  state.query = {
+    ...state.query,
+    data: { event: { ...event, recurring: true } },
+  }
 }
 
 describe('DeleteEventDialog', () => {
@@ -82,7 +95,7 @@ describe('DeleteEventDialog', () => {
   it('deletes once for a double click', async () => {
     let finish: () => void = () => {}
     state.remove = vi.fn(
-      () => new Promise<void>((resolve) => (finish = resolve))
+      () => new Promise((resolve) => (finish = () => resolve({})))
     )
     const onClose = show()
     const button = screen.getByRole('button', { name: 'Delete' })
@@ -99,52 +112,65 @@ describe('DeleteEventDialog', () => {
     expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled()
   })
 
-  it('deletes a series of listed dates alone from the occurrence on, keeping those before', async () => {
-    // From 22 September 2026 at 10:00 in London, with the 25th, the 29th
-    // and 6 October listed and no rule: deleted from the 29th on, the 22nd
-    // and the 25th stay.
-    const zoned = (name: string, value: string) => ({
-      name,
-      params: { TZID: ['Europe/London'] },
-      value,
-    })
-    state.query = {
-      ...state.query,
-      data: {
-        event: {
-          ...event,
-          recurring: true,
-          components: [
-            {
-              name: 'VEVENT',
-              properties: [
-                { name: 'UID', params: {}, value: 'uid-1@mochi' },
-                zoned('DTSTART', '20260922T100000'),
-                zoned('DTEND', '20260922T110000'),
-                zoned(
-                  'RDATE',
-                  '20260925T100000,20260929T100000,20261006T100000'
-                ),
-              ],
-              components: [],
-            },
-          ],
-        },
+  it('deletes an event that does not repeat whole, naming no occurrence', async () => {
+    const onClose = show(Date.parse('2026-09-29T09:00:00Z') / 1000)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(state.remove).toHaveBeenCalledWith({ event: 'e1', etag: 'x1' })
+  })
+
+  it('asks the server to delete one occurrence of a series, naming it as the listing does', async () => {
+    series()
+    const start = Date.parse('2026-09-29T09:00:00Z') / 1000
+    show(start, '2026-09-29')
+    fireEvent.click(screen.getByRole('button', { name: 'This event' }))
+    await waitFor(() => expect(state.remove).toHaveBeenCalledTimes(1))
+    expect(state.remove).toHaveBeenCalledWith({
+      event: 'e1',
+      etag: 'x1',
+      scope: {
+        scope: 'one',
+        occurrence: start,
+        given: '2026-09-29',
+        timezone: expect.any(String),
       },
-    }
-    show(Date.parse('2026-09-29T09:00:00Z') / 1000)
+    })
+    expect(state.update).not.toHaveBeenCalled()
+  })
+
+  it('asks the server to delete an occurrence of a series and every one after it', async () => {
+    series()
+    const start = Date.parse('2026-09-29T09:00:00Z') / 1000
+    show(start)
     fireEvent.click(screen.getByRole('button', { name: /following/i }))
-    await waitFor(() => expect(state.update).toHaveBeenCalledTimes(1))
-    expect(state.remove).not.toHaveBeenCalled()
-    const { components } = state.update.mock.calls[0][0] as {
-      components: {
-        properties: { name: string; value: string }[]
-      }[]
-    }
-    expect(
-      components[0].properties
-        .filter((p) => p.name === 'DTSTART' || p.name === 'RDATE')
-        .map((p) => p.value)
-    ).toEqual(['20260922T100000', '20260925T100000'])
+    await waitFor(() => expect(state.remove).toHaveBeenCalledTimes(1))
+    expect(state.remove.mock.calls[0][0]).toEqual({
+      event: 'e1',
+      etag: 'x1',
+      scope: {
+        scope: 'following',
+        occurrence: start,
+        timezone: expect.any(String),
+      },
+    })
+  })
+
+  it('deletes a whole series with no occurrence named', async () => {
+    series()
+    show(Date.parse('2026-09-29T09:00:00Z') / 1000)
+    fireEvent.click(screen.getByRole('button', { name: 'All events' }))
+    await waitFor(() => expect(state.remove).toHaveBeenCalledTimes(1))
+    expect(state.remove).toHaveBeenCalledWith({ event: 'e1', etag: 'x1' })
+  })
+
+  it('says the event changed elsewhere, with a way to read it again, and stays open', async () => {
+    state.remove = vi
+      .fn()
+      .mockRejectedValue(Object.assign(new Error('changed'), { status: 412 }))
+    const onClose = show()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(state.remove).toHaveBeenCalled())
+    await act(async () => {})
+    expect(onClose).not.toHaveBeenCalled()
   })
 })
