@@ -3692,7 +3692,17 @@ def series_count(ics, start):
 		return 0
 	bare = dict(master, properties=[p for p in master.get("properties", []) if type(p) == "dict" and p.get("name") not in ("EXDATE", "RDATE")])
 	text = mochi.ical.format(calendar_wrap([bare], zones))
-	return len(mochi.ical.instances(text, 0, start)) if text else 0
+	if not text:
+		return 0
+	if start > 0:
+		return len(mochi.ical.instances(text, 0, start))
+	# An instant before 1970 bounds no listing, which reads 0 and below as no
+	# bound: the occurrences before it are counted from the whole series,
+	# which a COUNT, the only rule the count shortens, keeps finite.
+	rule = property_value(master, "RRULE")
+	if type(rule) != "string" or "COUNT=" not in rule.upper():
+		return 0
+	return len([i for i in mochi.ical.instances(text) if i["start"] < start])
 
 # rule_shortened(components, count) -> list: the components with the master's
 # RRULE COUNT reduced by `count`, never below one, or as given when its rule
@@ -3750,16 +3760,22 @@ def event_split(identity, row, expected, calendar, start, components, following,
 	if expected and expected != row["etag"]:
 		return "changed"
 	current = mochi.db.row("select * from calendars where id=?", row["calendar"])
-	if not current or calendar_readonly(current):
+	if not current:
+		return "gone"
+	# A copy leaves the series as it is, so only a cut needs its calendar
+	# writable: a copy may be made out of a calendar that cannot be written.
+	if not copy and calendar_readonly(current):
 		return "readonly"
 	target = current
 	if calendar and calendar != row["calendar"]:
 		target = calendar_get(identity, calendar)
 		if not target:
 			return "gone"
-		if calendar_readonly(target):
-			return "readonly"
-	if type(start) != "int" or start <= 0 or not islist(following):
+	if calendar_readonly(target):
+		return "readonly"
+	# An instant before 1970 is a negative one, and names an occurrence too;
+	# one past what core reads (whole) names none.
+	if type(start) != "int" or start > _WHOLE_MAXIMUM or start < -_WHOLE_MAXIMUM or not islist(following):
 		return "invalid"
 	before = None if copy else event_text(components, row["uid"] or (mochi.uid() + "@mochi"))
 	if before == None and not copy:
@@ -3863,6 +3879,8 @@ def action_event_delete(a):
 				event_error(a, written)
 				return
 			return {"data": {"event": event_full(written["event"])}}
+		# Nothing of it left, as core read it here: it goes only as read.
+		expected = expected or row["etag"]
 	code = event_delete(identity, row, match=expected)
 	if code:
 		event_error(a, code)
@@ -4115,7 +4133,12 @@ def action_event_save(a):
 		return
 	# Core tells a move to another calendar by the form's calendar, so the
 	# form names the one written to.
-	target = named if type(named) == "string" and named else row["calendar"]
+	target = row["calendar"]
+	if type(named) == "string" and named:
+		# Named by id or by fingerprint, it is written to by id, which core
+		# compares with the event's own.
+		chosen = calendar_get(identity, named)
+		target = chosen["id"] if chosen else named
 	draft = dict(draft)
 	draft["calendar"] = target
 	answer = mochi.ical.save(event_source(row), draft, zone, scope=scope, occurrence=occurrence, given=given, governing=governing, calendar=row["calendar"])

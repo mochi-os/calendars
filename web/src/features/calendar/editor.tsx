@@ -179,8 +179,15 @@ export function EditorContent({
           },
     [editingEvent, occurrence, given, governing, format.timezone]
   )
-  const { data, isLoading, isError, error, refetch, isPlaceholderData } =
-    useEventOpenQuery(opening)
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isPlaceholderData,
+    isFetching,
+  } = useEventOpenQuery(opening)
   const event = data?.event
 
   const [draft, setDraft] = useState<EventDraft | null>(null)
@@ -284,6 +291,9 @@ export function EditorContent({
     const same =
       seeded.current?.mode === 'edit' && seeded.current.event === editing.event
     if (same) {
+      // Nor does an answer held from before that save, for an occurrence it
+      // went back to, while the event is read again.
+      if (isFetching) return
       seeded.current = editing
       if (stored.current?.etag === data.event.etag) return
       if (dirty()) return
@@ -299,7 +309,7 @@ export function EditorContent({
     setUntitled(false)
     setDraft(read)
     setCustom(customised(read.repeat))
-  }, [editing, data, isPlaceholderData, timed, dirty])
+  }, [editing, data, isPlaceholderData, isFetching, timed, dirty])
 
   const close = () => setEditing(null)
 
@@ -325,7 +335,10 @@ export function EditorContent({
     return next
   }
 
-  const recurring = Boolean(event?.recurring) && editing?.mode === 'edit'
+  // The event as last written or read, which a new series a save made is
+  // before its form is read.
+  const recurring =
+    Boolean((stored.current ?? event)?.recurring) && editing?.mode === 'edit'
 
   // The end may read earlier than the start by the clock, across zones, but
   // never as an instant.
@@ -536,10 +549,13 @@ export function EditorContent({
     const current = latest.current
     const event = stored.current
     if (!current || !event || editing?.mode !== 'edit') return
+    // An occurrence an override for this and future occurrences governs is
+    // copied as it shows, from that override.
     const request: OpenEvent = {
       event: event.id,
       occurrence,
       ...(given === undefined ? {} : { given }),
+      ...(governing ? { governing } : {}),
       copy: scope,
       timezone: format.timezone,
     }

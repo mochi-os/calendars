@@ -35,6 +35,8 @@ const { setEditing, noon, state, api } = vi.hoisted(() => ({
     // Whether the answer given stands in for the one being read
     // (placeholderData), the last one asked for.
     placeholder: false,
+    // Whether the event is being read again (isFetching).
+    fetching: false,
     save: vi.fn(),
     preferences: { hours: { start: 8, finish: 17 }, duration: 60 },
   },
@@ -109,6 +111,7 @@ vi.mock('@/hooks/use-events', () => ({
       data: state.opened,
       isLoading: false,
       isPlaceholderData: state.placeholder,
+      isFetching: state.fetching,
       refetch: vi.fn(),
     }
   },
@@ -273,6 +276,7 @@ beforeEach(() => {
   state.opened = undefined
   state.opening = null
   state.placeholder = false
+  state.fetching = false
   state.preferences = { hours: { start: 8, finish: 17 }, duration: 60 }
   state.save = vi
     .fn()
@@ -708,6 +712,32 @@ describe('EventEditor following a save', () => {
     expect(sent()).toMatchObject({ etag: 'v2' })
     expect(sent().draft.start).toBe('2026-09-26')
   })
+
+  it('takes nothing from an answer held from before the save while the event is read again', async () => {
+    stored()
+    const later = noon + 86400
+    state.save = vi.fn().mockResolvedValue({
+      event: { ...(state.opened as { event: object }).event, etag: 'v2' },
+      start: later,
+      occurrence: later,
+    })
+    const view = show()
+    const start = () => document.getElementById('event-start') as HTMLInputElement
+    fireEvent.focus(start())
+    fireEvent.change(start(), { target: { value: '2026-09-26' } })
+    fireEvent.blur(start())
+    leave(title())
+    await waitFor(() => expect(setEditing).toHaveBeenCalled())
+    // The occurrence's own answer from before the save, held while the event
+    // is read again.
+    state.fetching = true
+    reopen(view)
+    expect(start().value).toBe('2026-09-26')
+    fireEvent.change(title(), { target: { value: 'Dentist, moved' } })
+    leave(title())
+    await waitFor(() => expect(state.save).toHaveBeenCalledTimes(2))
+    expect(sent()).toMatchObject({ etag: 'v2' })
+  })
 })
 
 describe('EventEditor turning all day off', () => {
@@ -1018,6 +1048,30 @@ describe('EventEditor saving a series', () => {
     })
   })
 
+  it('saves nothing as the new series is typed into before its form is read, as a series', async () => {
+    const event = stored(true)
+    const week = noon + 7 * 86400
+    state.editing = { mode: 'edit', event: 'e1', start: week }
+    state.save = vi.fn().mockResolvedValue({
+      event: { ...event, etag: 'v2' },
+      following: { ...event, id: 'e7', etag: 'n1' },
+      start: week,
+      occurrence: week,
+      draft: form({ repeat: weekly }),
+    })
+    const view = show()
+    fireEvent.change(title(), { target: { value: 'Standup' } })
+    leave(title())
+    fireEvent.click(await screen.findByRole('button', { name: /following/i }))
+    await waitFor(() => expect(setEditing).toHaveBeenCalled())
+    state.opened = undefined
+    reopen(view)
+    fireEvent.change(title(), { target: { value: 'Standup, moved' } })
+    await new Promise((resolve) => setTimeout(resolve, 1300))
+    expect(state.save).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('button', { name: 'All events' })).toBeNull()
+  })
+
   it('goes on as the event of its own an occurrence taken to another calendar becomes', async () => {
     const event = stored(true)
     state.save = vi.fn().mockResolvedValue({
@@ -1127,6 +1181,30 @@ describe('EventEditor copying', () => {
     expect(sent().event).toBeUndefined()
     expect(sent().draft.title).toBe('Dentist, copied')
     await waitFor(() => expect(setEditing).toHaveBeenLastCalledWith(null))
+  })
+
+  it('copies an occurrence an override for this and future occurrences governs from that override', async () => {
+    stored(true)
+    const week = noon + 7 * 86400
+    state.editing = {
+      mode: 'edit',
+      event: 'e1',
+      start: week,
+      occurrence: week,
+      override: noon,
+    }
+    copies()
+    show()
+    await screen.findByLabelText('Title')
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'This event' }))
+    await waitFor(() => expect(api.open).toHaveBeenCalled())
+    expect(api.open).toHaveBeenCalledWith(
+      expect.objectContaining({
+        copy: 'one',
+        governing: { override: noon, start: week },
+      })
+    )
   })
 
   it('holds beneath a copied all-day event the times turning all day off gives', async () => {
