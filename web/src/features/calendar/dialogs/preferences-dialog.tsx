@@ -9,9 +9,8 @@ import {
   ResponsiveDialogContent,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-  connectionErrorMessage,
+  reportPartFailure,
   lazyPart,
-  toast,
   useFocusOnArrival,
   useLazyPart,
   usePreloadWhenIdle,
@@ -52,10 +51,13 @@ export function PreferencesDialog({ open, onOpenChange }: Props) {
 
   // The dialog cannot work without its fields. It closes and says why, and
   // the next open asks for them again.
-  const loadFailed = useCallback(() => {
-    onOpenChange(false)
-    toast.error(connectionErrorMessage())
-  }, [onOpenChange])
+  const loadFailed = useCallback(
+    (error: unknown) => {
+      onOpenChange(false)
+      void reportPartFailure(error)
+    },
+    [onOpenChange]
+  )
   const loaded = useLazyPart(preferencesForm, open, loadFailed)
   const content = useRef<HTMLDivElement>(null)
   useFocusOnArrival(content, loaded)
