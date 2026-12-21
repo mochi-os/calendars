@@ -58,6 +58,13 @@ type Editing =
        * for an all-day one its date (Instance.date).
        */
       reading?: string
+      /**
+       * The override for this and future occurrences that governs the
+       * occurrence, by its RECURRENCE-ID (Instance.override), where it is
+       * not the occurrence's own: the editor opens it from that override, at
+       * `start`.
+       */
+      override?: number
     }
 
 interface CalendarContextValue {
@@ -93,6 +100,11 @@ interface CalendarContextValue {
   /** The anchored day, as YYYY-MM-DD in the user's own zone. */
   date: string
   setDate: (date: string) => void
+  /**
+   * How many times the list view was sent to the anchor it already had; each
+   * scrolls it back there.
+   */
+  returning: number
   /**
    * The day atop the list view as it scrolls, which the toolbar's title,
    * the month pickers and paging follow; undefined outside the list, or
@@ -244,8 +256,12 @@ export function CalendarProvider({ children }: { children: React.ReactNode }) {
     [navigate, setLastView, preferences.view, savePreferences]
   )
 
+  const [returning, setReturning] = useState(0)
   const setDate = useCallback(
     (next: string) => {
+      // The list scrolls without moving its anchor, so the day asked for may
+      // be far from the one in view: the list goes back to it.
+      if (next === date && view === 'list') setReturning((count) => count + 1)
       // To the calendar, not '.': the sidebar's month picker is also on a
       // calendar's settings page, where a date on its own URL shows nothing.
       void navigate({
@@ -256,7 +272,7 @@ export function CalendarProvider({ children }: { children: React.ReactNode }) {
         }),
       })
     },
-    [navigate]
+    [navigate, date, view]
   )
 
   // Measured under one anchor, the day atop the list lapses with it.
@@ -309,6 +325,7 @@ export function CalendarProvider({ children }: { children: React.ReactNode }) {
       setView,
       date,
       setDate,
+      returning,
       listed,
       setListed,
       today,
@@ -341,6 +358,7 @@ export function CalendarProvider({ children }: { children: React.ReactNode }) {
       setView,
       date,
       setDate,
+      returning,
       listed,
       setListed,
       today,

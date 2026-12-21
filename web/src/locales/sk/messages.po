@@ -169,6 +169,14 @@ msgstr "{interval, plural, =1 {Každý týždeň} few {Každé # týždne} many 
 msgid "{interval, plural, =1 {Every year} other {Every # years}}"
 msgstr "{interval, plural, =1 {Každý rok} few {Každé # roky} many {Každých # roka} other {Každých # rokov}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/hooks/use-options.ts
 msgid "{minutes, plural, one {# minute before} other {# minutes before}}"
 msgstr "{minutes, plural, one {# minútu vopred} few {# minúty vopred} many {# minút vopred} other {# minút vopred}}"
@@ -1369,7 +1377,6 @@ msgid "Error"
 msgstr "Chyba"
 
 #: src/hooks/use-event-move.ts
-#: src/hooks/use-event-move.ts
 msgid "Event copied"
 msgstr "Udalosť bola skopírovaná"
 
@@ -1381,7 +1388,6 @@ msgstr "Udalosť bola vytvorená"
 msgid "Event deleted"
 msgstr "Udalosť bola odstránená"
 
-#: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 msgid "Event moved"
@@ -1453,6 +1459,7 @@ msgstr "Nepodarilo sa pripojiť účet"
 msgid "Failed to copy"
 msgstr "Nepodarilo sa skopírovať"
 
+#: src/features/calendar/editor.tsx
 #: src/hooks/use-event-move.ts
 msgid "Failed to copy the event"
 msgstr "Nepodarilo sa skopírovať udalosť"
@@ -2716,7 +2723,7 @@ msgstr "Vzdať hru?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Zmeniť veľkosť bočného panela"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Retry"
@@ -3295,6 +3302,7 @@ msgid "Too many requests"
 msgstr "Príliš veľa požiadaviek"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Najlepšie"
 

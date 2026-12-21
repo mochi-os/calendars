@@ -7,17 +7,21 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { ruleRepeat } from '@/lib/ical'
+import { emptyRepeat } from '@/lib/ical'
 import { useRuleSummary } from './use-rule-summary'
 
-// A rule as the editor holds it: read in the zone the series starts in, with
-// the series' own start, as the editor reads an event it opens.
-function say(rule: string, zone = 'UTC', start?: number) {
+// A rule as the editor holds it, with the last day the server read from its
+// end, in the zone the series starts in.
+function say(rule: string, until = '') {
   const { result } = renderHook(() => useRuleSummary(), {
     wrapper: ({ children }: { children: ReactNode }) =>
       createElement(I18nProvider, { i18n }, children),
   })
-  return result.current(ruleRepeat(rule, zone, start))
+  return result.current({
+    ...emptyRepeat(),
+    rule,
+    ...(until ? { ending: 'until' as const, until } : {}),
+  })
 }
 
 describe('useRuleSummary', () => {
@@ -68,26 +72,14 @@ describe('useRuleSummary', () => {
     )
   })
 
-  it("ends on the series' last day in its own zone, not the day its UTC end falls on", () => {
+  it('ends on the last day the form holds, not the day its UTC end falls on', () => {
     // The last second of 31 December in Los Angeles is 07:59:59 on 1 January
-    // in UTC.
+    // in UTC, which the server reads as the 31st.
     const said = say(
       'FREQ=MONTHLY;BYMONTHDAY=15;UNTIL=20270101T075959Z',
-      'America/Los_Angeles'
+      '2026-12-31'
     )
     expect(said).toBe('Every month, on day 15, until 2026-12-31')
-  })
-
-  it('ends the day before where the end comes earlier in its day than the series starts', () => {
-    // A series starting at 18:00 cut at 17:59:59 lets in no occurrence that
-    // day, so it last falls on the 14th of May, not on the 15th of June.
-    const start = Date.UTC(2026, 0, 15, 18) / 1000
-    const said = say(
-      'FREQ=MONTHLY;BYMONTHDAY=15;UNTIL=20260615T175959Z',
-      'UTC',
-      start
-    )
-    expect(said).toBe('Every month, on day 15, until 2026-06-14')
   })
 
   it('says nothing for a rule it cannot put into words', () => {

@@ -20,7 +20,11 @@ const state = vi.hoisted(() => ({
   allday: 'first' as 'first' | 'last',
   search: '',
   date: '2026-09-22',
+  /** How many times the anchor the list already had was asked for. */
+  returning: 0,
   first: 0,
+  /** Whether a page before the first is still being read. */
+  loading: false,
   failed: false,
   truncated: false,
   retry: vi.fn(),
@@ -37,7 +41,9 @@ beforeEach(() => {
   state.allday = 'first'
   state.search = ''
   state.date = '2026-09-22'
+  state.returning = 0
   state.first = 0
+  state.loading = false
   state.failed = false
   state.truncated = false
   state.retry.mockReset()
@@ -49,6 +55,7 @@ vi.mock('@/context/calendar-context', () => ({
     preferences: { zones: state.zones, allday: state.allday },
     search: state.search,
     date: state.date,
+    returning: state.returning,
     today: '2026-09-22',
     calendars: [calendar],
     visible: [calendar],
@@ -138,7 +145,7 @@ vi.mock('@/hooks/use-events', () => ({
       ...state.extra,
     ],
     truncated: state.truncated,
-    pending: false,
+    pending: state.loading && pages.length > 1,
     failed: state.failed,
     retry: state.retry,
     }
@@ -245,6 +252,78 @@ describe('Agenda top', () => {
     } finally {
       measured.mockRestore()
     }
+  })
+})
+
+describe('Agenda anchor', () => {
+  const view = () => (
+    <I18nProvider i18n={i18n}>
+      <Agenda onSelect={vi.fn()} />
+    </I18nProvider>
+  )
+  const list = () =>
+    screen
+      .getAllByRole('heading', { level: 2 })[0]
+      .closest('.overflow-y-auto') as HTMLElement
+
+  it('goes back to its top when the anchor it has scrolled away from is asked for again', () => {
+    const { rerender } = render(view())
+    list().scrollTop = 300
+    rerender(view())
+    // Drawn again with nothing asked, it stays where the reader left it.
+    expect(list().scrollTop).toBe(300)
+    state.returning = 1
+    rerender(view())
+    expect(list().scrollTop).toBe(0)
+  })
+
+  it('starts again from the anchor when it is asked for again, letting the earlier pages go', () => {
+    // A first event before 1970 and an anchor just after it: one page back
+    // reaches as far as the server lists, so the earlier pages end there.
+    state.first = -1_000_000_000
+    state.date = '1970-02-01'
+    const { rerender } = render(view())
+    const opened = state.pages[0].start
+    fireEvent.click(screen.getByText('Earlier events'))
+    expect(state.pages).toHaveLength(2)
+    expect(state.pages[0].start).toBeLessThan(opened)
+    state.returning = 1
+    rerender(view())
+    expect(state.pages).toHaveLength(1)
+    expect(state.pages[0].start).toBe(opened)
+  })
+
+  it('lets an earlier page still being read go when it starts again, and does not ask for it again', () => {
+    state.first = -1_000_000_000
+    state.date = '1970-02-01'
+    state.loading = true
+    const { rerender } = render(view())
+    fireEvent.click(screen.getByText('Earlier events'))
+    expect(state.pages).toHaveLength(2)
+    state.returning = 1
+    rerender(view())
+    expect(state.pages).toHaveLength(1)
+  })
+
+  it('opens a new anchor at its top, though the list was scrolled and the page already held', () => {
+    const { rerender } = render(view())
+    list().scrollTop = 300
+    state.date = '2026-09-20'
+    rerender(view())
+    expect(list().scrollTop).toBe(0)
+  })
+
+  it('does not take its own return to the top for the reader reaching it, which asks for an earlier page', () => {
+    state.first = -1_000_000_000
+    state.date = '1970-02-01'
+    const { rerender } = render(view())
+    const box = list()
+    box.scrollTop = 300
+    fireEvent.scroll(box)
+    state.returning = 1
+    rerender(view())
+    fireEvent.scroll(box)
+    expect(state.pages).toHaveLength(1)
   })
 })
 

@@ -169,6 +169,14 @@ msgstr "{interval, plural, =1 {Bob wythnos} zero {Bob # wythnos} two {Bob # wyth
 msgid "{interval, plural, =1 {Every year} other {Every # years}}"
 msgstr "{interval, plural, =1 {Bob blwyddyn} zero {Bob # blynedd} two {Bob # flynedd} few {Bob # blynedd} many {Bob # blynedd} other {Bob # blynedd}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/hooks/use-options.ts
 msgid "{minutes, plural, one {# minute before} other {# minutes before}}"
 msgstr "{minutes, plural, zero {# munud ynghynt} one {# munud ynghynt} two {# funud ynghynt} few {# munud ynghynt} many {# munud ynghynt} other {# munud ynghynt}}"
@@ -1369,7 +1377,6 @@ msgid "Error"
 msgstr "Gwall"
 
 #: src/hooks/use-event-move.ts
-#: src/hooks/use-event-move.ts
 msgid "Event copied"
 msgstr "Digwyddiad wedi'i gopïo"
 
@@ -1381,7 +1388,6 @@ msgstr "Digwyddiad wedi'i greu"
 msgid "Event deleted"
 msgstr "Digwyddiad wedi'i ddileu"
 
-#: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 msgid "Event moved"
@@ -1453,6 +1459,7 @@ msgstr "Methwyd cysylltu'r cyfrif"
 msgid "Failed to copy"
 msgstr "Methwyd copïo"
 
+#: src/features/calendar/editor.tsx
 #: src/hooks/use-event-move.ts
 msgid "Failed to copy the event"
 msgstr "Methwyd copïo y digwyddiad"
@@ -2716,7 +2723,7 @@ msgstr "Ymddiswyddo o'r gêm?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Newid maint y bar ochr"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Retry"
@@ -3295,6 +3302,7 @@ msgid "Too many requests"
 msgstr "Gormod o geisiadau"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Gorau"
 

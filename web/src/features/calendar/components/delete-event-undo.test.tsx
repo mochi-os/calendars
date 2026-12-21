@@ -73,6 +73,7 @@ describe('DeleteEventDialog undo', () => {
   beforeEach(() => {
     create.mockReset().mockResolvedValue({})
     remove.mockReset().mockResolvedValue({})
+    update.mockReset().mockResolvedValue({})
     success.mockReset()
     pending.value = false
     loaded.value = true
@@ -86,6 +87,7 @@ describe('DeleteEventDialog undo', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     await waitFor(() => expect(success).toHaveBeenCalled())
     expect(remove).toHaveBeenCalledWith({ event: 'e1', etag: 'v1' })
+    expect(update).not.toHaveBeenCalled()
 
     const { action } = success.mock.calls[0][1] as {
       action: { label: string; onClick: () => void }
@@ -96,6 +98,29 @@ describe('DeleteEventDialog undo', () => {
       calendar: 'c1',
       components: stored.components,
     })
+  })
+
+  it('offers Undo for one occurrence deleted, which writes its series back as it was', async () => {
+    stored.recurring = true
+    try {
+      remove.mockResolvedValue({ event: { id: 'e1', etag: 'v2' } })
+      update.mockReset().mockResolvedValue({})
+      show()
+      fireEvent.click(screen.getByRole('button', { name: 'This event' }))
+      await waitFor(() => expect(success).toHaveBeenCalled())
+      const { action } = success.mock.calls[0][1] as {
+        action: { onClick: () => void }
+      }
+      act(action.onClick)
+      expect(update).toHaveBeenCalledWith({
+        event: 'e1',
+        etag: 'v2',
+        components: stored.components,
+      })
+      expect(create).not.toHaveBeenCalled()
+    } finally {
+      stored.recurring = false
+    }
   })
 
   it('cannot be chosen again while the delete runs', () => {

@@ -169,6 +169,14 @@ msgstr "{interval, plural, =1 {Elke week} other {Elke # weke}}"
 msgid "{interval, plural, =1 {Every year} other {Every # years}}"
 msgstr "{interval, plural, =1 {Elke jaar} other {Elke # jaar}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/hooks/use-options.ts
 msgid "{minutes, plural, one {# minute before} other {# minutes before}}"
 msgstr "{minutes, plural, one {# minuut voor} other {# minute voor}}"
@@ -1369,7 +1377,6 @@ msgid "Error"
 msgstr "Fout"
 
 #: src/hooks/use-event-move.ts
-#: src/hooks/use-event-move.ts
 msgid "Event copied"
 msgstr "Gebeurtenis gekopieer"
 
@@ -1381,7 +1388,6 @@ msgstr "Gebeurtenis geskep"
 msgid "Event deleted"
 msgstr "Gebeurtenis verwyder"
 
-#: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 msgid "Event moved"
@@ -1453,6 +1459,7 @@ msgstr "Kon nie die rekening verbind nie"
 msgid "Failed to copy"
 msgstr "Kon nie kopieer nie"
 
+#: src/features/calendar/editor.tsx
 #: src/hooks/use-event-move.ts
 msgid "Failed to copy the event"
 msgstr "Kon nie die gebeurtenis kopieer nie"
@@ -2716,7 +2723,7 @@ msgstr "Bedank spel?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Verander sybalk se grootte"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Retry"
@@ -3295,6 +3302,7 @@ msgid "Too many requests"
 msgstr "Te veel versoeke"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Beste"
 

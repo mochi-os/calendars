@@ -169,6 +169,14 @@ msgstr "{interval, plural, =1 {Щотижня} one {Кожен # тиждень}
 msgid "{interval, plural, =1 {Every year} other {Every # years}}"
 msgstr "{interval, plural, =1 {Щороку} one {Кожен # рік} few {Кожні # роки} many {Кожні # років} other {Кожні # року}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/hooks/use-options.ts
 msgid "{minutes, plural, one {# minute before} other {# minutes before}}"
 msgstr "{minutes, plural, one {за # хвилину} few {за # хвилини} many {за # хвилин} other {за # хвилини}}"
@@ -1369,7 +1377,6 @@ msgid "Error"
 msgstr "Помилка"
 
 #: src/hooks/use-event-move.ts
-#: src/hooks/use-event-move.ts
 msgid "Event copied"
 msgstr "Подію скопійовано"
 
@@ -1381,7 +1388,6 @@ msgstr "Подію створено"
 msgid "Event deleted"
 msgstr "Подію видалено"
 
-#: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 msgid "Event moved"
@@ -1453,6 +1459,7 @@ msgstr "Не вдалося підключити обліковий запис"
 msgid "Failed to copy"
 msgstr "Не вдалося скопіювати"
 
+#: src/features/calendar/editor.tsx
 #: src/hooks/use-event-move.ts
 msgid "Failed to copy the event"
 msgstr "Не вдалося скопіювати подію"
@@ -2716,7 +2723,7 @@ msgstr "Здатися у грі?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Змінити розмір бічної панелі"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Retry"
@@ -3295,6 +3302,7 @@ msgid "Too many requests"
 msgstr "Забагато запитів"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Найкращі"
 

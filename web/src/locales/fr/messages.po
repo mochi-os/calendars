@@ -169,6 +169,14 @@ msgstr "{interval, plural, =1 {Toutes les semaines} many {Toutes les # semaines}
 msgid "{interval, plural, =1 {Every year} other {Every # years}}"
 msgstr "{interval, plural, =1 {Tous les ans} many {Tous les # ans} other {Tous les # ans}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label} : <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label} : <0>{value}</0>"
+
 #: src/hooks/use-options.ts
 msgid "{minutes, plural, one {# minute before} other {# minutes before}}"
 msgstr "{minutes, plural, one {# minute avant} other {# minutes avant}}"
@@ -1369,7 +1377,6 @@ msgid "Error"
 msgstr "Erreur"
 
 #: src/hooks/use-event-move.ts
-#: src/hooks/use-event-move.ts
 msgid "Event copied"
 msgstr "Événement copié"
 
@@ -1381,7 +1388,6 @@ msgstr "Événement créé"
 msgid "Event deleted"
 msgstr "Événement supprimé"
 
-#: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 msgid "Event moved"
@@ -1453,6 +1459,7 @@ msgstr "Impossible de connecter le compte"
 msgid "Failed to copy"
 msgstr "Échec de la copie"
 
+#: src/features/calendar/editor.tsx
 #: src/hooks/use-event-move.ts
 msgid "Failed to copy the event"
 msgstr "Échec de la copie de l'événement"
@@ -2716,7 +2723,7 @@ msgstr "Abandonner la partie ?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Redimensionner la barre latérale"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Retry"
@@ -3295,6 +3302,7 @@ msgid "Too many requests"
 msgstr "Trop de requêtes"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Meilleur"
 

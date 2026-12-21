@@ -169,6 +169,14 @@ msgstr "{interval, plural, =1 {Kas savaitę} one {Kas # savaitę} few {Kas # sav
 msgid "{interval, plural, =1 {Every year} other {Every # years}}"
 msgstr "{interval, plural, =1 {Kasmet} one {Kas # metus} few {Kas # metus} many {Kas # metų} other {Kas # metų}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/hooks/use-options.ts
 msgid "{minutes, plural, one {# minute before} other {# minutes before}}"
 msgstr "{minutes, plural, one {prieš # minutę} few {prieš # minutes} many {prieš # minutės} other {prieš # minučių}}"
@@ -1369,7 +1377,6 @@ msgid "Error"
 msgstr "Klaida"
 
 #: src/hooks/use-event-move.ts
-#: src/hooks/use-event-move.ts
 msgid "Event copied"
 msgstr "Įvykis nukopijuotas"
 
@@ -1381,7 +1388,6 @@ msgstr "Įvykis sukurtas"
 msgid "Event deleted"
 msgstr "Įvykis ištrintas"
 
-#: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 msgid "Event moved"
@@ -1453,6 +1459,7 @@ msgstr "Nepavyko prijungti paskyros"
 msgid "Failed to copy"
 msgstr "Nepavyko nukopijuoti"
 
+#: src/features/calendar/editor.tsx
 #: src/hooks/use-event-move.ts
 msgid "Failed to copy the event"
 msgstr "Nepavyko nukopijuoti įvykio"
@@ -2716,7 +2723,7 @@ msgstr "Pasiduoti game?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Keisti šoninės juostos dydį"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Retry"
@@ -3295,6 +3302,7 @@ msgid "Too many requests"
 msgstr "Per daug užklausų"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Geriausia"
 

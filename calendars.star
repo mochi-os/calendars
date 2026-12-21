@@ -751,10 +751,20 @@ def calendar_public(row):
 		"fetched": row["fetched"],
 		# Why the last sync failed, else that the server holds an object too
 		# large to read (linked_large).
-		"failure": row["failure"] or ("too_large" if row["large"] else ""),
+		"failure": calendar_failure(row) or ("too_large" if row["large"] else ""),
 		"created": row["created"],
 		"updated": row["updated"],
 	}
+
+# calendar_failure(row) -> string: why the calendar's last sync failed. A sync
+# books "interrupted" before it runs (poll_begin), so while its lock holds the
+# mark is a sync under way, not one that died, and says nothing yet: the sync
+# writes its outcome when it finishes, or its lock runs out and the mark then
+# stands.
+def calendar_failure(row):
+	if row["failure"] == "interrupted" and mochi.db.exists("select 1 from polls where calendar=? and expires>?", row["id"], mochi.time.now()):
+		return ""
+	return row["failure"]
 
 def calendars_rows(identity):
 	rows = mochi.db.rows("select * from calendars where identity=? order by created, id", identity)
@@ -805,6 +815,10 @@ def calendar_delete(identity, row):
 			if se.event == "schedule_calendars_poll" and se.data.get("calendar", "") == row["id"]:
 				se.cancel()
 	mochi.db.execute("delete from calendars where id=? and identity=?", row["id"], identity)
+	# A writer still running, a pull, an ingest or an import, writes no event
+	# once the row is gone (event_write); one it wrote after the first sweep,
+	# having found the row just before it went, goes now.
+	events_remove(identity, row["id"])
 	mochi.entity.delete(row["id"])
 	devices_sync()
 
@@ -845,12 +859,17 @@ def event_public(row):
 def event_full(row):
 	out = event_public(row)
 	out["ics"] = row["ics"]
+	tree = mochi.ical.parse(event_source(row))
+	out["components"] = [c for c in tree.get("components", []) if type(c) == "dict" and c.get("name") != "VTIMEZONE"] if tree else []
+	return out
+
+# event_source(row) -> string: the event's text with each zone in it one a
+# client can load (event_full), which the editors' iCalendar work reads.
+def event_source(row):
 	text = row["ics"]
 	if hasattr(mochi.ical, "resolve"):
 		text = mochi.ical.resolve(text) or text
-	tree = mochi.ical.parse(text)
-	out["components"] = [c for c in tree.get("components", []) if type(c) == "dict" and c.get("name") != "VTIMEZONE"] if tree else []
-	return out
+	return text
 
 # event_span(summary) -> (start, finish): the columns a range is prefiltered
 # by, as mochi.ical.summary reads them: start the object's earliest start and
@@ -925,7 +944,8 @@ def zoneless(component):
 # event_write(identity, calendar, slug, ics, row=None, push=True, guard=False,
 # match="") -> row or string: store an object's text, reading its columns from
 # it. Answers an error code when the text is not a calendar object or another
-# object holds its uid. In a linked calendar the write goes on to the other
+# object holds its uid, and "gone" for a new object of a calendar that no
+# longer exists. In a linked calendar the write goes on to the other
 # server, unless it came from there: a conflict there is answered as one
 # here, with the other server's version stored in place of the write; a
 # refusal as the calendar's being read-only when the server says its
@@ -988,9 +1008,16 @@ def event_write(identity, calendar, slug, ics, row=None, push=True, guard=False,
 		# Two writers can both find the name and the uid free, creating them
 		# at once: the unique indexes decide, the second's insert is left
 		# out, and it answers "changed" when the name is taken, the
-		# precondition it checked having failed, else "duplicate".
-		if not mochi.db.execute("insert or ignore into events ( id, calendar, identity, slug, uid, etag, ics, component, summary, start, finish, allday, recurring, ends, stale, created, updated, dirty ) values ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )",
-			id, calendar, identity, slug or id, uid, etag, ics, summary["component"], summary.get("summary", ""), start, finish, 1 if summary.get("allday") else 0, 1 if summary.get("recurring") else 0, ends, stale, now, now, 1 if linked else 0):
+		# precondition it checked having failed, else "duplicate". The
+		# calendar is tested in the same statement: one deleted while a
+		# pull, an ingest or an import still writes to it takes no event,
+		# and the write answers "gone", which ends the writer's loop. One
+		# that passes the test just before the calendar goes is taken by
+		# calendar_delete's last sweep.
+		if not mochi.db.execute("insert or ignore into events ( id, calendar, identity, slug, uid, etag, ics, component, summary, start, finish, allday, recurring, ends, stale, created, updated, dirty ) select ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? where exists ( select 1 from calendars where id=? and identity=? )",
+			id, calendar, identity, slug or id, uid, etag, ics, summary["component"], summary.get("summary", ""), start, finish, 1 if summary.get("allday") else 0, 1 if summary.get("recurring") else 0, ends, stale, now, now, 1 if linked else 0, calendar, identity):
+			if not mochi.db.exists("select 1 from calendars where id=? and identity=?", calendar, identity):
+				return "gone"
 			return "changed" if slug and event_by_slug(calendar, slug) else "duplicate"
 	calendar_touch(calendar, id)
 	after = event_get(identity, id)
@@ -1337,17 +1364,9 @@ def alarm_offset(alarm, occurrence):
 		return occurrence["finish"] + alarm["offset"]
 	return occurrence["start"] + alarm["offset"]
 
-# reminder_due(occurrence, fired) -> int: when the alarm of the occurrence
-# whose reminder fired at fired falls due: fired itself for a reminder keyed
-# by its due, the due of the alarm it is the offset of for one an older core
-# keyed by its offset (alarm_offset). The occurrence is listed with its alarms.
-def reminder_due(occurrence, fired):
-	alarm = reminder_alarm(occurrence, fired)
-	return alarm_due(alarm, occurrence) if alarm else fired
-
 # reminder_alarm(occurrence, fired) -> dict or None: the alarm of the
 # occurrence whose reminder fired at fired, by its due or, for one an older
-# core keyed by its offset, by that offset (reminder_due); None when the
+# core keyed by its offset, by that offset (alarm_offset); None when the
 # occurrence has no such alarm.
 def reminder_alarm(occurrence, fired):
 	alarms = occurrence.get("alarms") or []
@@ -1505,10 +1524,11 @@ def reminders_text(ics, tree):
 # an alarm is read from its parsed text, as another server may write it in
 # any case, whatever kind the object's first entry is: only its events'
 # alarms remind. Text that no longer decodes schedules nothing, nor does an
-# alarm of an occurrence that has already reminded (reminder_add).
+# alarm of an occurrence that has already reminded (reminder_add), nor an
+# event whose calendar has gone.
 def reminders_add(row, after):
 	holder = mochi.db.row("select kind from calendars where id=?", row["calendar"])
-	if holder and holder["kind"] == "subscription":
+	if not holder or holder["kind"] == "subscription":
 		return
 	tree = mochi.ical.parse(row["ics"])
 	if not tree or not alarmed(tree):
@@ -1606,9 +1626,9 @@ def schedule_reminder(e):
 		return
 	# A subscription's alarms are never scheduled (reminders_add): a job
 	# left from before that, or by a reminder that has since gone, notifies
-	# of nothing.
+	# of nothing, nor does one of an event whose calendar has gone.
 	holder = mochi.db.row("select kind from calendars where id=?", row["calendar"])
-	if holder and holder["kind"] == "subscription":
+	if not holder or holder["kind"] == "subscription":
 		return
 	# The occurrence must still exist, read in the user's zone now: the event
 	# may have moved since, which cancelled this reminder and scheduled its
@@ -1859,19 +1879,22 @@ def birthday_object(contact):
 
 # === Subscriptions ===
 
-# ics_groups(tree) -> (list, dict): the objects of a parsed iCalendar text as
-# (uid, components) pairs in the order they first appear, grouped by uid so a
-# recurring event and its changed occurrences stay one object, and the text's
-# VTIMEZONEs by TZID. An object is written only with exactly one UID and one
+# ics_groups(tree, fixed=False) -> (list, dict): the objects of a parsed
+# iCalendar text as (uid, components) pairs in the order they first appear,
+# grouped by uid so a recurring event and its changed occurrences stay one
+# object, and the text's VTIMEZONEs by TZID. An object is written only with exactly one UID and one
 # DTSTAMP, so each component is given them. A component with no uid is keyed
 # by a hash of itself, its stamps left out, and given that hash as its uid:
 # the same component read again gives the same hash, however the feed has
 # stamped it since, so it is found again rather than written twice; one with
-# several keeps its first. Every DTSTAMP is the same fixed moment, never the
-# time of the fetch: an unchanged object is found by the hash of its text, so
-# a stamp that moved, or a feed that stamps every answer anew, would write
-# every event again on every poll.
-def ics_groups(tree):
+# several keeps its first. With fixed, for a subscription's objects, every
+# DTSTAMP is the same fixed moment, never the time of the fetch: an unchanged
+# object is found by the hash of its text, so a stamp that moved, or a feed
+# that stamps every answer anew, would write every event again on every poll.
+# Without it, for an import, written once and found again by its uid, a
+# component keeps its own DTSTAMP, the object's revision time, and one with
+# none is given its LAST-MODIFIED, else its CREATED, else the fixed moment.
+def ics_groups(tree, fixed=False):
 	timezones = {}
 	for c in tree.get("components", []):
 		if type(c) == "dict" and c.get("name") == "VTIMEZONE":
@@ -1886,12 +1909,22 @@ def ics_groups(tree):
 			steady = dict(c, properties=[p for p in c.get("properties", []) if type(p) != "dict" or p.get("name") not in ("DTSTAMP", "LAST-MODIFIED")])
 			uid = mochi.crypto.hash.sha256(json.encode(steady))[:32]
 		property_set(c, "UID", uid)
-		property_set(c, "DTSTAMP", "19700101T000000Z")
+		property_set(c, "DTSTAMP", "19700101T000000Z" if fixed else stamp_given(c))
 		if uid not in groups:
 			groups[uid] = []
 			order.append(uid)
 		groups[uid].append(c)
 	return [(uid, groups[uid]) for uid in order], timezones
+
+# stamp_given(component) -> string: the DTSTAMP an imported component keeps:
+# its own, else its LAST-MODIFIED, else its CREATED, the first of each that is
+# a date-time in UTC form, as the three are written; else the fixed moment.
+def stamp_given(component):
+	for name in ("DTSTAMP", "LAST-MODIFIED", "CREATED"):
+		value = property_value(component, name).strip()
+		if len(value) == 16 and value[8] == "T" and value[15] == "Z" and decimal(value[:8]) and decimal(value[9:15]):
+			return value
+	return "19700101T000000Z"
 
 # group_text(components, timezones) -> string: one object's text. It carries
 # the zones it names, the source's own where it has them: a source's full set
@@ -1913,7 +1946,7 @@ def subscription_ingest(row, text):
 	tree = mochi.ical.parse(text)
 	if not tree:
 		return "invalid"
-	groups, timezones = ics_groups(tree)
+	groups, timezones = ics_groups(tree, True)
 	identity = row["identity"]
 	seen = {}
 	read = False
@@ -1930,6 +1963,9 @@ def subscription_ingest(row, text):
 			read = True
 			continue
 		written = event_write(identity, row["id"], slug, ics, existing)
+		# The subscription was deleted while this ran: nothing more is written.
+		if written == "gone":
+			return changes
 		if type(written) == "dict":
 			seen[written["id"]] = True
 			read = True
@@ -2564,11 +2600,11 @@ def linked_notify(event, outcome):
 	shown = row or event
 	zone = reminder_zone()
 	url = "/calendars/"
-	found = mochi.ical.instances(shown["ics"], shown["start"] - _ZONE_OFFSET, shown["start"] + _ZONE_OFFSET + 1, timezone=zone) if shown["start"] else []
+	found = linked_occurrence(shown, zone)
 	if found:
-		url = "/calendars/?view=day&date=" + (found[0].get("date") or mochi.time.local(found[0]["start"], "date", timezone=zone))
+		url = "/calendars/?view=day&date=" + (found.get("date") or mochi.time.local(found["start"], "date", timezone=zone))
 		if row:
-			url += "&event=" + row["id"] + "&occurrence=" + str(found[0].get("occurrence", found[0]["start"]))
+			url += "&event=" + row["id"] + "&occurrence=" + str(found.get("occurrence", found["start"]))
 	title = event["summary"] or mochi.app.label("notifications.reminder.untitled")
 	body = mochi.app.label("notifications.refusal.body")
 	if outcome == "changed":
@@ -2577,6 +2613,28 @@ def linked_notify(event, outcome):
 		body = mochi.app.label("notifications.refusal.deleted")
 	mochi.service.call("notifications", "send", "refusal", event["id"], title, body, url,
 		mochi.app.label("notifications.topic.refusal"), event=event["id"] + ":" + event["etag"])
+
+# linked_occurrence(event, zone) -> dict or None: the occurrence of the event
+# (a row of events) that a notice about it opens at. For a series, the one
+# under way or next from now, as a reminder names; once the series is over,
+# its last; its first only when neither is found, as for an event that does
+# not repeat. Each window is bounded as reminders_add reads a series.
+def linked_occurrence(event, zone):
+	if not event["start"]:
+		return None
+	text = event["ics"]
+	if event.get("recurring") == 1 or recurs(mochi.ical.parse(text) or {}):
+		now = mochi.time.now()
+		for reach in (_REMINDER_WINDOW, _REMINDER_REACH):
+			found = mochi.ical.instances(text, now, now + reach, timezone=zone)
+			if found:
+				return found[0]
+		for reach in (_REMINDER_WINDOW, _REMINDER_REACH):
+			found = mochi.ical.instances(text, now - reach, now, timezone=zone)
+			if found:
+				return found[-1]
+	found = mochi.ical.instances(text, event["start"] - _ZONE_OFFSET, event["start"] + _ZONE_OFFSET + 1, timezone=zone)
+	return found[0] if found else None
 
 # linked_pull(row, pushed=None) -> (bool, bool) or string: bring the
 # collection's objects in: fetch those whose version moved or that are new,
@@ -2606,6 +2664,29 @@ def linked_pull(row, pushed=None):
 		key = href_key(o["href"])
 		remote[key] = o.get("etag", "")
 		spelt[key] = o["href"]
+	# An event the server no longer holds goes, unless saved here since it was
+	# read, which is left for its own push: the delete itself tests that the
+	# row is as the pull read it, in this calendar and at that address, so no
+	# save, move or new address can land between the test and the delete. An
+	# edit still to push of one that goes is lost with it: the user is told.
+	# They go before anything new is written, so an object the server moved
+	# to another address finds its uid free there.
+	changed = False
+	removed = False
+	for key in local:
+		if key in remote:
+			continue
+		event = local[key]
+		if not mochi.db.execute("delete from events where id=? and calendar=? and href=? and etag=? and updated=? and dirty=?", event["id"], row["id"], event["href"], event["etag"], event["updated"], event["dirty"]):
+			continue
+		events_forget(row["identity"], row["id"], event["id"])
+		if event["dirty"] == 1:
+			linked_notify(event, "deleted")
+		removed = True
+	if removed:
+		calendar_touch(row["id"])
+		changes_prune(row["identity"])
+		changed = True
 	# An edit the server could not take yet waits for its next push, unless
 	# the server's own version has moved since, which wins. One this sync's
 	# push tried and that did not wait for a backoff, its refusal unanswered
@@ -2614,11 +2695,16 @@ def linked_pull(row, pushed=None):
 	# among them.
 	now = mochi.time.now()
 	wanted = [key for key in remote if key not in discarded and (key not in local or local[key]["remote"] != remote[key] or (local[key]["dirty"] == 1 and local[key]["retry"] <= now and pushed.get(local[key]["id"]) == local[key]["etag"]))]
-	changed = False
+	# Whether every object wanted was asked for, and whether each asked for
+	# was settled: the collection counts as covered, its change tag stored
+	# (linked_sync), only then, so an object the server did not hand over is
+	# asked for again at the next sync, not left until the tag next moves.
+	whole = True
 	complete = True
 	large = False
 	for i in range(0, len(wanted), _LINK_BATCH):
 		if i >= _LINK_BATCH * _LINK_BATCHES:
+			whole = False
 			complete = False
 			break
 		batch = wanted[i:i + _LINK_BATCH]
@@ -2638,9 +2724,12 @@ def linked_pull(row, pushed=None):
 				# An object the server holds but does not hand over is the
 				# server's still, left as it is here: one past the size cap,
 				# too large to read, the calendar says so, without the backoff
-				# of a sync that failed (linked_sync).
+				# of a sync that failed (linked_sync), and however often it is
+				# asked for it stays so; any other is asked for again.
 				if o.get("error") == "large":
 					large = True
+				else:
+					complete = False
 				continue
 			# An edit still to push whose server version is the calendar's
 			# own (linked_ours) is no one else's change: named at that
@@ -2659,6 +2748,9 @@ def linked_pull(row, pushed=None):
 			# Written only over the event as it was read: one saved here since,
 			# while this pull fetched, is left for its own push.
 			written = event_write(row["identity"], row["id"], slug, o["ics"], existing, push=False, guard=True)
+			# The calendar was deleted while this ran: nothing more is written.
+			if written == "gone":
+				return (changed, False)
 			if type(written) == "dict":
 				mochi.db.execute("update events set href=?, remote=?, dirty=0, pushed='' where id=? and calendar=? and etag=?", o["href"], o.get("etag", ""), written["id"], row["id"], written["etag"])
 				changed = True
@@ -2667,27 +2759,10 @@ def linked_pull(row, pushed=None):
 				# version could not be read when it came (linked_refused).
 				if existing and existing["dirty"] == 1:
 					linked_notify(existing, "changed" if existing["remote"] != o.get("etag", "") else "replaced")
-	# An event the server no longer holds goes, unless saved here since it was
-	# read, which is left for its own push: the delete itself tests that the
-	# row is as the pull read it, in this calendar and at that address, so no
-	# save, move or new address can land between the test and the delete. An
-	# edit still to push of one that goes is lost with it: the user is told.
-	removed = False
-	for key in local:
-		if key in remote:
-			continue
-		event = local[key]
-		if not mochi.db.execute("delete from events where id=? and calendar=? and href=? and etag=? and updated=? and dirty=?", event["id"], row["id"], event["href"], event["etag"], event["updated"], event["dirty"]):
-			continue
-		events_forget(row["identity"], row["id"], event["id"])
-		if event["dirty"] == 1:
-			linked_notify(event, "deleted")
-		removed = True
-	if removed:
-		calendar_touch(row["id"])
-		changes_prune(row["identity"])
-		changed = True
-	if complete or large:
+		# An object asked for that the answer left out.
+		if any([asked[key] for key in asked]):
+			complete = False
+	if whole or large:
 		mochi.db.execute("update calendars set large=? where id=?", 1 if large else 0, row["id"])
 	return (changed, complete)
 
@@ -2790,9 +2865,16 @@ def poll_begin(row):
 	interval = min(interval * 2, _POLL_MAXIMUM)
 	mochi.db.execute("update calendars set interval=?, next=?, failure='interrupted' where id=?", interval, mochi.time.now() + interval, row["id"])
 
-# linked_stale(row) -> bool: a linked calendar not synced in the last minute.
+# linked_stale(row) -> bool: a linked calendar not synced in the last minute,
+# and not waiting out the backoff a failed sync booked, one that died part way
+# included (poll_begin): the scheduled poll takes that one at its next, so
+# someone looking at it, or a CalDAV client's check, starts no sync the backoff
+# was set to put off.
 def linked_stale(row):
-	return row["kind"] == "linked" and row["fetched"] < mochi.time.now() - _LINK_FRESH
+	now = mochi.time.now()
+	if row["kind"] != "linked" or row["fetched"] >= now - _LINK_FRESH:
+		return False
+	return not row["failure"] or row["next"] <= now
 
 # linked_refresh(row) -> bool: sync a linked calendar now, for someone looking
 # at it, unless it is fresh or already syncing. The scheduled poll carries on
@@ -3045,7 +3127,7 @@ def action_calendar_subscribe(a):
 		mochi.db.execute("update calendars set etag=?, modified=?, fetched=?, next=? where id=?", header_value(response.get("headers"), "etag"), header_value(response.get("headers"), "last-modified"), now, now + _POLL_BASE, id)
 	poll_schedule(id, _POLL_BASE)
 	ensure_polls()
-	return {"data": {"calendar": calendar_public(calendar_get(identity, id))}}
+	return calendar_answer(a, identity, id)
 
 # The linked calendars someone is looking at, synced when the last sync is
 # more than a minute old: the web and Android clients call this as the app
@@ -3078,7 +3160,17 @@ def action_calendar_poll(a):
 	# is not refused as a sync already under way.
 	if needed:
 		mochi.permission.require(needed)
-	return {"data": {"changed": changed, "calendar": calendar_public(calendar_get(identity, row["id"]))}}
+	return calendar_answer(a, identity, row["id"], changed=changed)
+
+# calendar_answer(a, identity, id, **extra) -> dict: the answer of an action
+# that synced or filled a calendar, the calendar as it now is. One deleted
+# while the sync ran is not found.
+def calendar_answer(a, identity, id, **extra):
+	row = calendar_get(identity, id)
+	if not row:
+		a.error.label(404, "errors.calendar_not_found")
+		return None
+	return {"data": dict(extra, calendar=calendar_public(row))}
 
 # === Actions: linked calendars ===
 
@@ -3234,7 +3326,7 @@ def action_calendar_link(a):
 		poll_unlock(id, token)
 	poll_schedule(id, _LINK_POLL)
 	ensure_polls()
-	return {"data": {"calendar": calendar_public(calendar_get(identity, id))}}
+	return calendar_answer(a, identity, id)
 
 # === Actions: events ===
 
@@ -3392,6 +3484,8 @@ def action_events_batch(a):
 def event_error(a, code):
 	if code == "too_large":
 		a.error.label(400, "errors.event_too_large")
+	elif code == "gone":
+		a.error.label(404, "errors.calendar_not_found")
 	elif code == "duplicate":
 		a.error.label(409, "errors.event_duplicate")
 	elif code == "conflict" or code == "changed":
@@ -3429,20 +3523,24 @@ def action_event_create(a):
 		existing = event_by_slug(calendar["id"], slug)
 		if existing:
 			return {"data": {"event": event_full(existing)}}
-	uid = mochi.uid() + "@mochi"
-	ics = event_text(body.get("components"), uid)
-	if ics == None:
-		a.error.label(400, "errors.invalid_event")
-		return
-	row = event_write(identity, calendar["id"], slug, ics)
-	# A create of the same name another request made at once is answered
-	# with that event, as one made before is above.
-	if row == "changed" and slug:
-		row = event_by_slug(calendar["id"], slug) or row
+	row = event_create(identity, calendar, slug, body.get("components"))
 	if type(row) == "string":
 		event_error(a, row)
 		return
 	return {"data": {"event": event_full(row)}}
+
+# event_create(identity, calendar, slug, components) -> row or string: a new
+# event of the components, a new uid its own, in the calendar row, which the
+# caller has found writable; answers an error code for event_error. A create
+# of the same name another request made at once is answered with that event.
+def event_create(identity, calendar, slug, components):
+	ics = event_text(components, mochi.uid() + "@mochi")
+	if ics == None:
+		return "invalid"
+	row = event_write(identity, calendar["id"], slug, ics)
+	if row == "changed" and slug:
+		row = event_by_slug(calendar["id"], slug) or row
+	return row
 
 def action_event_update(a):
 	identity = a.user.identity.id
@@ -3454,39 +3552,45 @@ def action_event_update(a):
 	if not row:
 		a.error.label(404, "errors.event_not_found")
 		return
-	expected = body.get("etag", "")
+	# Components present but not a list are refused, as event_text refuses an
+	# empty list; absent, the event keeps its text.
+	components = (body.get("components") or []) if "components" in body else None
+	written = event_update(identity, row, body.get("etag", ""), body.get("calendar"), components)
+	if type(written) == "string":
+		event_error(a, written)
+		return
+	return {"data": {"event": event_full(written)}}
+
+# event_update(identity, row, expected, calendar, components) -> row or
+# string: the event rewritten from the components, or as it is for None, and
+# taken to the calendar named, when that is another; expected is the etag the
+# writer read, "" for none. Answers an error code for event_error.
+def event_update(identity, row, expected, calendar, components):
 	if expected and expected != row["etag"]:
-		a.error.label(412, "errors.event_changed")
-		return
-	calendar = mochi.db.row("select * from calendars where id=?", row["calendar"])
-	if not calendar or calendar_readonly(calendar):
-		a.error.label(400, "errors.calendar_readonly")
-		return
-	target = calendar
-	if body.get("calendar") and body.get("calendar") != row["calendar"]:
-		target = calendar_get(identity, body.get("calendar"))
+		return "changed"
+	current = mochi.db.row("select * from calendars where id=?", row["calendar"])
+	if not current or calendar_readonly(current):
+		return "readonly"
+	target = current
+	if calendar and calendar != row["calendar"]:
+		target = calendar_get(identity, calendar)
 		if not target:
-			a.error.label(404, "errors.calendar_not_found")
-			return
+			return "gone"
 		if calendar_readonly(target):
-			a.error.label(400, "errors.calendar_readonly")
-			return
+			return "readonly"
 	ics = row["ics"]
-	if "components" in body:
-		ics = event_text(body.get("components"), row["uid"] or (mochi.uid() + "@mochi"))
+	if components != None:
+		ics = event_text(components, row["uid"] or (mochi.uid() + "@mochi"))
 		if ics == None:
-			a.error.label(400, "errors.invalid_event")
-			return
+			return "invalid"
 	if target["id"] != row["calendar"]:
 		slug = row["slug"]
 		if event_by_slug(target["id"], slug):
 			slug = row["id"]
 			if event_by_slug(target["id"], slug):
-				a.error.label(409, "errors.event_duplicate")
-				return
+				return "duplicate"
 		if row["uid"] and mochi.db.exists("select id from events where calendar=? and uid=? and id!=?", target["id"], row["uid"], row["id"]):
-			a.error.label(409, "errors.event_duplicate")
-			return
+			return "duplicate"
 		# A linked calendar's server takes the object before anything here
 		# changes, so a refusal of any kind leaves the event where it was. A
 		# server that cannot be reached now, or failed, takes it at the next
@@ -3496,14 +3600,11 @@ def action_event_update(a):
 			href = target["collection"] + slug + ".ics"
 			result = mochi.caldav.put(target["account"], href, ics, "")
 			if result.get("error") == "conflict":
-				a.error.label(409, "errors.event_duplicate")
-				return
+				return "duplicate"
 			if linked_forbidden(result):
-				event_error(a, linked_refusal(target))
-				return
+				return linked_refusal(target)
 			if result.get("error") and not linked_transient(result):
-				event_error(a, "refused" if linked_rejected(result) else linked_failure(result))
-				return
+				return "refused" if linked_rejected(result) else linked_failure(result)
 			if not result.get("error"):
 				pushed = {"href": href, "remote": result.get("etag", "")}
 				linked_named(target["id"], href)
@@ -3519,8 +3620,7 @@ def action_event_update(a):
 				remote = pushed["remote"] if pushed else linked_version(target, dict(row, href=href, ics=ics))
 				if remote != None:
 					linked_discard(target, href, remote)
-			event_error(a, "changed")
-			return
+			return "changed"
 		calendar_touch(row["calendar"], row["id"], 1)
 		written = event_write(identity, target["id"], slug, ics, dict(row, calendar=target["id"], slug=slug), push=pushed == None, match=row["etag"])
 		code = written if type(written) == "string" else ""
@@ -3528,16 +3628,16 @@ def action_event_update(a):
 		# stored is left as that has it, and the move stands without the text:
 		# the copy it left goes all the same.
 		refusal = ""
-		if code in ("", "changed") and calendar["kind"] == "linked" and row["href"]:
-			result, remote = linked_left(calendar, row)
+		if code in ("", "changed") and current["kind"] == "linked" and row["href"]:
+			result, remote = linked_left(current, row)
 			if linked_forbidden(result):
-				refusal = linked_refusal(calendar)
+				refusal = linked_refusal(current)
 			elif linked_transient(result):
 				# The server may have deleted it and lost the answer, as a
 				# gateway's 5xx can mean, or cannot delete it yet: the move
 				# stands, and the copy is deleted at that calendar's next
 				# sync, at the version it was, unless changed there since.
-				linked_pending(calendar, row["href"], remote)
+				linked_pending(current, row["href"], remote)
 			elif result.get("error") and result["error"] != "missing":
 				refusal = result["error"]
 			# Changed where it went, the move stands (below), and a copy the
@@ -3546,12 +3646,12 @@ def action_event_update(a):
 			# server refuse it again, and one changed there since, someone's
 			# edit, let go now, for the pull to bring in.
 			if refusal and code == "changed" and result["error"] != "conflict":
-				linked_pending(calendar, row["href"], remote)
-		elif code in ("", "changed") and calendar["kind"] == "linked" and row["dirty"] == 1 and row["pushed"]:
+				linked_pending(current, row["href"], remote)
+		elif code in ("", "changed") and current["kind"] == "linked" and row["dirty"] == 1 and row["pushed"]:
 			# A create whose answer never came back may have taken: its copy
 			# goes, at the address the create was sent to, whatever its
 			# version.
-			linked_discard(calendar, calendar["collection"] + row["slug"] + ".ics", "")
+			linked_discard(current, current["collection"] + row["slug"] + ".ics", "")
 		code = code or refusal
 		if code and code != "changed":
 			# The move is undone: the event goes back where it was, as it
@@ -3568,54 +3668,41 @@ def action_event_update(a):
 			elif event_restore(identity, row, target, written["etag"] if type(written) == "dict" else moved["etag"]):
 				if target["kind"] == "linked" and moved["calendar"] == target["id"] and moved["href"] and (pushed or moved["uid"] == row["uid"]):
 					linked_discard(target, moved["href"], moved["remote"])
-			event_error(a, code)
-			return
-	else:
-		written = event_write(identity, target["id"], row["slug"], ics, row, match=expected)
-	if type(written) == "string":
-		event_error(a, written)
-		return
-	return {"data": {"event": event_full(written)}}
+			return code
+		return written
+	return event_write(identity, target["id"], row["slug"], ics, row, match=expected)
 
 # series_count(ics, start) -> int: how many occurrences the series' rule
-# generates before the one listed at `start`, which a COUNT carried onto the
-# series' second half must be shortened by. It counts as COUNT does: DTSTART
-# first, dates EXDATE removes included, RDATE's extra dates and the changes of
-# single occurrences left out. A changed occurrence listed at `start` counts
-# from the date it replaces.
+# generates before `start`, the occurrence's place in its series, which a
+# COUNT carried onto the series' second half must be shortened by. It counts
+# as COUNT does: DTSTART first, dates EXDATE removes included, RDATE's extra
+# dates and the changes of single occurrences left out. A changed occurrence
+# is named by the date it replaces, never by where it is listed: another
+# override may be listed at that place.
 def series_count(ics, start):
 	tree = mochi.ical.parse(ics) or {}
 	components = [c for c in tree.get("components", []) if type(c) == "dict"]
 	zones = [c for c in components if c.get("name") == "VTIMEZONE"]
 	master = None
-	point = start
 	for c in components:
-		if c.get("name") != "VEVENT":
-			continue
-		if not property_value(c, "RECURRENCE-ID"):
-			master = master or c
-		elif instant(c, "DTSTART", zones) == start:
-			point = instant(c, "RECURRENCE-ID", zones)
-	if not master or point == None:
+		if c.get("name") == "VEVENT" and not property_value(c, "RECURRENCE-ID"):
+			master = c
+			break
+	if not master:
 		return 0
 	bare = dict(master, properties=[p for p in master.get("properties", []) if type(p) == "dict" and p.get("name") not in ("EXDATE", "RDATE")])
 	text = mochi.ical.format(calendar_wrap([bare], zones))
-	return len(mochi.ical.instances(text, 0, point)) if text else 0
-
-# instant(component, name, zones) -> int or None: the moment a date property
-# of the component names, read as the listing reads an occurrence's start.
-def instant(component, name, zones):
-	for p in component.get("properties", []):
-		if type(p) == "dict" and p.get("name") == name:
-			single = {"name": "VEVENT", "properties": [
-				{"name": "UID", "params": {}, "value": "instant"},
-				{"name": "DTSTAMP", "params": {}, "value": "19700101T000000Z"},
-				{"name": "DTSTART", "params": p.get("params") or {}, "value": p.get("value", "")},
-			], "components": []}
-			text = mochi.ical.format(calendar_wrap([single], zones))
-			got = mochi.ical.instances(text) if text else []
-			return got[0]["start"] if got else None
-	return None
+	if not text:
+		return 0
+	if start > 0:
+		return len(mochi.ical.instances(text, 0, start))
+	# An instant before 1970 bounds no listing, which reads 0 and below as no
+	# bound: the occurrences before it are counted from the whole series,
+	# which a COUNT, the only rule the count shortens, keeps finite.
+	rule = property_value(master, "RRULE")
+	if type(rule) != "string" or "COUNT=" not in rule.upper():
+		return 0
+	return len([i for i in mochi.ical.instances(text) if i["start"] < start])
 
 # rule_shortened(components, count) -> list: the components with the master's
 # RRULE COUNT reduced by `count`, never below one, or as given when its rule
@@ -3644,8 +3731,10 @@ def rule_shortened(components, count):
 # The occurrence at `start` and every one after it become a new event: the
 # old one is rewritten to end before it, from the components the client
 # sends, and the new one is created from the rest, in one step so the series
-# is never left with both halves or neither. With `copy` the old one is left
-# as it is, and the new event is a copy of the series from that occurrence.
+# is never left with both halves or neither. `start` is the occurrence's place
+# in its series, the listing's `occurrence`: for a changed occurrence the date
+# it replaces, not where it is listed. With `copy` the old one is left as it
+# is, and the new event is a copy of the series from that occurrence.
 def action_event_split(a):
 	identity = a.user.identity.id
 	body = body_json(a)
@@ -3656,44 +3745,50 @@ def action_event_split(a):
 	if not row:
 		a.error.label(404, "errors.event_not_found")
 		return
-	expected = body.get("etag", "")
+	halves = event_split(identity, row, body.get("etag", ""), body.get("calendar"), body.get("start"), body.get("components"), body.get("following"), body.get("copy") == True)
+	if type(halves) == "string":
+		event_error(a, halves)
+		return
+	return {"data": {"event": event_full(halves["event"]), "following": event_full(halves["following"])}}
+
+# event_split(identity, row, expected, calendar, start, components, following,
+# copy) -> dict or string: the series cut at `start` (action_event_split), the
+# old half written from `components` and the new one, in the calendar named
+# or the series' own, created from `following`; {"event", "following"}, the
+# two halves as written, or an error code for event_error.
+def event_split(identity, row, expected, calendar, start, components, following, copy):
 	if expected and expected != row["etag"]:
-		a.error.label(412, "errors.event_changed")
-		return
-	calendar = mochi.db.row("select * from calendars where id=?", row["calendar"])
-	if not calendar or calendar_readonly(calendar):
-		a.error.label(400, "errors.calendar_readonly")
-		return
-	target = calendar
-	if body.get("calendar") and body.get("calendar") != row["calendar"]:
-		target = calendar_get(identity, body.get("calendar"))
+		return "changed"
+	current = mochi.db.row("select * from calendars where id=?", row["calendar"])
+	if not current:
+		return "gone"
+	# A copy leaves the series as it is, so only a cut needs its calendar
+	# writable: a copy may be made out of a calendar that cannot be written.
+	if not copy and calendar_readonly(current):
+		return "readonly"
+	target = current
+	if calendar and calendar != row["calendar"]:
+		target = calendar_get(identity, calendar)
 		if not target:
-			a.error.label(404, "errors.calendar_not_found")
-			return
-		if calendar_readonly(target):
-			a.error.label(400, "errors.calendar_readonly")
-			return
-	start = body.get("start")
-	if type(start) != "int" or start <= 0 or not islist(body.get("following")):
-		a.error.label(400, "errors.invalid_event")
-		return
-	copy = body.get("copy") == True
-	before = None if copy else event_text(body.get("components"), row["uid"] or (mochi.uid() + "@mochi"))
+			return "gone"
+	if calendar_readonly(target):
+		return "readonly"
+	# An instant before 1970 is a negative one, and names an occurrence too;
+	# one past what core reads (whole) names none.
+	if type(start) != "int" or start > _WHOLE_MAXIMUM or start < -_WHOLE_MAXIMUM or not islist(following):
+		return "invalid"
+	before = None if copy else event_text(components, row["uid"] or (mochi.uid() + "@mochi"))
 	if before == None and not copy:
-		a.error.label(400, "errors.invalid_event")
-		return
-	following = rule_shortened(body.get("following"), series_count(row["ics"], start))
-	after = event_text(following, mochi.uid() + "@mochi")
+		return "invalid"
+	after = event_text(rule_shortened(following, series_count(row["ics"], start)), mochi.uid() + "@mochi")
 	if after == None:
-		a.error.label(400, "errors.invalid_event")
-		return
+		return "invalid"
 	# The new half first: should it fail, the old event is still whole.
 	created = event_write(identity, target["id"], "", after)
 	if type(created) == "string":
-		event_error(a, created)
-		return
+		return created
 	if copy:
-		return {"data": {"event": event_full(row), "following": event_full(created)}}
+		return {"event": row, "following": created}
 	outcome = {}
 	written = event_write(identity, row["calendar"], row["slug"], before, row, match=expected, outcome=outcome)
 	if type(written) == "string":
@@ -3717,14 +3812,13 @@ def action_event_split(a):
 		# (linked_kept), or was saved over since by a writer who read it cut,
 		# in its calendar or another it was moved to. The new half stays with
 		# a cut that stands, or its occurrences are lost.
-		current = event_get(identity, row["id"])
+		now = event_get(identity, row["id"])
 		stored = written in ("conflict", "refused", "readonly") and outcome.get("replaced") not in ("replaced", "deleted")
-		if stored and not undone and current and current["etag"] != row["etag"] and series_cut(current["ics"], before, start):
-			return {"data": {"event": event_full(current), "following": event_full(created)}}
+		if stored and not undone and now and now["etag"] != row["etag"] and series_cut(now["ics"], before, start):
+			return {"event": now, "following": created}
 		half_discard(identity, target, created)
-		event_error(a, written)
-		return
-	return {"data": {"event": event_full(written), "following": event_full(created)}}
+		return written
+	return {"event": written, "following": created}
 
 # series_cut(ics, before, start) -> bool: whether ics lists no more
 # occurrences from start on than before does, the first half of a series cut
@@ -3761,11 +3855,379 @@ def action_event_delete(a):
 	if calendar and calendar_readonly(calendar):
 		a.error.label(400, "errors.calendar_readonly")
 		return
+	# One occurrence of a series, or it and every one after it: the series is
+	# written without them, and answered as written, unless nothing of it is
+	# left, which deletes it whole. "all", and any event that does not repeat,
+	# deletes the event.
+	scope = a.input("scope", "") or "all"
+	if scope not in _SCOPES:
+		a.error.label(400, "errors.invalid_request")
+		return
+	if scope != "all" and row["recurring"] == 1:
+		occurrence = whole(a.input("occurrence", ""))
+		given = a.input("given", "")
+		if occurrence == None or len(given) > _GIVEN_MAXIMUM:
+			a.error.label(400, "errors.invalid_event")
+			return
+		answer = mochi.ical.remove(event_source(row), zone_input(a.input("timezone", "")), scope, occurrence, given=given)
+		if ical_refused(a, answer):
+			return
+		if answer.get("ics"):
+			# Written from the event as read here, so only over that version.
+			written = ical_write(identity, row, expected or row["etag"], "", occurrence, answer)
+			if type(written) == "string":
+				event_error(a, written)
+				return
+			return {"data": {"event": event_full(written["event"])}}
+		# Nothing of it left, as core read it here: it goes only as read.
+		expected = expected or row["etag"]
 	code = event_delete(identity, row, match=expected)
 	if code:
 		event_error(a, code)
 		return
 	return {"data": {}}
+
+# === Actions: the editors' iCalendar work ===
+# The editors keep only their form. Core reads an event, or an occurrence of
+# it, into the form (mochi.ical.draft), and makes what a save, a drag or a
+# delete writes (mochi.ical.save, move, remove); these actions write what it
+# answers through the same paths as the component actions above.
+
+_SCOPES = ("one", "following", "all")
+
+# event_writable(row) -> bool: whether the calendar an event is in can be
+# written.
+def event_writable(row):
+	calendar = mochi.db.row("select * from calendars where id=?", row["calendar"])
+	return calendar != None and not calendar_readonly(calendar)
+
+# The longest reading or date a listing gives an occurrence (Instance.reading,
+# Instance.date), with room to spare.
+_GIVEN_MAXIMUM = 64
+
+# The furthest instant from 1970 a client may name, in seconds: past the year
+# 5000 either way, and well inside the 64-bit number core reads it into.
+_WHOLE_MAXIMUM = 100000000000
+
+# whole(value) -> int or None: a whole number as a client sends one, a JSON
+# number or ASCII decimal text with its sign, such as an instant in unix
+# seconds, within _WHOLE_MAXIMUM of 0; None for anything else.
+def whole(value):
+	if type(value) == "string":
+		if not value or len(value) > 19 or not decimal(value[1:] if value[0] == "-" else value):
+			return None
+		value = int(value)
+	if type(value) != "int" or value > _WHOLE_MAXIMUM or value < -_WHOLE_MAXIMUM:
+		return None
+	return value
+
+# zone_input(value) -> string: the zone the client shows times in, which its
+# form reads and writes them in, else the user's own.
+def zone_input(value):
+	if type(value) == "string" and value and mochi.text.valid(value, "timezone"):
+		return value
+	return reminder_zone()
+
+# governing_input(value) -> (dict or None, bool): the override for this and
+# future occurrences that governs an occurrence, {"override", "start"}: its
+# RECURRENCE-ID as the listing gives it (Instance.override) and where the
+# occurrence is listed; an object, or its JSON text in a query. The bool says
+# whether the value read: absent reads as None.
+def governing_input(value):
+	if value == None or value == "":
+		return (None, True)
+	if type(value) == "string":
+		value = json.decode(value, None)
+	if type(value) != "dict":
+		return (None, False)
+	override = whole(value.get("override"))
+	start = whole(value.get("start"))
+	if override == None or start == None:
+		return (None, False)
+	return ({"override": override, "start": start}, True)
+
+# ical_refused(a, answer) -> bool: whether core's iCalendar work refused the
+# change, answered so: a move the series' rule cannot carry, or input it
+# cannot read.
+def ical_refused(a, answer):
+	if type(answer) != "dict":
+		a.error.label(400, "errors.invalid_event")
+		return True
+	error = answer.get("error")
+	if not error:
+		return False
+	if error == "unmovable":
+		a.error.label(400, "errors.event_unmovable")
+	else:
+		a.error.label(400, "errors.invalid_event")
+	return True
+
+# ical_events(value) -> list or None: the events of an object core's
+# iCalendar work made, as a client sends components: from its text, or the
+# components themselves.
+def ical_events(value):
+	if islist(value):
+		return list(value)
+	if type(value) != "string" or not value:
+		return None
+	tree = mochi.ical.parse(value)
+	if not tree:
+		return None
+	return [c for c in tree.get("components", []) if type(c) == "dict" and c.get("name") != "VTIMEZONE"]
+
+# ical_write(identity, row, expected, calendar, start, answer, copy=False) ->
+# dict or string: what core's answer for a save, a drag or a delete says to
+# write, written as the component actions write it: {"event"} the event
+# rewritten (event_update), taken to `calendar` when that names another;
+# {"event", "following"} the series cut at `start`, the occurrence's place in
+# it (event_split), a copy from there with `copy`; {"event", "created"} one
+# occurrence taken to `calendar` as an event of its own (event_detach), or a
+# copy created there, `event` then left as it is. Answers an error code for
+# event_error.
+def ical_write(identity, row, expected, calendar, start, answer, copy=False):
+	if "after" in answer:
+		before = None if copy else ical_events(answer.get("before"))
+		after = ical_events(answer.get("after"))
+		if after == None or (before == None and not copy):
+			return "invalid"
+		return event_split(identity, row, expected, calendar, start, before, after, copy)
+	if "single" in answer:
+		series = ical_events(answer.get("series"))
+		single = ical_events(answer.get("single"))
+		if series == None or single == None:
+			return "invalid"
+		return event_detach(identity, row, expected, calendar, series, single)
+	if "create" in answer:
+		components = ical_events(answer.get("create"))
+		if components == None:
+			return "invalid"
+		target = calendar_get(identity, calendar or row["calendar"])
+		if not target:
+			return "gone"
+		if calendar_readonly(target):
+			return "readonly"
+		created = event_create(identity, target, "", components)
+		if type(created) == "string":
+			return created
+		return {"event": row, "created": created}
+	components = ical_events(answer.get("ics"))
+	if components == None:
+		return "invalid"
+	written = event_update(identity, row, expected, calendar, components)
+	if type(written) == "string":
+		return written
+	return {"event": written}
+
+# event_detach(identity, row, expected, calendar, series, single) -> dict or
+# string: one occurrence of a series taken to another calendar, where it
+# becomes an event of its own: once both calendars are known writable, the
+# single event is created there first, then the series written without it,
+# and the single event deleted again should the series not be written, as a
+# split's new half is (half_discard), so the occurrence is never in both
+# calendars.
+# {"event", "created"}, the series and the single event as written, or an
+# error code for event_error.
+def event_detach(identity, row, expected, calendar, series, single):
+	if expected and expected != row["etag"]:
+		return "changed"
+	current = mochi.db.row("select * from calendars where id=?", row["calendar"])
+	if not current or calendar_readonly(current):
+		return "readonly"
+	target = calendar_get(identity, calendar)
+	if not target:
+		return "gone"
+	if calendar_readonly(target):
+		return "readonly"
+	created = event_create(identity, target, "", single)
+	if type(created) == "string":
+		return created
+	written = event_update(identity, row, expected, "", series)
+	if type(written) == "string":
+		half_discard(identity, target, created)
+		return written
+	return {"event": written, "created": created}
+
+# The editor's form for an event or one occurrence of it, read by core from
+# the stored event, with the event itself. `occurrence` is the occurrence's
+# place in its series, as the listing gives it (an override's the one it
+# replaces), `given` the reading or date the listing gives it, and
+# `governing` the override for this and future occurrences governing it,
+# {"override", "start"} as JSON text. With `copy`, "one" or "all", the form a
+# copy of the occurrence or of the whole series opens on, and with `form`
+# too, the editor's unsaved form as JSON text, what that form copies as: a
+# client posts that one, as an address cannot hold a whole form.
+def action_event_open(a):
+	identity = a.user.identity.id
+	row = event_get(identity, a.input("event", ""))
+	if not row:
+		a.error.label(404, "errors.event_not_found")
+		return
+	occurrence = whole(a.input("occurrence", "") or "0")
+	given = a.input("given", "")
+	governing, read = governing_input(a.input("governing", ""))
+	copy = a.input("copy", "")
+	form = a.input("form", "")
+	if form:
+		form = json.decode(form, None)
+	if occurrence == None or len(given) > _GIVEN_MAXIMUM or not read or copy not in ("", "one", "all") or (form != "" and (type(form) != "dict" or not copy)):
+		a.error.label(400, "errors.invalid_request")
+		return
+	draft = mochi.ical.draft(event_source(row), zone_input(a.input("timezone", "")), calendar=row["calendar"], occurrence=occurrence, given=given, governing=governing, copy=copy, form=form or None)
+	if ical_refused(a, draft):
+		return
+	return {"data": {"event": event_full(row), "draft": draft}}
+
+# The editor's save: its form written over the event, or over the occurrence
+# it was opened on, `occurrence`, for "This event" or "This and following",
+# into the calendar the form names; with no event, a new one. Answers the
+# event the form goes on as, or for "This and following" the series cut
+# there, `event`, and the new one, `following`, which the form goes on as;
+# and from core where the occurrence saved now is, `start`, which occurrence
+# of its series, `occurrence`, the override for this and future occurrences
+# governing it, `override`, and the form it goes on with, `draft`.
+def action_event_save(a):
+	identity = a.user.identity.id
+	calendars_ensure(identity)
+	body = body_json(a)
+	if body == None or type(body.get("draft")) != "dict":
+		a.error.label(400, "errors.invalid_event")
+		return
+	draft = body["draft"]
+	zone = zone_input(body.get("timezone"))
+	named = body.get("calendar") or draft.get("calendar")
+	if not body.get("event"):
+		calendar = calendar_get(identity, named) if named else calendar_preferred(identity, a.user)
+		if not calendar:
+			a.error.label(404, "errors.calendar_not_found")
+			return
+		if calendar_readonly(calendar):
+			a.error.label(400, "errors.calendar_readonly")
+			return
+		answer = mochi.ical.save("", draft, zone)
+		if ical_refused(a, answer):
+			return
+		created = event_create(identity, calendar, "", ical_events(answer.get("ics")))
+		if type(created) == "string":
+			event_error(a, created)
+			return
+		return {"data": {"event": event_full(created)}}
+	row = event_get(identity, body["event"] if type(body["event"]) == "string" else "")
+	if not row:
+		a.error.label(404, "errors.event_not_found")
+		return
+	expected = body.get("etag", "")
+	if expected and expected != row["etag"]:
+		a.error.label(412, "errors.event_changed")
+		return
+	scope = body.get("scope") or "all"
+	occurrence = whole(body.get("occurrence", 0))
+	given = body.get("given") or ""
+	governing, read = governing_input(body.get("governing"))
+	if scope not in _SCOPES or occurrence == None or type(given) != "string" or len(given) > _GIVEN_MAXIMUM or not read:
+		a.error.label(400, "errors.invalid_event")
+		return
+	# An event in a calendar that cannot be written goes no further, its text
+	# never handed to core for a write that would be refused.
+	if not event_writable(row):
+		event_error(a, "readonly")
+		return
+	# Core tells a move to another calendar by the form's calendar, so the
+	# form names the one written to.
+	target = row["calendar"]
+	if type(named) == "string" and named:
+		# Named by id or by fingerprint, it is written to by id, which core
+		# compares with the event's own.
+		chosen = calendar_get(identity, named)
+		target = chosen["id"] if chosen else named
+	draft = dict(draft)
+	draft["calendar"] = target
+	answer = mochi.ical.save(event_source(row), draft, zone, scope=scope, occurrence=occurrence, given=given, governing=governing, calendar=row["calendar"])
+	if ical_refused(a, answer):
+		return
+	# Written from the event as read here, so only over that version.
+	written = ical_write(identity, row, expected or row["etag"], target, occurrence, answer)
+	if type(written) == "string":
+		event_error(a, written)
+		return
+	# An occurrence taken to another calendar goes on as the event it became.
+	out = {"event": event_full(written.get("created") or written["event"])}
+	if written.get("following"):
+		out["following"] = event_full(written["following"])
+	for key in ("start", "occurrence", "override", "draft"):
+		if answer.get(key) != None:
+			out[key] = answer[key]
+	# The form goes on as a new event, the series cut off from the occurrence
+	# or the occurrence taken to another calendar, and with its form as opening
+	# it there reads it: the client holds that at once, so a save made before
+	# it could read it is made over the new event.
+	made = written.get("following") or written.get("created")
+	if made and answer.get("start") != None:
+		at = answer["occurrence"] if answer.get("occurrence") != None else answer["start"]
+		ruling = {"override": answer["override"], "start": answer["start"]} if answer.get("override") != None else None
+		opened = mochi.ical.draft(event_source(made), zone, calendar=made["calendar"], occurrence=at, governing=ruling)
+		if type(opened) == "dict" and opened.get("error") == None:
+			out["draft"] = opened
+	return {"data": out}
+
+# A drag of an occurrence, `instance` as the listing gave it, to where it was
+# dropped, `drop`: a time, a day, the all-day band or another calendar,
+# `calendar`, moving or with `copy` copying it, "This event", "This and
+# following" or "All events" of a series. `zones` is the preference to draw
+# each event in its own zone, which places what was dropped. Answers the
+# event as written, `event`; for "This and following" the new series too,
+# `following`; and an event a copy, or one occurrence taken to another
+# calendar, made, `created`.
+def action_event_move(a):
+	identity = a.user.identity.id
+	body = body_json(a)
+	if body == None:
+		a.error.label(400, "errors.invalid_event")
+		return
+	row = event_get(identity, body.get("event", "") if type(body.get("event")) == "string" else "")
+	if not row:
+		a.error.label(404, "errors.event_not_found")
+		return
+	expected = body.get("etag", "")
+	if expected and expected != row["etag"]:
+		a.error.label(412, "errors.event_changed")
+		return
+	scope = body.get("scope") or "all"
+	drop = body.get("drop")
+	instance = body.get("instance")
+	calendar = body.get("calendar") or ""
+	if scope not in _SCOPES or type(drop) != "dict" or type(instance) != "dict" or type(calendar) != "string":
+		a.error.label(400, "errors.invalid_event")
+		return
+	# The occurrence dragged as its series names it: an override's is the one
+	# it replaces, wherever it was moved to.
+	start = whole(instance.get("occurrence")) if instance.get("occurrence") != None else whole(instance.get("start"))
+	if start == None:
+		a.error.label(400, "errors.invalid_event")
+		return
+	copy = body.get("copy") == True
+	# Only a copy leaves its event untouched, so only a copy may be made of
+	# an event in a calendar that cannot be written.
+	if not copy and not event_writable(row):
+		event_error(a, "readonly")
+		return
+	# Core tells whether the occurrence leaves for another calendar by the
+	# calendar the instance names, which is the event's as stored here, not as
+	# a listing read before a move may still give it.
+	instance = dict(instance)
+	instance["calendar"] = row["calendar"]
+	answer = mochi.ical.move(event_source(row), drop, instance, zone_input(body.get("timezone")), scope=scope, calendar=calendar, copy=copy, zones=body.get("zones") == True)
+	if ical_refused(a, answer):
+		return
+	# Written from the event as read here, so only over that version.
+	written = ical_write(identity, row, expected or row["etag"], calendar, start, answer, copy)
+	if type(written) == "string":
+		event_error(a, written)
+		return
+	out = {"event": event_full(written["event"])}
+	for key in ("following", "created"):
+		if written.get(key):
+			out[key] = event_full(written[key])
+	return {"data": out}
 
 def action_events_changes(a):
 	identity = a.user.identity.id
@@ -3991,6 +4453,12 @@ def action_calendar_import(a):
 		uid, components = groups[index]
 		ics = group_text(components, timezones)
 		written = event_write(identity, row["id"], "", ics) if ics else "invalid"
+		# The calendar was deleted while this round ran: nothing more is
+		# written to it.
+		if written == "gone":
+			mochi.file.delete(path)
+			a.error.label(404, "errors.calendar_not_found")
+			return
 		if type(written) == "dict":
 			counts["imported"] += 1
 		elif written == "duplicate":
@@ -4294,7 +4762,7 @@ def function_dav_objects(context, identity, collection, names=None, start=None, 
 		rows = []
 		for i in range(0, len(wanted), 200):
 			chunk = wanted[i:i + 200]
-			rows.extend(mochi.db.rows("select * from events where calendar=? and slug in (" + ", ".join(["?"] * len(chunk)) + ")", calendar["id"], chunk))
+			rows.extend(mochi.db.rows("select * from events where calendar=? and slug in (" + ", ".join(["?"] * len(chunk)) + ")", [calendar["id"]] + chunk))
 	elif start != None or finish != None:
 		# A page of a range is ordered past its starts by id, so no object
 		# falls between two pages or into both.
@@ -4341,6 +4809,8 @@ def function_dav_put(context, identity, collection, name, ics, match="", absent=
 		# since the precondition was checked fails that precondition.
 		if written == "changed":
 			return {"error": "conflict"}
+		if written == "gone":
+			return {"error": "not_found"}
 		return {"error": "forbidden" if written == "refused" else written}
 	return {"name": name, "etag": written["etag"], "updated": written["updated"]}
 

@@ -169,6 +169,14 @@ msgstr "{interval, plural, =1 {Gach seachdain} one {Gach # seachdain} two {Gach 
 msgid "{interval, plural, =1 {Every year} other {Every # years}}"
 msgstr "{interval, plural, =1 {Gach bliadhna} one {Gach # bliadhna} two {Gach # bhliadhna} few {Gach # bliadhnaichean} other {Gach # bliadhna}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/hooks/use-options.ts
 msgid "{minutes, plural, one {# minute before} other {# minutes before}}"
 msgstr "{minutes, plural, one {# mhionaid roimhe} two {# mhionaid roimhe} few {# mionaidean roimhe} other {# mionaid roimhe}}"
@@ -1369,7 +1377,6 @@ msgid "Error"
 msgstr "Mearachd"
 
 #: src/hooks/use-event-move.ts
-#: src/hooks/use-event-move.ts
 msgid "Event copied"
 msgstr "Chaidh lethbhreac a dhèanamh dhen tachartas"
 
@@ -1381,7 +1388,6 @@ msgstr "Chaidh an tachartas a chruthachadh"
 msgid "Event deleted"
 msgstr "Chaidh an tachartas a sguabadh às"
 
-#: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 msgid "Event moved"
@@ -1453,6 +1459,7 @@ msgstr "Cha b' urrainn an cunntas a cheangal"
 msgid "Failed to copy"
 msgstr "Cha b' urrainn copaigeadh"
 
+#: src/features/calendar/editor.tsx
 #: src/hooks/use-event-move.ts
 msgid "Failed to copy the event"
 msgstr "Cha b' urrainn lethbhreac a dhèanamh dhen tachartas"
@@ -2716,7 +2723,7 @@ msgstr "An leig thu seachad an geama?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Atharraich meud a' bhàr-taoibh"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Retry"
@@ -3295,6 +3302,7 @@ msgid "Too many requests"
 msgstr "Cus iarrtasan"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "As fheàrr"
 

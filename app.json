@@ -5,7 +5,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 {
-	"version": "2.10",
+	"version": "2.12",
 	"label": "app.name",
 	"classes": ["calendar"],
 	"paths": ["calendars"],
@@ -15,7 +15,7 @@
 	"execute": ["calendars.star"],
 
 	// Set to "2.0" at release: the dev build reports the Makefile version.
-	"require": {"version": {"minimum": "2.0.26"}},
+	"require": {"version": {"minimum": "2.1"}},
 
 	"database": {
 		"schema": 20,
@@ -51,7 +51,14 @@
 		"-/events": {"function": "action_events", "read": true},
 		"-/events/bounds": {"function": "action_events_bounds", "read": true},
 		"-/events/get": {"function": "action_event_get", "read": true},
+		"-/events/open": {"function": "action_event_open", "read": true},
 		"-/events/batch": {"function": "action_events_batch"},
+		// The editors' saves, drags and deletes go through these and
+		// -/events/delete, core making what each writes; create, update and
+		// split, which take components, stay for released Android clients and
+		// for undo, which writes back the components it was answered with.
+		"-/events/save": {"function": "action_event_save"},
+		"-/events/move": {"function": "action_event_move"},
 		"-/events/create": {"function": "action_event_create"},
 		"-/events/update": {"function": "action_event_update"},
 		"-/events/split": {"function": "action_event_split"},

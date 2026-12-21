@@ -169,6 +169,14 @@ msgstr "{interval, plural, =1 {દર અઠવાડિયે} other {દર # 
 msgid "{interval, plural, =1 {Every year} other {Every # years}}"
 msgstr "{interval, plural, =1 {દર વર્ષે} other {દર # વર્ષે}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/hooks/use-options.ts
 msgid "{minutes, plural, one {# minute before} other {# minutes before}}"
 msgstr "{minutes, plural, one {# મિનિટ પહેલાં} other {# મિનિટ પહેલાં}}"
@@ -1369,7 +1377,6 @@ msgid "Error"
 msgstr "ભૂલ"
 
 #: src/hooks/use-event-move.ts
-#: src/hooks/use-event-move.ts
 msgid "Event copied"
 msgstr "ઇવેન્ટ કૉપિ થયું"
 
@@ -1381,7 +1388,6 @@ msgstr "ઇવેન્ટ બનાવ્યું"
 msgid "Event deleted"
 msgstr "ઇવેન્ટ કાઢી નાખ્યું"
 
-#: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 msgid "Event moved"
@@ -1453,6 +1459,7 @@ msgstr "ખાતું જોડવામાં નિષ્ફળ"
 msgid "Failed to copy"
 msgstr "કૉપિ કરવામાં નિષ્ફળ"
 
+#: src/features/calendar/editor.tsx
 #: src/hooks/use-event-move.ts
 msgid "Failed to copy the event"
 msgstr "ઇવેન્ટ કૉપિ કરવામાં નિષ્ફળ"
@@ -2716,7 +2723,7 @@ msgstr "ગેમ રિઝાઇન કરો?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "સાઇડબારનું કદ બદલો"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Retry"
@@ -3295,6 +3302,7 @@ msgid "Too many requests"
 msgstr "ઘણી બધી વિનંતીઓ"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "શ્રેષ્ઠ"
 

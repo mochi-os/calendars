@@ -73,11 +73,31 @@ describe('event mutations', () => {
     await act(async () => {
       await result.current.mutateAsync({ event: 'e1', etag: '"1"' })
     })
-    expect(api.delete).toHaveBeenCalledWith('e1', '"1"')
+    expect(api.delete).toHaveBeenCalledWith('e1', '"1"', undefined)
     expect(invalidated(['event', 'e1'])).toBe(false)
     expect(invalidated(['event', 'e2'])).toBe(true)
     expect(invalidated(['instances', 0, 1, 'c1', 'UTC'])).toBe(true)
     expect(invalidated(['bounds'])).toBe(true)
+  })
+
+  it('refreshes a series one occurrence was deleted from, and holds it as answered', async () => {
+    const series = { id: 'e1', etag: '"2"' }
+    api.delete.mockResolvedValue({ event: series })
+    const { queryClient, wrapper, invalidated } = setup()
+    const { result } = renderHook(() => useDeleteEventMutation(), { wrapper })
+    const scope = {
+      scope: 'one' as const,
+      occurrence: 1790337600,
+      timezone: 'UTC',
+    }
+    await act(async () => {
+      await result.current.mutateAsync({ event: 'e1', etag: '"1"', scope })
+    })
+    expect(api.delete).toHaveBeenCalledWith('e1', '"1"', scope)
+    expect(invalidated(['event', 'e1'])).toBe(true)
+    expect(queryClient.getQueryData(['event', 'e1'])).toEqual({
+      event: series,
+    })
   })
 
   it('refreshes an updated event, which still exists', async () => {
@@ -250,9 +270,8 @@ describe('the list view pages', () => {
     let release = () => {}
     act(() => {
       release = hold(queryClient, {
-        covers: (item) => item.event === 'e0',
-        place: () => moved,
         sources: [{ event: 'e0', start: 10, finish: 20 } as Instance],
+        placed: moved,
       }).release
     })
     expect(
@@ -283,16 +302,11 @@ describe('the list view pages', () => {
     expect(result.current.instances.map((item) => item.start)).toEqual([10])
   })
 
-  it('draws a series move on a page fetched after the drop, from what that page lists and from what moved into it', async () => {
-    // A daily series, moved on by 30: the first page held it at the drop,
-    // and the second is fetched after.
+  it('draws only the occurrence dragged on pages fetched after the drop, the rest of its series where it is', async () => {
+    // A daily series whose occurrence at 90 was dragged to 120, into the
+    // second page, which is fetched after the drop.
     const daily = (start: number) =>
       ({ event: 'e0', calendar: 'c2', start, finish: start + 5 }) as Instance
-    const shift = (item: Instance) => ({
-      ...item,
-      start: item.start + 30,
-      finish: item.finish + 30,
-    })
     api.list.mockImplementation((start: number) =>
       Promise.resolve({
         instances: (start === 0 ? [10, 50, 90] : [130, 170]).map(daily),
@@ -301,9 +315,8 @@ describe('the list view pages', () => {
     const { queryClient, wrapper } = setup()
     act(() => {
       hold(queryClient, {
-        covers: (item) => item.event === 'e0',
-        place: shift,
-        sources: [10, 50, 90].map(daily),
+        sources: [daily(90)],
+        placed: { ...daily(120), key: 'e0:90:moved' },
       })
     })
     const { result } = renderHook(
@@ -311,10 +324,8 @@ describe('the list view pages', () => {
       { wrapper }
     )
     await waitFor(() => expect(result.current.pending).toBe(false))
-    // 90 moves into the second page from the first; 130 and 170 are the
-    // second page's own, and 170 moves past its end.
     expect(result.current.instances.map((item) => item.start)).toEqual([
-      40, 80, 120, 160,
+      10, 50, 120, 130, 170,
     ])
   })
 

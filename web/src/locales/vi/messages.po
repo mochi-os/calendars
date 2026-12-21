@@ -169,6 +169,14 @@ msgstr "{interval, plural, =1 {Mỗi tuần} other {Mỗi # tuần}}"
 msgid "{interval, plural, =1 {Every year} other {Every # years}}"
 msgstr "{interval, plural, =1 {Mỗi năm} other {Mỗi # năm}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/hooks/use-options.ts
 msgid "{minutes, plural, one {# minute before} other {# minutes before}}"
 msgstr "{minutes, plural, other {# phút trước}}"
@@ -1369,7 +1377,6 @@ msgid "Error"
 msgstr "Lỗi"
 
 #: src/hooks/use-event-move.ts
-#: src/hooks/use-event-move.ts
 msgid "Event copied"
 msgstr "Đã sao chép sự kiện"
 
@@ -1381,7 +1388,6 @@ msgstr "Đã tạo sự kiện"
 msgid "Event deleted"
 msgstr "Đã xóa sự kiện"
 
-#: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 msgid "Event moved"
@@ -1453,6 +1459,7 @@ msgstr "Không kết nối được tài khoản"
 msgid "Failed to copy"
 msgstr "Không sao chép được"
 
+#: src/features/calendar/editor.tsx
 #: src/hooks/use-event-move.ts
 msgid "Failed to copy the event"
 msgstr "Không sao chép được sự kiện"
@@ -2716,7 +2723,7 @@ msgstr "Đầu hàng trận đấu?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Đổi kích thước thanh bên"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Retry"
@@ -3295,6 +3302,7 @@ msgid "Too many requests"
 msgstr "Quá nhiều yêu cầu"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Hàng đầu"
 

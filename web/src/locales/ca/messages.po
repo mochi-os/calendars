@@ -169,6 +169,14 @@ msgstr "{interval, plural, =1 {Cada setmana} many {Cada # setmanes} other {Cada 
 msgid "{interval, plural, =1 {Every year} other {Every # years}}"
 msgstr "{interval, plural, =1 {Cada any} many {Cada # anys} other {Cada # anys}}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{before}</0> → <1>{value}</1>"
+msgstr "{label}: <0>{before}</0> → <1>{value}</1>"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "{label}: <0>{value}</0>"
+msgstr "{label}: <0>{value}</0>"
+
 #: src/hooks/use-options.ts
 msgid "{minutes, plural, one {# minute before} other {# minutes before}}"
 msgstr "{minutes, plural, one {# minut abans} other {# minuts abans}}"
@@ -1369,7 +1377,6 @@ msgid "Error"
 msgstr "Error"
 
 #: src/hooks/use-event-move.ts
-#: src/hooks/use-event-move.ts
 msgid "Event copied"
 msgstr "S'ha copiat l'esdeveniment"
 
@@ -1381,7 +1388,6 @@ msgstr "S'ha creat l'esdeveniment"
 msgid "Event deleted"
 msgstr "S'ha suprimit l'esdeveniment"
 
-#: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 #: src/hooks/use-event-move.ts
 msgid "Event moved"
@@ -1453,6 +1459,7 @@ msgstr "No s'ha pogut connectar el compte"
 msgid "Failed to copy"
 msgstr "No s'ha pogut copiar"
 
+#: src/features/calendar/editor.tsx
 #: src/hooks/use-event-move.ts
 msgid "Failed to copy the event"
 msgstr "No s'ha pogut copiar l'esdeveniment"
@@ -2716,7 +2723,7 @@ msgstr "Vols abandonar la partida?"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
-msgstr ""
+msgstr "Redimensiona la barra lateral"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 msgid "Retry"
@@ -3295,6 +3302,7 @@ msgid "Too many requests"
 msgstr "Massa sol·licituds"
 
 #: ../../../lib/web/src/components/ui/sort-selector.tsx
+msgctxt "sort order"
 msgid "Top"
 msgstr "Millors"
 

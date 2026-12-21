@@ -62,6 +62,14 @@ export interface Instance {
    * is.
    */
   occurrence?: number
+  /**
+   * The override that governs the occurrence, by its RECURRENCE-ID given as
+   * `start` is: an override's own, and on each later occurrence an override
+   * for this and future occurrences takes, that override's, where
+   * `occurrence` is the series occurrence it stands for. Absent on the
+   * series' own occurrences, and from a core that predates it.
+   */
+  override?: number
   /** The occurrence carries a reminder of its own. */
   alarm?: boolean
   /**
@@ -78,9 +86,10 @@ export interface Instance {
    */
   zone?: { start: string; finish: string }
   /**
-   * Never sent by the server: the key a copy, or an occurrence of a series
-   * moved whole or from one on, is drawn with while it is written, apart
-   * from the occurrence it copies and those the move leaves (see identity).
+   * Never sent by the server: the key a copy, or the occurrence dragged of
+   * a series moved whole or from one on, is drawn with while it is written,
+   * apart from the occurrence it copies and those the move leaves (see
+   * identity).
    */
   key?: string
 }
